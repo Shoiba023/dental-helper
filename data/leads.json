@@ -149,5 +149,22 @@
     "source": "Google Maps",
     "status": "new",
     "createdAt": "2025-12-01T17:35:46.797Z"
+  },
+  {
+    "id": 10,
+    "clinicName": "Test Dental Clinic FUZDQz",
+    "contactPerson": null,
+    "phone": null,
+    "email": null,
+    "website": null,
+    "address": null,
+    "city": "Calgary",
+    "country": null,
+    "googleMapsUrl": "https://www.google.com/maps/place/?q=place_id:ChIJ123456TestPlaceId",
+    "rating": 0,
+    "notes": null,
+    "source": "Google Maps",
+    "status": "new",
+    "createdAt": "2025-12-01T18:53:44.477Z"
   }
 ]
