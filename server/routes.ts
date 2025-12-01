@@ -31,6 +31,64 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/leads/export.csv", async (_req, res) => {
+    try {
+      const leads = await storage.getAllLeads();
+      
+      const headers = [
+        "Clinic Name",
+        "Contact Person", 
+        "Phone",
+        "Email",
+        "Website",
+        "Address",
+        "City",
+        "Country",
+        "Google Maps URL",
+        "Rating",
+        "Notes",
+        "Source",
+        "Status",
+        "Created At"
+      ];
+      
+      const escapeCSV = (value: any): string => {
+        if (value === null || value === undefined) return "";
+        const str = String(value);
+        if (str.includes(",") || str.includes('"') || str.includes("\n")) {
+          return `"${str.replace(/"/g, '""')}"`;
+        }
+        return str;
+      };
+      
+      const rows = leads.map(lead => [
+        escapeCSV(lead.clinicName),
+        escapeCSV(lead.contactPerson),
+        escapeCSV(lead.phone),
+        escapeCSV(lead.email),
+        escapeCSV(lead.website),
+        escapeCSV(lead.address),
+        escapeCSV(lead.city),
+        escapeCSV(lead.country),
+        escapeCSV(lead.googleMapsUrl),
+        escapeCSV(lead.rating),
+        escapeCSV(lead.notes),
+        escapeCSV(lead.source),
+        escapeCSV(lead.status),
+        escapeCSV(lead.createdAt ? new Date(lead.createdAt).toISOString() : ""),
+      ].join(","));
+      
+      const csv = [headers.join(","), ...rows].join("\n");
+      
+      res.setHeader("Content-Type", "text/csv");
+      res.setHeader("Content-Disposition", "attachment; filename=dental-leads.csv");
+      res.send(csv);
+    } catch (error) {
+      console.error("Error exporting leads:", error);
+      res.status(500).json({ error: "Failed to export leads" });
+    }
+  });
+
   app.get("/api/leads/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id, 10);
@@ -180,64 +238,6 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error importing from Google Places:", error);
       res.status(500).json({ error: "Failed to import from Google Places" });
-    }
-  });
-
-  app.get("/api/leads/export.csv", async (_req, res) => {
-    try {
-      const leads = await storage.getAllLeads();
-      
-      const headers = [
-        "Clinic Name",
-        "Contact Person", 
-        "Phone",
-        "Email",
-        "Website",
-        "Address",
-        "City",
-        "Country",
-        "Google Maps URL",
-        "Rating",
-        "Notes",
-        "Source",
-        "Status",
-        "Created At"
-      ];
-      
-      const escapeCSV = (value: any): string => {
-        if (value === null || value === undefined) return "";
-        const str = String(value);
-        if (str.includes(",") || str.includes('"') || str.includes("\n")) {
-          return `"${str.replace(/"/g, '""')}"`;
-        }
-        return str;
-      };
-      
-      const rows = leads.map(lead => [
-        escapeCSV(lead.clinicName),
-        escapeCSV(lead.contactPerson),
-        escapeCSV(lead.phone),
-        escapeCSV(lead.email),
-        escapeCSV(lead.website),
-        escapeCSV(lead.address),
-        escapeCSV(lead.city),
-        escapeCSV(lead.country),
-        escapeCSV(lead.googleMapsUrl),
-        escapeCSV(lead.rating),
-        escapeCSV(lead.notes),
-        escapeCSV(lead.source),
-        escapeCSV(lead.status),
-        escapeCSV(lead.createdAt ? new Date(lead.createdAt).toISOString() : ""),
-      ].join(","));
-      
-      const csv = [headers.join(","), ...rows].join("\n");
-      
-      res.setHeader("Content-Type", "text/csv");
-      res.setHeader("Content-Disposition", "attachment; filename=dental-leads.csv");
-      res.send(csv);
-    } catch (error) {
-      console.error("Error exporting leads:", error);
-      res.status(500).json({ error: "Failed to export leads" });
     }
   });
 

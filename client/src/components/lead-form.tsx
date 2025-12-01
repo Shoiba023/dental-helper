@@ -193,16 +193,17 @@ export function LeadForm({ onSubmit, isSubmitting, currentCity }: LeadFormProps)
         </CardHeader>
         <CardContent>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
               <div className="space-y-2">
-                <Label htmlFor="clinicName" className="flex items-center gap-2">
-                  <Building2 className="w-3.5 h-3.5 text-muted-foreground" />
+                <Label htmlFor="clinicName" className="flex items-center gap-2 text-sm md:text-base">
+                  <Building2 className="w-4 h-4 text-muted-foreground" />
                   Clinic Name <span className="text-destructive">*</span>
                 </Label>
                 <Input
                   id="clinicName"
                   data-testid="input-clinic-name"
                   placeholder="Smile Dental Clinic"
+                  className="min-h-11 text-base"
                   {...form.register("clinicName")}
                 />
                 {form.formState.errors.clinicName && (
@@ -211,27 +212,29 @@ export function LeadForm({ onSubmit, isSubmitting, currentCity }: LeadFormProps)
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="contactPerson" className="flex items-center gap-2">
-                  <User className="w-3.5 h-3.5 text-muted-foreground" />
+                <Label htmlFor="contactPerson" className="flex items-center gap-2 text-sm md:text-base">
+                  <User className="w-4 h-4 text-muted-foreground" />
                   Contact Person
                 </Label>
                 <Input
                   id="contactPerson"
                   data-testid="input-contact-person"
                   placeholder="Dr. John Smith"
+                  className="min-h-11 text-base"
                   {...form.register("contactPerson")}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="phone" className="flex items-center gap-2">
-                  <Phone className="w-3.5 h-3.5 text-muted-foreground" />
+                <Label htmlFor="phone" className="flex items-center gap-2 text-sm md:text-base">
+                  <Phone className="w-4 h-4 text-muted-foreground" />
                   Phone
                 </Label>
                 <Input
                   id="phone"
                   data-testid="input-phone"
                   placeholder="+1 (555) 123-4567"
+                  className="min-h-11 text-base"
                   {...form.register("phone")}
                   onChange={(e) => {
                     const formatted = formatPhoneNumber(e.target.value);
@@ -244,8 +247,8 @@ export function LeadForm({ onSubmit, isSubmitting, currentCity }: LeadFormProps)
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="email" className="flex items-center gap-2">
-                  <Mail className="w-3.5 h-3.5 text-muted-foreground" />
+                <Label htmlFor="email" className="flex items-center gap-2 text-sm md:text-base">
+                  <Mail className="w-4 h-4 text-muted-foreground" />
                   Email
                 </Label>
                 <Input
@@ -253,6 +256,7 @@ export function LeadForm({ onSubmit, isSubmitting, currentCity }: LeadFormProps)
                   data-testid="input-email"
                   type="email"
                   placeholder="contact@clinic.com"
+                  className="min-h-11 text-base"
                   {...form.register("email")}
                 />
                 {form.formState.errors.email && (
@@ -261,14 +265,15 @@ export function LeadForm({ onSubmit, isSubmitting, currentCity }: LeadFormProps)
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="website" className="flex items-center gap-2">
-                  <Globe className="w-3.5 h-3.5 text-muted-foreground" />
+                <Label htmlFor="website" className="flex items-center gap-2 text-sm md:text-base">
+                  <Globe className="w-4 h-4 text-muted-foreground" />
                   Website
                 </Label>
                 <Input
                   id="website"
                   data-testid="input-website"
                   placeholder="https://clinic.com"
+                  className="min-h-11 text-base"
                   {...form.register("website")}
                 />
                 {form.formState.errors.website && (
@@ -277,8 +282,8 @@ export function LeadForm({ onSubmit, isSubmitting, currentCity }: LeadFormProps)
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="rating" className="flex items-center gap-2">
-                  <Star className="w-3.5 h-3.5 text-muted-foreground" />
+                <Label htmlFor="rating" className="flex items-center gap-2 text-sm md:text-base">
+                  <Star className="w-4 h-4 text-muted-foreground" />
                   Rating (0-5)
                 </Label>
                 <Input
@@ -289,19 +294,21 @@ export function LeadForm({ onSubmit, isSubmitting, currentCity }: LeadFormProps)
                   min="0"
                   max="5"
                   placeholder="4.5"
+                  className="min-h-11 text-base"
                   {...form.register("rating")}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="city" className="flex items-center gap-2">
-                  <MapPin className="w-3.5 h-3.5 text-muted-foreground" />
+                <Label htmlFor="city" className="flex items-center gap-2 text-sm md:text-base">
+                  <MapPin className="w-4 h-4 text-muted-foreground" />
                   City <span className="text-destructive">*</span>
                 </Label>
                 <Input
                   id="city"
                   data-testid="input-city"
                   placeholder="Calgary"
+                  className="min-h-11 text-base"
                   {...form.register("city")}
                 />
                 {form.formState.errors.city && (
@@ -310,22 +317,23 @@ export function LeadForm({ onSubmit, isSubmitting, currentCity }: LeadFormProps)
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="country" className="flex items-center gap-2">
-                  <MapPin className="w-3.5 h-3.5 text-muted-foreground" />
+                <Label htmlFor="country" className="flex items-center gap-2 text-sm md:text-base">
+                  <MapPin className="w-4 h-4 text-muted-foreground" />
                   Country
                 </Label>
                 <Input
                   id="country"
                   data-testid="input-country"
                   placeholder="Canada"
+                  className="min-h-11 text-base"
                   {...form.register("country")}
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="address" className="flex items-center gap-2">
-                <MapPin className="w-3.5 h-3.5 text-muted-foreground" />
+              <Label htmlFor="address" className="flex items-center gap-2 text-sm md:text-base">
+                <MapPin className="w-4 h-4 text-muted-foreground" />
                 Address
               </Label>
               <Textarea
@@ -333,19 +341,21 @@ export function LeadForm({ onSubmit, isSubmitting, currentCity }: LeadFormProps)
                 data-testid="input-address"
                 placeholder="123 Main Street, Suite 100"
                 rows={2}
+                className="min-h-[60px] text-base"
                 {...form.register("address")}
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="googleMapsUrl" className="flex items-center gap-2">
-                <Globe className="w-3.5 h-3.5 text-muted-foreground" />
+              <Label htmlFor="googleMapsUrl" className="flex items-center gap-2 text-sm md:text-base">
+                <Globe className="w-4 h-4 text-muted-foreground" />
                 Google Maps URL <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="googleMapsUrl"
                 data-testid="input-google-maps-url"
                 placeholder="https://www.google.com/maps/place/..."
+                className="min-h-11 text-base"
                 {...form.register("googleMapsUrl")}
               />
               {form.formState.errors.googleMapsUrl && (
@@ -354,8 +364,8 @@ export function LeadForm({ onSubmit, isSubmitting, currentCity }: LeadFormProps)
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="notes" className="flex items-center gap-2">
-                <FileText className="w-3.5 h-3.5 text-muted-foreground" />
+              <Label htmlFor="notes" className="flex items-center gap-2 text-sm md:text-base">
+                <FileText className="w-4 h-4 text-muted-foreground" />
                 Notes
               </Label>
               <Textarea
@@ -363,6 +373,7 @@ export function LeadForm({ onSubmit, isSubmitting, currentCity }: LeadFormProps)
                 data-testid="input-notes"
                 placeholder="Additional notes about this lead..."
                 rows={3}
+                className="min-h-[80px] text-base"
                 {...form.register("notes")}
               />
             </div>
@@ -371,7 +382,8 @@ export function LeadForm({ onSubmit, isSubmitting, currentCity }: LeadFormProps)
               type="submit"
               data-testid="button-save-lead"
               disabled={isProcessing}
-              className="w-full sm:w-auto gap-2"
+              size="lg"
+              className="w-full sm:w-auto gap-2 min-h-12 text-base"
             >
               {isProcessing ? (
                 <>

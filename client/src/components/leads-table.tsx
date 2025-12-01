@@ -183,7 +183,7 @@ export function LeadsTable({ leads, onEdit, onDelete, onStatusChange, isDeleting
                             <Button 
                               variant="ghost" 
                               size="sm" 
-                              className="h-7 px-2 gap-1"
+                              className="min-h-10 px-3 gap-1.5"
                               data-testid={`button-status-${lead.id}`}
                             >
                               <Badge 
@@ -224,27 +224,28 @@ export function LeadsTable({ leads, onEdit, onDelete, onStatusChange, isDeleting
                             <Button 
                               variant="ghost" 
                               size="icon" 
-                              className="h-8 w-8"
+                              className="min-h-10 min-w-10"
                               data-testid={`button-actions-${lead.id}`}
                             >
-                              <MoreHorizontal className="w-4 h-4" />
+                              <MoreHorizontal className="w-5 h-5" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem 
                               onClick={() => onEdit(lead)}
+                              className="py-3 px-4"
                               data-testid={`button-edit-${lead.id}`}
                             >
-                              <Pencil className="w-4 h-4 mr-2" />
-                              Edit
+                              <Pencil className="w-4 h-4 mr-3" />
+                              Edit Lead
                             </DropdownMenuItem>
                             <DropdownMenuItem 
                               onClick={() => handleDeleteClick(lead)}
-                              className="text-destructive focus:text-destructive"
+                              className="py-3 px-4 text-destructive focus:text-destructive"
                               data-testid={`button-delete-${lead.id}`}
                             >
-                              <Trash2 className="w-4 h-4 mr-2" />
-                              Delete
+                              <Trash2 className="w-4 h-4 mr-3" />
+                              Delete Lead
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>

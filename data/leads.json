@@ -64,5 +64,39 @@
     "source": "Google Maps",
     "status": "new",
     "createdAt": "2025-12-01T16:41:44.939Z"
+  },
+  {
+    "id": 5,
+    "clinicName": "Calgary Dental Clinic",
+    "contactPerson": null,
+    "phone": null,
+    "email": null,
+    "website": null,
+    "address": null,
+    "city": "Calgary",
+    "country": null,
+    "googleMapsUrl": "https://www.google.com/maps/place/Calgary+Dental+Clinic,+123+Main+St,+Calgary",
+    "rating": null,
+    "notes": null,
+    "source": "Google Maps",
+    "status": "new",
+    "createdAt": "2025-12-01T17:01:25.381Z"
+  },
+  {
+    "id": 6,
+    "clinicName": "Bright Smile Dental",
+    "contactPerson": null,
+    "phone": null,
+    "email": null,
+    "website": null,
+    "address": null,
+    "city": "Calgary",
+    "country": null,
+    "googleMapsUrl": "https://www.google.com/maps/place/Bright+Smile+Dental,+Calgary",
+    "rating": null,
+    "notes": null,
+    "source": "Google Maps",
+    "status": "new",
+    "createdAt": "2025-12-01T17:04:56.420Z"
   }
 ]

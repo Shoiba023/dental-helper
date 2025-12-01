@@ -8,15 +8,9 @@ import { LeadsTable } from "@/components/leads-table";
 import { GooglePlacesImport } from "@/components/google-places-import";
 import { EditLeadDialog } from "@/components/edit-lead-dialog";
 import { CSVImport } from "@/components/csv-import";
+import { QuickAdd } from "@/components/quick-add";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { MapPin, Download, Search, Loader2 } from "lucide-react";
 import type { Lead, InsertLead, LeadStatus } from "@shared/schema";
 import { leadStatuses } from "@shared/schema";
@@ -164,6 +158,8 @@ export default function Home() {
             <GooglePlacesImport currentCity={currentCity} />
           )}
 
+          <QuickAdd currentCity={currentCity} />
+
           <CSVImport />
 
           <LeadForm 
@@ -173,56 +169,16 @@ export default function Home() {
           />
 
           <div className="mt-8">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-              <h2 className="text-lg font-semibold text-foreground">
-                Saved Leads
-                {filteredLeads.length > 0 && (
-                  <span className="ml-2 text-sm font-normal text-muted-foreground">
-                    ({filteredLeads.length})
-                  </span>
-                )}
-              </h2>
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
-                <div className="relative flex-1 sm:flex-initial">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <Input
-                    data-testid="input-search-leads"
-                    placeholder="Search clinics..."
-                    value={searchFilter}
-                    onChange={(e) => setSearchFilter(e.target.value)}
-                    className="pl-9 w-full sm:w-[180px]"
-                  />
-                </div>
-                <div className="relative flex-1 sm:flex-initial">
-                  <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <Input
-                    data-testid="input-filter-city"
-                    placeholder="Filter by city..."
-                    value={cityFilter}
-                    onChange={(e) => setCityFilter(e.target.value)}
-                    className="pl-9 w-full sm:w-[150px]"
-                  />
-                </div>
-                <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger 
-                    className="w-full sm:w-[150px]"
-                    data-testid="select-status-filter"
-                  >
-                    <SelectValue placeholder="All statuses" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all" data-testid="option-status-all">All Statuses</SelectItem>
-                    {leadStatuses.map((status) => (
-                      <SelectItem 
-                        key={status} 
-                        value={status}
-                        data-testid={`option-filter-status-${status}`}
-                      >
-                        {statusLabels[status]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+            <div className="flex flex-col gap-4 mb-6">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <h2 className="text-lg font-semibold text-foreground">
+                  Saved Leads
+                  {filteredLeads.length > 0 && (
+                    <span className="ml-2 text-sm font-normal text-muted-foreground">
+                      ({filteredLeads.length})
+                    </span>
+                  )}
+                </h2>
                 <Button
                   data-testid="button-export-csv"
                   variant="outline"
@@ -233,6 +189,58 @@ export default function Home() {
                   <Download className="w-4 h-4" />
                   Export CSV
                 </Button>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  data-testid="button-filter-all"
+                  variant={statusFilter === "all" ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setStatusFilter("all")}
+                  className="min-h-10 px-4"
+                >
+                  All
+                  <span className="ml-1.5 text-xs opacity-70">({leads.length})</span>
+                </Button>
+                {leadStatuses.map((status) => {
+                  const count = leads.filter(l => l.status === status).length;
+                  return (
+                    <Button
+                      key={status}
+                      data-testid={`button-filter-${status}`}
+                      variant={statusFilter === status ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setStatusFilter(status)}
+                      className="min-h-10 px-4"
+                    >
+                      {statusLabels[status]}
+                      <span className="ml-1.5 text-xs opacity-70">({count})</span>
+                    </Button>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input
+                    data-testid="input-search-leads"
+                    placeholder="Search clinics..."
+                    value={searchFilter}
+                    onChange={(e) => setSearchFilter(e.target.value)}
+                    className="pl-10 min-h-11"
+                  />
+                </div>
+                <div className="relative flex-1 sm:max-w-[200px]">
+                  <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input
+                    data-testid="input-filter-city"
+                    placeholder="Filter by city..."
+                    value={cityFilter}
+                    onChange={(e) => setCityFilter(e.target.value)}
+                    className="pl-10 min-h-11"
+                  />
+                </div>
               </div>
             </div>
 
