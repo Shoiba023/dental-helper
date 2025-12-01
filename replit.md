@@ -5,18 +5,30 @@
 Dental Maps Lead Helper is a productivity tool designed to help users collect and organize dental clinic leads from Google Maps. The application provides a clean, efficient interface for manually entering lead information and viewing collected data in a structured table format. Built as a full-stack web application, it features a React frontend with shadcn/ui components and an Express backend with file-based JSON storage.
 
 ## Recent Changes (Dec 2024)
-- **Final Polish Upgrade:**
-  - Smooth button press animations (scale transform on click)
-  - Fade-in animations for cards and tables
-  - Modern error message styling with AlertCircle icons and red borders
-  - Professional loading spinner component for async operations
-  - Pagination support for large lead lists (25 per page with smart page controls)
-  - Improved toast notifications with shadow and rounded styling
-  - Accessibility improvements (aria-invalid on required inputs)
-- **Mobile Optimization:**
-  - Larger touch targets (min-h-11 = 44px on all inputs/buttons)
-  - Full-width dialog buttons on small screens
-  - Responsive pagination controls
+
+### Lead Collection Automation Add-on
+- **Automation Dashboard:** New panel at top of main area for managing automated lead collection
+- **City Monitoring:** Add/remove cities to monitor for dental clinic leads
+- **Run Controls:** Manual "Run Now" button to collect leads from all monitored cities, plus per-city run buttons
+- **Duplicate Detection:** Smart matching using normalized clinic name, phone digits, website, and Google Maps URL
+- **Auto-Cleaning:** "Clean Invalid Leads" button removes leads missing required fields
+- **Scheduler Tracking:** Shows last run time and next scheduled run (24-hour refresh cycle)
+- **DentalLeadGenius Placeholder:** Coming soon integration section for future API sync
+- **Requires Google Maps API Key:** Automation features only appear when GOOGLE_MAPS_API_KEY is configured
+
+### Final Polish Upgrade
+- Smooth button press animations (scale transform on click)
+- Fade-in animations for cards and tables
+- Modern error message styling with AlertCircle icons and red borders
+- Professional loading spinner component for async operations
+- Pagination support for large lead lists (25 per page with smart page controls)
+- Improved toast notifications with shadow and rounded styling
+- Accessibility improvements (aria-invalid on required inputs)
+
+### Mobile Optimization
+- Larger touch targets (min-h-11 = 44px on all inputs/buttons)
+- Full-width dialog buttons on small screens
+- Responsive pagination controls
 - Simplified "How to Add Leads" instructions to 4 clear steps
 - Enhanced CSV import to skip empty rows and show import summary with counts
 - All forms, dialogs, and filters are mobile-friendly
@@ -64,11 +76,25 @@ Preferred communication style: Simple, everyday language.
 - `GET /api/config` - Returns configuration (Google API key availability)
 - `GET /api/leads` - Retrieves all leads with optional city/search filtering
 - `POST /api/leads` - Creates a new lead with Zod schema validation
+- `PUT /api/leads/:id` - Updates an existing lead
+- `DELETE /api/leads/:id` - Deletes a lead
+- `POST /api/leads/clean` - Auto-clean invalid leads missing required fields
 - `POST /api/import/google-places` - Imports leads from Google Places API (requires GOOGLE_MAPS_API_KEY)
 - `GET /api/leads/export.csv` - Exports all leads as a CSV file download
 
+**Automation API Endpoints:**
+- `GET /api/automation/cities` - List monitored cities for auto-collection
+- `POST /api/automation/cities` - Add a city to monitor
+- `DELETE /api/automation/cities/:id` - Remove a city from monitoring
+- `POST /api/automation/cities/:id/run` - Run collection for specific city
+- `POST /api/automation/run-all` - Run collection for all monitored cities
+- `GET /api/automation/settings` - Get automation settings (last run, next run times)
+
 **Data Storage:**
-- File-based JSON storage in `data/leads.json` directory
+- File-based JSON storage in `data/` directory:
+  - `data/leads.json` - All collected dental clinic leads
+  - `data/monitored_cities.json` - Cities configured for auto-collection
+  - `data/automation_settings.json` - Scheduler settings (last run, next run times)
 - In-memory data structures with file persistence
 - No database server required - simple read/write file operations
 - Storage abstraction through `IStorage` interface for potential future database migration
