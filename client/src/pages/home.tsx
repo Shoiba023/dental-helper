@@ -9,6 +9,7 @@ import { GooglePlacesImport } from "@/components/google-places-import";
 import { EditLeadDialog } from "@/components/edit-lead-dialog";
 import { CSVImport } from "@/components/csv-import";
 import { QuickAdd } from "@/components/quick-add";
+import { AutomationDashboard } from "@/components/automation-dashboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MapPin, Download, Search } from "lucide-react";
@@ -155,8 +156,12 @@ export default function Home() {
         </aside>
 
         <main className="flex-1 p-6 overflow-auto">
+          <AutomationDashboard />
+
           {config?.hasGoogleApiKey && (
-            <GooglePlacesImport currentCity={currentCity} />
+            <div className="mt-6">
+              <GooglePlacesImport currentCity={currentCity} />
+            </div>
           )}
 
           <QuickAdd currentCity={currentCity} />
