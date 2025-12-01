@@ -17,7 +17,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Loader2, Save, Building2, User, Phone, Mail, Globe, MapPin, Star, FileText, AlertTriangle } from "lucide-react";
+import { Loader2, Save, Building2, User, Phone, Mail, Globe, MapPin, Star, FileText, AlertTriangle, AlertCircle } from "lucide-react";
 import type { InsertLead, Lead } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -203,11 +203,14 @@ export function LeadForm({ onSubmit, isSubmitting, currentCity }: LeadFormProps)
                   id="clinicName"
                   data-testid="input-clinic-name"
                   placeholder="Smile Dental Clinic"
-                  className="min-h-11 text-base"
+                  className={`min-h-11 text-base input-smooth ${form.formState.errors.clinicName ? 'border-destructive focus:ring-destructive/20' : ''}`}
                   {...form.register("clinicName")}
                 />
                 {form.formState.errors.clinicName && (
-                  <p className="text-xs text-destructive">{form.formState.errors.clinicName.message}</p>
+                  <div className="error-message">
+                    <AlertCircle className="w-3 h-3 shrink-0" />
+                    <span>{form.formState.errors.clinicName.message}</span>
+                  </div>
                 )}
               </div>
 
@@ -234,7 +237,7 @@ export function LeadForm({ onSubmit, isSubmitting, currentCity }: LeadFormProps)
                   id="phone"
                   data-testid="input-phone"
                   placeholder="+1 (555) 123-4567"
-                  className="min-h-11 text-base"
+                  className={`min-h-11 text-base input-smooth ${form.formState.errors.phone ? 'border-destructive focus:ring-destructive/20' : ''}`}
                   {...form.register("phone")}
                   onChange={(e) => {
                     const formatted = formatPhoneNumber(e.target.value);
@@ -242,7 +245,10 @@ export function LeadForm({ onSubmit, isSubmitting, currentCity }: LeadFormProps)
                   }}
                 />
                 {form.formState.errors.phone && (
-                  <p className="text-xs text-destructive">{form.formState.errors.phone.message}</p>
+                  <div className="error-message">
+                    <AlertCircle className="w-3 h-3 shrink-0" />
+                    <span>{form.formState.errors.phone.message}</span>
+                  </div>
                 )}
               </div>
 
@@ -256,11 +262,14 @@ export function LeadForm({ onSubmit, isSubmitting, currentCity }: LeadFormProps)
                   data-testid="input-email"
                   type="email"
                   placeholder="contact@clinic.com"
-                  className="min-h-11 text-base"
+                  className={`min-h-11 text-base input-smooth ${form.formState.errors.email ? 'border-destructive focus:ring-destructive/20' : ''}`}
                   {...form.register("email")}
                 />
                 {form.formState.errors.email && (
-                  <p className="text-xs text-destructive">{form.formState.errors.email.message}</p>
+                  <div className="error-message">
+                    <AlertCircle className="w-3 h-3 shrink-0" />
+                    <span>{form.formState.errors.email.message}</span>
+                  </div>
                 )}
               </div>
 
@@ -273,11 +282,14 @@ export function LeadForm({ onSubmit, isSubmitting, currentCity }: LeadFormProps)
                   id="website"
                   data-testid="input-website"
                   placeholder="https://clinic.com"
-                  className="min-h-11 text-base"
+                  className={`min-h-11 text-base input-smooth ${form.formState.errors.website ? 'border-destructive focus:ring-destructive/20' : ''}`}
                   {...form.register("website")}
                 />
                 {form.formState.errors.website && (
-                  <p className="text-xs text-destructive">{form.formState.errors.website.message}</p>
+                  <div className="error-message">
+                    <AlertCircle className="w-3 h-3 shrink-0" />
+                    <span>{form.formState.errors.website.message}</span>
+                  </div>
                 )}
               </div>
 
@@ -308,11 +320,14 @@ export function LeadForm({ onSubmit, isSubmitting, currentCity }: LeadFormProps)
                   id="city"
                   data-testid="input-city"
                   placeholder="Calgary"
-                  className="min-h-11 text-base"
+                  className={`min-h-11 text-base input-smooth ${form.formState.errors.city ? 'border-destructive focus:ring-destructive/20' : ''}`}
                   {...form.register("city")}
                 />
                 {form.formState.errors.city && (
-                  <p className="text-xs text-destructive">{form.formState.errors.city.message}</p>
+                  <div className="error-message">
+                    <AlertCircle className="w-3 h-3 shrink-0" />
+                    <span>{form.formState.errors.city.message}</span>
+                  </div>
                 )}
               </div>
 
@@ -355,11 +370,14 @@ export function LeadForm({ onSubmit, isSubmitting, currentCity }: LeadFormProps)
                 id="googleMapsUrl"
                 data-testid="input-google-maps-url"
                 placeholder="https://www.google.com/maps/place/..."
-                className="min-h-11 text-base"
+                className={`min-h-11 text-base input-smooth ${form.formState.errors.googleMapsUrl ? 'border-destructive focus:ring-destructive/20' : ''}`}
                 {...form.register("googleMapsUrl")}
               />
               {form.formState.errors.googleMapsUrl && (
-                <p className="text-xs text-destructive">{form.formState.errors.googleMapsUrl.message}</p>
+                <div className="error-message">
+                  <AlertCircle className="w-3 h-3 shrink-0" />
+                  <span>{form.formState.errors.googleMapsUrl.message}</span>
+                </div>
               )}
             </div>
 

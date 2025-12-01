@@ -11,7 +11,8 @@ import { CSVImport } from "@/components/csv-import";
 import { QuickAdd } from "@/components/quick-add";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { MapPin, Download, Search, Loader2 } from "lucide-react";
+import { MapPin, Download, Search } from "lucide-react";
+import { LoadingOverlay } from "@/components/ui/spinner";
 import type { Lead, InsertLead, LeadStatus } from "@shared/schema";
 import { leadStatuses } from "@shared/schema";
 
@@ -245,17 +246,17 @@ export default function Home() {
             </div>
 
             {leadsLoading ? (
-              <div className="flex items-center justify-center py-16">
-                <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
-              </div>
+              <LoadingOverlay message="Loading leads..." />
             ) : (
-              <LeadsTable 
-                leads={filteredLeads}
-                onEdit={handleEditLead}
-                onDelete={handleDeleteLead}
-                onStatusChange={handleStatusChange}
-                isDeleting={deleteLeadMutation.isPending}
-              />
+              <div className="fade-in">
+                <LeadsTable 
+                  leads={filteredLeads}
+                  onEdit={handleEditLead}
+                  onDelete={handleDeleteLead}
+                  onStatusChange={handleStatusChange}
+                  isDeleting={deleteLeadMutation.isPending}
+                />
+              </div>
             )}
           </div>
         </main>

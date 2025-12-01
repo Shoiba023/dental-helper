@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { format } from "date-fns";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,8 +27,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Star, ExternalLink, Phone, MapPin, Building2, MoreHorizontal, Pencil, Trash2, ChevronDown } from "lucide-react";
+import { Star, ExternalLink, Phone, MapPin, Building2, MoreHorizontal, Pencil, Trash2, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Lead, LeadStatus } from "@shared/schema";
+
+const ITEMS_PER_PAGE = 25;
 
 interface LeadsTableProps {
   leads: Lead[];
@@ -48,6 +50,15 @@ const statusConfig: Record<LeadStatus, { label: string; variant: "default" | "se
 export function LeadsTable({ leads, onEdit, onDelete, onStatusChange, isDeleting }: LeadsTableProps) {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [leadToDelete, setLeadToDelete] = useState<Lead | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const totalPages = Math.ceil(leads.length / ITEMS_PER_PAGE);
+  
+  const paginatedLeads = useMemo(() => {
+    const start = (currentPage - 1) * ITEMS_PER_PAGE;
+    const end = start + ITEMS_PER_PAGE;
+    return leads.slice(start, end);
+  }, [leads, currentPage]);
 
   const handleDeleteClick = (lead: Lead) => {
     setLeadToDelete(lead);
@@ -62,9 +73,14 @@ export function LeadsTable({ leads, onEdit, onDelete, onStatusChange, isDeleting
     }
   };
 
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   if (leads.length === 0) {
     return (
-      <Card>
+      <Card className="fade-in">
         <CardContent className="flex flex-col items-center justify-center py-16 text-center">
           <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
             <Building2 className="w-8 h-8 text-muted-foreground" />
@@ -97,7 +113,7 @@ export function LeadsTable({ leads, onEdit, onDelete, onStatusChange, isDeleting
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {leads.map((lead) => {
+                {paginatedLeads.map((lead) => {
                   const status = (lead.status || "new") as LeadStatus;
                   const statusInfo = statusConfig[status] || statusConfig.new;
 
@@ -105,7 +121,7 @@ export function LeadsTable({ leads, onEdit, onDelete, onStatusChange, isDeleting
                     <TableRow 
                       key={lead.id} 
                       data-testid={`row-lead-${lead.id}`}
-                      className="hover-elevate"
+                      className="hover-elevate row-hover"
                     >
                       <TableCell>
                         <div className="flex items-start gap-2">
@@ -256,6 +272,68 @@ export function LeadsTable({ leads, onEdit, onDelete, onStatusChange, isDeleting
               </TableBody>
             </Table>
           </div>
+          
+          {/* Pagination Controls */}
+          {totalPages > 1 && (
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-4 py-4 border-t">
+              <p className="text-sm text-muted-foreground">
+                Showing {((currentPage - 1) * ITEMS_PER_PAGE) + 1} to {Math.min(currentPage * ITEMS_PER_PAGE, leads.length)} of {leads.length} leads
+              </p>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handlePageChange(currentPage - 1)}
+                  disabled={currentPage === 1}
+                  className="min-h-10 gap-1"
+                  data-testid="button-prev-page"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  <span className="hidden sm:inline">Previous</span>
+                </Button>
+                
+                <div className="flex items-center gap-1">
+                  {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                    let pageNum: number;
+                    if (totalPages <= 5) {
+                      pageNum = i + 1;
+                    } else if (currentPage <= 3) {
+                      pageNum = i + 1;
+                    } else if (currentPage >= totalPages - 2) {
+                      pageNum = totalPages - 4 + i;
+                    } else {
+                      pageNum = currentPage - 2 + i;
+                    }
+                    
+                    return (
+                      <Button
+                        key={pageNum}
+                        variant={currentPage === pageNum ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => handlePageChange(pageNum)}
+                        className="min-h-10 min-w-10"
+                        data-testid={`button-page-${pageNum}`}
+                      >
+                        {pageNum}
+                      </Button>
+                    );
+                  })}
+                </div>
+                
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handlePageChange(currentPage + 1)}
+                  disabled={currentPage === totalPages}
+                  className="min-h-10 gap-1"
+                  data-testid="button-next-page"
+                >
+                  <span className="hidden sm:inline">Next</span>
+                  <ChevronRight className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
 

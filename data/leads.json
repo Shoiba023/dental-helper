@@ -132,5 +132,22 @@
     "source": "Google Maps",
     "status": "new",
     "createdAt": "2025-12-01T17:20:46.198Z"
+  },
+  {
+    "id": 9,
+    "clinicName": "Animation Test Clinic",
+    "contactPerson": null,
+    "phone": null,
+    "email": null,
+    "website": null,
+    "address": null,
+    "city": "Vancouver",
+    "country": null,
+    "googleMapsUrl": "https://www.google.com/maps/place/animation-test",
+    "rating": 0,
+    "notes": null,
+    "source": "Google Maps",
+    "status": "new",
+    "createdAt": "2025-12-01T17:35:46.797Z"
   }
 ]

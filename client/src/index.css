@@ -173,6 +173,143 @@
   body {
     @apply font-sans antialiased bg-background text-foreground;
   }
+
+  /* Smooth scrolling for the whole app */
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Smooth animations for interactive elements */
+@layer utilities {
+  /* Button press animation */
+  .btn-press {
+    transition: transform 0.1s ease-out, box-shadow 0.1s ease-out;
+  }
+  
+  .btn-press:active {
+    transform: scale(0.97);
+  }
+
+  /* Fade in animation for cards and elements */
+  .fade-in {
+    animation: fadeIn 0.2s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Slide in from right for dialogs */
+  .slide-in-right {
+    animation: slideInRight 0.2s ease-out;
+  }
+
+  @keyframes slideInRight {
+    from {
+      opacity: 0;
+      transform: translateX(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  /* Pulse animation for loading states */
+  .pulse-subtle {
+    animation: pulseSubtle 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulseSubtle {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.6;
+    }
+  }
+
+  /* Success flash animation */
+  .success-flash {
+    animation: successFlash 0.4s ease-out;
+  }
+
+  @keyframes successFlash {
+    0% {
+      background-color: hsl(var(--primary) / 0.15);
+    }
+    100% {
+      background-color: transparent;
+    }
+  }
+
+  /* Error shake animation */
+  .error-shake {
+    animation: errorShake 0.4s ease-out;
+  }
+
+  @keyframes errorShake {
+    0%, 100% {
+      transform: translateX(0);
+    }
+    20%, 60% {
+      transform: translateX(-4px);
+    }
+    40%, 80% {
+      transform: translateX(4px);
+    }
+  }
+
+  /* Modern error message styling */
+  .error-message {
+    @apply text-xs text-destructive flex items-center gap-1.5 mt-1.5 px-1;
+    animation: fadeIn 0.2s ease-out;
+  }
+
+  /* Spinner animation */
+  .spinner {
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Smooth transitions for inputs */
+  .input-smooth {
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .input-smooth:focus {
+    box-shadow: 0 0 0 2px hsl(var(--ring) / 0.2);
+  }
+
+  /* Card hover effect */
+  .card-hover {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .card-hover:hover {
+    transform: translateY(-1px);
+  }
+
+  /* Table row hover animation */
+  .row-hover {
+    transition: background-color 0.1s ease;
+  }
 }
 
 /**
