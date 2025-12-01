@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertLeadSchema, updateLeadSchema, insertMonitoredCitySchema } from "@shared/schema";
 import { z } from "zod";
+import { syncLeadToDLG, bulkSyncLeadsToDLG, getSyncStatus, isSyncConfigured } from "./sync-service";
 
 const GOOGLE_MAPS_API_KEY = process.env.GOOGLE_MAPS_API_KEY;
 
@@ -79,8 +80,10 @@ export async function registerRoutes(
 ): Promise<Server> {
   
   app.get("/api/config", async (_req, res) => {
+    const syncStatus = getSyncStatus();
     res.json({
       hasGoogleApiKey: !!GOOGLE_MAPS_API_KEY,
+      syncConfigured: syncStatus.configured,
     });
   });
 
@@ -178,7 +181,20 @@ export async function registerRoutes(
     try {
       const validatedData = insertLeadSchema.parse(req.body);
       const lead = await storage.createLead(validatedData);
-      res.status(201).json(lead);
+      
+      let syncResult = null;
+      if (isSyncConfigured()) {
+        syncResult = await syncLeadToDLG(lead);
+        if (!syncResult.success) {
+          console.warn("Lead saved locally but sync to DentalLeadGenius failed:", syncResult.error);
+        }
+      }
+      
+      res.status(201).json({ 
+        ...lead, 
+        syncStatus: syncResult ? (syncResult.success ? "synced" : "failed") : "not_configured",
+        syncError: syncResult?.error || null,
+      });
     } catch (error) {
       if (error instanceof z.ZodError) {
         res.status(400).json({ 
@@ -205,7 +221,20 @@ export async function registerRoutes(
       if (!lead) {
         return res.status(404).json({ error: "Lead not found" });
       }
-      res.json(lead);
+      
+      let syncResult = null;
+      if (isSyncConfigured()) {
+        syncResult = await syncLeadToDLG(lead);
+        if (!syncResult.success) {
+          console.warn("Lead updated locally but sync to DentalLeadGenius failed:", syncResult.error);
+        }
+      }
+      
+      res.json({ 
+        ...lead, 
+        syncStatus: syncResult ? (syncResult.success ? "synced" : "failed") : "not_configured",
+        syncError: syncResult?.error || null,
+      });
     } catch (error) {
       if (error instanceof z.ZodError) {
         res.status(400).json({ 
@@ -449,6 +478,84 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error cleaning leads:", error);
       res.status(500).json({ error: "Failed to clean leads" });
+    }
+  });
+
+  app.post("/api/leads/sync-all", async (_req, res) => {
+    try {
+      if (!isSyncConfigured()) {
+        return res.status(400).json({ 
+          error: "DentalLeadGenius sync not configured. Please set DLG_IMPORT_URL and DLG_IMPORT_API_KEY environment variables." 
+        });
+      }
+
+      const leads = await storage.getAllLeads();
+      if (leads.length === 0) {
+        return res.json({ 
+          success: true, 
+          importedCount: 0, 
+          updatedCount: 0, 
+          message: "No leads to sync" 
+        });
+      }
+
+      const result = await bulkSyncLeadsToDLG(leads);
+      
+      if (!result.success) {
+        return res.status(500).json({ 
+          success: false, 
+          error: result.error,
+          message: `Sync failed: ${result.error}` 
+        });
+      }
+
+      res.json({ 
+        success: true, 
+        importedCount: result.importedCount, 
+        updatedCount: result.updatedCount,
+        totalSynced: result.importedCount + result.updatedCount,
+        message: `Synced ${result.importedCount + result.updatedCount} leads (${result.importedCount} new, ${result.updatedCount} updated) to DentalLeadGenius` 
+      });
+    } catch (error: any) {
+      console.error("Error syncing all leads:", error);
+      res.status(500).json({ error: error.message || "Failed to sync leads" });
+    }
+  });
+
+  app.post("/api/leads/:id/sync", async (req, res) => {
+    try {
+      if (!isSyncConfigured()) {
+        return res.status(400).json({ 
+          error: "DentalLeadGenius sync not configured" 
+        });
+      }
+
+      const id = parseInt(req.params.id, 10);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid lead ID" });
+      }
+
+      const lead = await storage.getLead(id);
+      if (!lead) {
+        return res.status(404).json({ error: "Lead not found" });
+      }
+
+      const result = await syncLeadToDLG(lead);
+      
+      if (!result.success) {
+        return res.status(500).json({ 
+          success: false, 
+          error: result.error 
+        });
+      }
+
+      res.json({ 
+        success: true, 
+        message: "Lead synced to DentalLeadGenius" 
+      });
+    } catch (error: any) {
+      console.error("Error syncing lead:", error);
+      res.status(500).json({ error: error.message || "Failed to sync lead" });
     }
   });
 
