@@ -7,6 +7,7 @@ import { LeadForm } from "@/components/lead-form";
 import { LeadsTable } from "@/components/leads-table";
 import { GooglePlacesImport } from "@/components/google-places-import";
 import { EditLeadDialog } from "@/components/edit-lead-dialog";
+import { CSVImport } from "@/components/csv-import";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -162,6 +163,8 @@ export default function Home() {
           {config?.hasGoogleApiKey && (
             <GooglePlacesImport currentCity={currentCity} />
           )}
+
+          <CSVImport />
 
           <LeadForm 
             onSubmit={(data) => createLeadMutation.mutate(data)}

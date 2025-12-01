@@ -24,11 +24,41 @@ import { Loader2, Building2, User, Phone, Mail, Globe, MapPin, Star, FileText } 
 import type { Lead, LeadStatus } from "@shared/schema";
 import { leadStatuses } from "@shared/schema";
 
+const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+const phoneRegex = /^[+]?[(]?[0-9]{1,4}[)]?[-\s./0-9]*$/;
+
+function formatPhoneNumber(value: string): string {
+  const digits = value.replace(/\D/g, '');
+  if (digits.length === 0) return '';
+  
+  if (value.startsWith('+')) {
+    if (digits.length <= 1) return `+${digits}`;
+    if (digits.length <= 4) return `+${digits}`;
+    if (digits.length <= 7) return `+${digits.slice(0, -3)} ${digits.slice(-3)}`;
+    if (digits.length <= 10) return `+${digits.slice(0, -6)} ${digits.slice(-6, -3)}-${digits.slice(-3)}`;
+    return `+${digits.slice(0, -10)} (${digits.slice(-10, -7)}) ${digits.slice(-7, -4)}-${digits.slice(-4)}`;
+  }
+  
+  if (digits.length <= 3) return digits;
+  if (digits.length <= 6) return `${digits.slice(0, 3)}-${digits.slice(3)}`;
+  if (digits.length <= 10) return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+  return `+${digits.slice(0, -10)} (${digits.slice(-10, -7)}) ${digits.slice(-7, -4)}-${digits.slice(-4)}`;
+}
+
 const formSchema = z.object({
   clinicName: z.string().min(1, "Clinic name is required"),
   contactPerson: z.string().optional(),
-  phone: z.string().optional(),
-  email: z.string().email("Invalid email").optional().or(z.literal("")),
+  phone: z.string()
+    .refine((val) => !val || phoneRegex.test(val), {
+      message: "Invalid phone number format",
+    })
+    .optional(),
+  email: z.string()
+    .refine((val) => !val || emailRegex.test(val), {
+      message: "Please enter a valid email address",
+    })
+    .optional()
+    .or(z.literal("")),
   website: z.string().url("Invalid URL").optional().or(z.literal("")),
   address: z.string().optional(),
   city: z.string().min(1, "City is required"),
@@ -149,9 +179,16 @@ export function EditLeadDialog({ lead, open, onOpenChange, onSubmit, isSubmittin
               <Input
                 id="edit-phone"
                 data-testid="input-edit-phone"
-                placeholder="+1 555-123-4567"
+                placeholder="+1 (555) 123-4567"
                 {...form.register("phone")}
+                onChange={(e) => {
+                  const formatted = formatPhoneNumber(e.target.value);
+                  form.setValue("phone", formatted, { shouldValidate: true });
+                }}
               />
+              {form.formState.errors.phone && (
+                <p className="text-xs text-destructive">{form.formState.errors.phone.message}</p>
+              )}
             </div>
 
             <div className="space-y-2">

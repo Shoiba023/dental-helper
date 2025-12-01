@@ -30,5 +30,39 @@
     "notes": null,
     "source": "Google Maps",
     "createdAt": "2025-12-01T16:21:44.210Z"
+  },
+  {
+    "id": 3,
+    "clinicName": "Duplicate Test Clinic hDmeGW",
+    "contactPerson": null,
+    "phone": "(555) 123-4567",
+    "email": null,
+    "website": null,
+    "address": null,
+    "city": "Toronto",
+    "country": null,
+    "googleMapsUrl": "https://www.google.com/maps/place/unique--tQfDX",
+    "rating": 0,
+    "notes": null,
+    "source": "Google Maps",
+    "status": "new",
+    "createdAt": "2025-12-01T16:41:18.124Z"
+  },
+  {
+    "id": 4,
+    "clinicName": "Another Clinic",
+    "contactPerson": null,
+    "phone": null,
+    "email": null,
+    "website": null,
+    "address": null,
+    "city": "Vancouver",
+    "country": null,
+    "googleMapsUrl": "https://www.google.com/maps/place/unique--tQfDX",
+    "rating": null,
+    "notes": null,
+    "source": "Google Maps",
+    "status": "new",
+    "createdAt": "2025-12-01T16:41:44.939Z"
   }
 ]
