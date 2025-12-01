@@ -6,6 +6,15 @@ Dental Maps Lead Helper is a productivity tool designed to help users collect an
 
 ## Recent Changes (Dec 2024)
 
+### DentalLeadGenius Integration (NEW)
+- **One-Way Sync:** Leads from Maps Helper automatically sync to DentalLeadGenius SaaS for campaign management
+- **Auto-Sync on Save:** When you add or update a lead, it's automatically pushed to DLG
+- **Manual Bulk Sync:** "Sync to DentalLeadGenius" button syncs all leads at once
+- **Status Indicator:** Instructions panel shows when sync is active
+- **Environment Variables Required:**
+  - `DLG_IMPORT_URL`: The DentalLeadGenius API endpoint (e.g., `https://your-dlg-app.replit.app/api/leads/import`)
+  - `DLG_IMPORT_API_KEY`: Your API key matching `IMPORT_API_KEY` in DentalLeadGenius
+
 ### Lead Collection Automation Add-on
 - **Automation Dashboard:** New panel at top of main area for managing automated lead collection
 - **City Monitoring:** Add/remove cities to monitor for dental clinic leads
@@ -13,7 +22,6 @@ Dental Maps Lead Helper is a productivity tool designed to help users collect an
 - **Duplicate Detection:** Smart matching using normalized clinic name, phone digits, website, and Google Maps URL
 - **Auto-Cleaning:** "Clean Invalid Leads" button removes leads missing required fields
 - **Scheduler Tracking:** Shows last run time and next scheduled run (24-hour refresh cycle)
-- **DentalLeadGenius Placeholder:** Coming soon integration section for future API sync
 - **Requires Google Maps API Key:** Automation features only appear when GOOGLE_MAPS_API_KEY is configured
 
 ### Final Polish Upgrade
@@ -73,12 +81,14 @@ Preferred communication style: Simple, everyday language.
 - RESTful API design pattern
 
 **API Endpoints:**
-- `GET /api/config` - Returns configuration (Google API key availability)
+- `GET /api/config` - Returns configuration (Google API key availability, sync status)
 - `GET /api/leads` - Retrieves all leads with optional city/search filtering
-- `POST /api/leads` - Creates a new lead with Zod schema validation
-- `PUT /api/leads/:id` - Updates an existing lead
+- `POST /api/leads` - Creates a new lead with Zod schema validation (auto-syncs to DLG if configured)
+- `PUT /api/leads/:id` - Updates an existing lead (auto-syncs to DLG if configured)
 - `DELETE /api/leads/:id` - Deletes a lead
 - `POST /api/leads/clean` - Auto-clean invalid leads missing required fields
+- `POST /api/leads/sync-all` - Bulk sync all leads to DentalLeadGenius
+- `POST /api/leads/:id/sync` - Sync a single lead to DentalLeadGenius
 - `POST /api/import/google-places` - Imports leads from Google Places API (requires GOOGLE_MAPS_API_KEY)
 - `GET /api/leads/export.csv` - Exports all leads as a CSV file download
 
@@ -143,6 +153,14 @@ The application uses Drizzle ORM schema definitions but currently implements fil
 **Third-Party Integrations:**
 - Google Maps Places API - Set `GOOGLE_MAPS_API_KEY` environment variable to enable semi-automated lead import
 - When API key is configured, a "Google Places API Import" panel appears in the UI for bulk fetching dental clinic leads
+- DentalLeadGenius - Set `DLG_IMPORT_URL` and `DLG_IMPORT_API_KEY` to enable automatic lead sync to DLG SaaS
+
+**DentalLeadGenius Sync Service (`server/sync-service.ts`):**
+- `isSyncConfigured()` - Check if sync environment variables are set
+- `syncLeadToDLG(lead)` - Sync a single lead to DentalLeadGenius API
+- `bulkSyncLeadsToDLG(leads)` - Bulk sync all leads to DentalLeadGenius API
+- `getSyncStatus()` - Get current sync configuration status
+- Status mapping: new→New, contacted→Contacted, qualified→Qualified, not_interested→NotInterested
 
 **Session Management (Configured but Unused):**
 - express-session with connect-pg-simple store (PostgreSQL session storage)
