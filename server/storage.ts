@@ -1,4 +1,4 @@
-import { type User, type InsertUser, type Lead, type InsertLead } from "@shared/schema";
+import { type User, type InsertUser, type Lead, type InsertLead, type UpdateLead } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "fs";
 import { join } from "path";
@@ -10,9 +10,13 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   
-  getAllLeads(filters?: { city?: string; search?: string }): Promise<Lead[]>;
+  getAllLeads(filters?: { city?: string; search?: string; status?: string }): Promise<Lead[]>;
+  getLead(id: number): Promise<Lead | undefined>;
   createLead(lead: InsertLead): Promise<Lead>;
+  updateLead(data: UpdateLead): Promise<Lead | undefined>;
+  deleteLead(id: number): Promise<boolean>;
   createManyLeads(leads: InsertLead[]): Promise<Lead[]>;
+  checkDuplicate(phone?: string | null, website?: string | null, googleMapsUrl?: string): Promise<Lead | undefined>;
 }
 
 function ensureDataDir() {
@@ -77,7 +81,7 @@ export class MemStorage implements IStorage {
     return user;
   }
 
-  async getAllLeads(filters?: { city?: string; search?: string }): Promise<Lead[]> {
+  async getAllLeads(filters?: { city?: string; search?: string; status?: string }): Promise<Lead[]> {
     let result = [...this.leads];
     
     if (filters?.city) {
@@ -94,11 +98,19 @@ export class MemStorage implements IStorage {
       );
     }
     
+    if (filters?.status) {
+      result = result.filter(lead => lead.status === filters.status);
+    }
+    
     return result.sort((a, b) => {
       const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
       const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
       return dateB - dateA;
     });
+  }
+
+  async getLead(id: number): Promise<Lead | undefined> {
+    return this.leads.find(lead => lead.id === id);
   }
 
   async createLead(insertLead: InsertLead): Promise<Lead> {
@@ -116,12 +128,64 @@ export class MemStorage implements IStorage {
       rating: insertLead.rating ?? null,
       notes: insertLead.notes ?? null,
       source: insertLead.source ?? "Google Maps",
+      status: insertLead.status ?? "new",
       createdAt: new Date(),
     };
     
     this.leads.push(lead);
     saveLeadsToFile(this.leads);
     return lead;
+  }
+
+  async updateLead(data: UpdateLead): Promise<Lead | undefined> {
+    const index = this.leads.findIndex(lead => lead.id === data.id);
+    if (index === -1) return undefined;
+
+    const existingLead = this.leads[index];
+    const updatedLead: Lead = {
+      ...existingLead,
+      clinicName: data.clinicName ?? existingLead.clinicName,
+      contactPerson: data.contactPerson !== undefined ? data.contactPerson : existingLead.contactPerson,
+      phone: data.phone !== undefined ? data.phone : existingLead.phone,
+      email: data.email !== undefined ? data.email : existingLead.email,
+      website: data.website !== undefined ? data.website : existingLead.website,
+      address: data.address !== undefined ? data.address : existingLead.address,
+      city: data.city ?? existingLead.city,
+      country: data.country !== undefined ? data.country : existingLead.country,
+      googleMapsUrl: data.googleMapsUrl ?? existingLead.googleMapsUrl,
+      rating: data.rating !== undefined ? data.rating : existingLead.rating,
+      notes: data.notes !== undefined ? data.notes : existingLead.notes,
+      source: data.source ?? existingLead.source,
+      status: data.status ?? existingLead.status,
+    };
+
+    this.leads[index] = updatedLead;
+    saveLeadsToFile(this.leads);
+    return updatedLead;
+  }
+
+  async deleteLead(id: number): Promise<boolean> {
+    const index = this.leads.findIndex(lead => lead.id === id);
+    if (index === -1) return false;
+
+    this.leads.splice(index, 1);
+    saveLeadsToFile(this.leads);
+    return true;
+  }
+
+  async checkDuplicate(phone?: string | null, website?: string | null, googleMapsUrl?: string): Promise<Lead | undefined> {
+    return this.leads.find(lead => {
+      if (phone && lead.phone && lead.phone.replace(/\D/g, '') === phone.replace(/\D/g, '')) {
+        return true;
+      }
+      if (website && lead.website && lead.website.toLowerCase() === website.toLowerCase()) {
+        return true;
+      }
+      if (googleMapsUrl && lead.googleMapsUrl && lead.googleMapsUrl === googleMapsUrl) {
+        return true;
+      }
+      return false;
+    });
   }
 
   async createManyLeads(insertLeads: InsertLead[]): Promise<Lead[]> {
@@ -139,6 +203,7 @@ export class MemStorage implements IStorage {
       rating: insertLead.rating ?? null,
       notes: insertLead.notes ?? null,
       source: insertLead.source ?? "Google Places API",
+      status: insertLead.status ?? "new",
       createdAt: new Date(),
     }));
     

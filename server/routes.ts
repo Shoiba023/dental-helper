@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertLeadSchema } from "@shared/schema";
+import { insertLeadSchema, updateLeadSchema } from "@shared/schema";
 import { z } from "zod";
 
 const GOOGLE_MAPS_API_KEY = process.env.GOOGLE_MAPS_API_KEY;
@@ -21,12 +21,31 @@ export async function registerRoutes(
     try {
       const city = req.query.city as string | undefined;
       const search = req.query.search as string | undefined;
+      const status = req.query.status as string | undefined;
       
-      const leads = await storage.getAllLeads({ city, search });
+      const leads = await storage.getAllLeads({ city, search, status });
       res.json(leads);
     } catch (error) {
       console.error("Error fetching leads:", error);
       res.status(500).json({ error: "Failed to fetch leads" });
+    }
+  });
+
+  app.get("/api/leads/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id, 10);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid lead ID" });
+      }
+      
+      const lead = await storage.getLead(id);
+      if (!lead) {
+        return res.status(404).json({ error: "Lead not found" });
+      }
+      res.json(lead);
+    } catch (error) {
+      console.error("Error fetching lead:", error);
+      res.status(500).json({ error: "Failed to fetch lead" });
     }
   });
 
@@ -45,6 +64,62 @@ export async function registerRoutes(
         console.error("Error creating lead:", error);
         res.status(500).json({ error: "Failed to create lead" });
       }
+    }
+  });
+
+  app.put("/api/leads/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id, 10);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid lead ID" });
+      }
+
+      const validatedData = updateLeadSchema.parse({ ...req.body, id });
+      const lead = await storage.updateLead(validatedData);
+      
+      if (!lead) {
+        return res.status(404).json({ error: "Lead not found" });
+      }
+      res.json(lead);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ 
+          error: "Validation failed", 
+          details: error.errors 
+        });
+      } else {
+        console.error("Error updating lead:", error);
+        res.status(500).json({ error: "Failed to update lead" });
+      }
+    }
+  });
+
+  app.delete("/api/leads/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id, 10);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid lead ID" });
+      }
+
+      const deleted = await storage.deleteLead(id);
+      if (!deleted) {
+        return res.status(404).json({ error: "Lead not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting lead:", error);
+      res.status(500).json({ error: "Failed to delete lead" });
+    }
+  });
+
+  app.post("/api/leads/check-duplicate", async (req, res) => {
+    try {
+      const { phone, website, googleMapsUrl } = req.body;
+      const duplicate = await storage.checkDuplicate(phone, website, googleMapsUrl);
+      res.json({ isDuplicate: !!duplicate, existingLead: duplicate || null });
+    } catch (error) {
+      console.error("Error checking duplicate:", error);
+      res.status(500).json({ error: "Failed to check duplicate" });
     }
   });
 
@@ -125,6 +200,7 @@ export async function registerRoutes(
         "Rating",
         "Notes",
         "Source",
+        "Status",
         "Created At"
       ];
       
@@ -150,6 +226,7 @@ export async function registerRoutes(
         escapeCSV(lead.rating),
         escapeCSV(lead.notes),
         escapeCSV(lead.source),
+        escapeCSV(lead.status),
         escapeCSV(lead.createdAt ? new Date(lead.createdAt).toISOString() : ""),
       ].join(","));
       

@@ -17,6 +17,9 @@ export const insertUserSchema = createInsertSchema(users).pick({
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 
+export const leadStatuses = ["new", "contacted", "qualified", "not_interested"] as const;
+export type LeadStatus = typeof leadStatuses[number];
+
 export const leads = pgTable("leads", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
   clinicName: text("clinic_name").notNull(),
@@ -31,6 +34,7 @@ export const leads = pgTable("leads", {
   rating: real("rating"),
   notes: text("notes"),
   source: text("source").notNull().default("Google Maps"),
+  status: text("status").notNull().default("new"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -44,7 +48,13 @@ export const insertLeadSchema = createInsertSchema(leads).omit({
   rating: z.number().min(0).max(5).optional().nullable(),
   email: z.string().email().optional().nullable().or(z.literal("")),
   website: z.string().url().optional().nullable().or(z.literal("")),
+  status: z.enum(leadStatuses).default("new"),
+});
+
+export const updateLeadSchema = insertLeadSchema.partial().extend({
+  id: z.number(),
 });
 
 export type InsertLead = z.infer<typeof insertLeadSchema>;
+export type UpdateLead = z.infer<typeof updateLeadSchema>;
 export type Lead = typeof leads.$inferSelect;

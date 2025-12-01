@@ -6,16 +6,35 @@ import { InstructionsPanel } from "@/components/instructions-panel";
 import { LeadForm } from "@/components/lead-form";
 import { LeadsTable } from "@/components/leads-table";
 import { GooglePlacesImport } from "@/components/google-places-import";
+import { EditLeadDialog } from "@/components/edit-lead-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { MapPin, Download, Search, Loader2 } from "lucide-react";
-import type { Lead, InsertLead } from "@shared/schema";
+import type { Lead, InsertLead, LeadStatus } from "@shared/schema";
+import { leadStatuses } from "@shared/schema";
+
+const statusLabels: Record<LeadStatus, string> = {
+  new: "New",
+  contacted: "Contacted",
+  qualified: "Qualified",
+  not_interested: "Not Interested",
+};
 
 export default function Home() {
   const { toast } = useToast();
   const [searchFilter, setSearchFilter] = useState("");
   const [cityFilter, setCityFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
   const [currentCity, setCurrentCity] = useState("");
+  const [editingLead, setEditingLead] = useState<Lead | null>(null);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
 
   const { data: leads = [], isLoading: leadsLoading } = useQuery<Lead[]>({
     queryKey: ["/api/leads"],
@@ -45,6 +64,65 @@ export default function Home() {
     },
   });
 
+  const updateLeadMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: Partial<InsertLead> }) => {
+      return apiRequest("PUT", `/api/leads/${id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/leads"] });
+      setEditDialogOpen(false);
+      setEditingLead(null);
+      toast({
+        title: "Lead updated",
+        description: "The lead has been updated successfully.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error updating lead",
+        description: error.message || "Failed to update the lead. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteLeadMutation = useMutation({
+    mutationFn: async (id: number) => {
+      return apiRequest("DELETE", `/api/leads/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/leads"] });
+      toast({
+        title: "Lead deleted",
+        description: "The lead has been removed successfully.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error deleting lead",
+        description: error.message || "Failed to delete the lead. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleEditLead = (lead: Lead) => {
+    setEditingLead(lead);
+    setEditDialogOpen(true);
+  };
+
+  const handleDeleteLead = (id: number) => {
+    deleteLeadMutation.mutate(id);
+  };
+
+  const handleStatusChange = (id: number, status: LeadStatus) => {
+    updateLeadMutation.mutate({ id, data: { status } });
+  };
+
+  const handleEditSubmit = (id: number, data: Partial<InsertLead>) => {
+    updateLeadMutation.mutate({ id, data });
+  };
+
   const handleExportCSV = () => {
     window.open("/api/leads/export.csv", "_blank");
   };
@@ -54,7 +132,8 @@ export default function Home() {
       lead.clinicName.toLowerCase().includes(searchFilter.toLowerCase());
     const matchesCity = cityFilter === "" || 
       lead.city.toLowerCase().includes(cityFilter.toLowerCase());
-    return matchesSearch && matchesCity;
+    const matchesStatus = statusFilter === "all" || lead.status === statusFilter;
+    return matchesSearch && matchesCity && matchesStatus;
   });
 
   return (
@@ -92,7 +171,14 @@ export default function Home() {
 
           <div className="mt-8">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-              <h2 className="text-lg font-semibold text-foreground">Saved Leads</h2>
+              <h2 className="text-lg font-semibold text-foreground">
+                Saved Leads
+                {filteredLeads.length > 0 && (
+                  <span className="ml-2 text-sm font-normal text-muted-foreground">
+                    ({filteredLeads.length})
+                  </span>
+                )}
+              </h2>
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
                 <div className="relative flex-1 sm:flex-initial">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -101,7 +187,7 @@ export default function Home() {
                     placeholder="Search clinics..."
                     value={searchFilter}
                     onChange={(e) => setSearchFilter(e.target.value)}
-                    className="pl-9 w-full sm:w-[200px]"
+                    className="pl-9 w-full sm:w-[180px]"
                   />
                 </div>
                 <div className="relative flex-1 sm:flex-initial">
@@ -111,9 +197,29 @@ export default function Home() {
                     placeholder="Filter by city..."
                     value={cityFilter}
                     onChange={(e) => setCityFilter(e.target.value)}
-                    className="pl-9 w-full sm:w-[180px]"
+                    className="pl-9 w-full sm:w-[150px]"
                   />
                 </div>
+                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                  <SelectTrigger 
+                    className="w-full sm:w-[150px]"
+                    data-testid="select-status-filter"
+                  >
+                    <SelectValue placeholder="All statuses" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all" data-testid="option-status-all">All Statuses</SelectItem>
+                    {leadStatuses.map((status) => (
+                      <SelectItem 
+                        key={status} 
+                        value={status}
+                        data-testid={`option-filter-status-${status}`}
+                      >
+                        {statusLabels[status]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 <Button
                   data-testid="button-export-csv"
                   variant="outline"
@@ -132,11 +238,25 @@ export default function Home() {
                 <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
               </div>
             ) : (
-              <LeadsTable leads={filteredLeads} />
+              <LeadsTable 
+                leads={filteredLeads}
+                onEdit={handleEditLead}
+                onDelete={handleDeleteLead}
+                onStatusChange={handleStatusChange}
+                isDeleting={deleteLeadMutation.isPending}
+              />
             )}
           </div>
         </main>
       </div>
+
+      <EditLeadDialog
+        lead={editingLead}
+        open={editDialogOpen}
+        onOpenChange={setEditDialogOpen}
+        onSubmit={handleEditSubmit}
+        isSubmitting={updateLeadMutation.isPending}
+      />
     </div>
   );
 }
