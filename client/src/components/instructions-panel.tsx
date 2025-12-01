@@ -53,50 +53,47 @@ export function InstructionsPanel({ currentCity, onCityChange }: InstructionsPan
   const steps = [
     {
       icon: MapPin,
-      title: "Open Google Maps",
-      description: "Search for 'dentist in {city}' on Google Maps",
+      title: "Search Google Maps",
+      description: "Type city below, click 'Open Maps'",
     },
     {
       icon: MousePointerClick,
-      title: "Click on a clinic",
-      description: "Select a dental clinic from the search results",
+      title: "Pick a clinic",
+      description: "Click any dental clinic in the list",
     },
     {
       icon: Link2,
-      title: "Copy the URL",
-      description: "Copy the Google Maps URL from your browser",
+      title: "Copy URL",
+      description: "Copy the link from your browser bar",
     },
     {
       icon: ClipboardList,
-      title: "Paste into form",
-      description: "Fill in the lead form on the right panel",
+      title: "Paste & save",
+      description: "Use 'Quick Add' or the form to save it",
     },
   ];
 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-semibold text-foreground mb-2">How to Use</h2>
+        <h2 className="text-lg font-semibold text-foreground mb-1">How to Add Leads</h2>
         <p className="text-sm text-muted-foreground">
-          Follow these steps to manually collect dental clinic leads from Google Maps.
+          4 simple steps to save dental clinic contacts
         </p>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-2">
         {steps.map((step, index) => (
           <div 
             key={index} 
-            className="flex items-start gap-3 p-3 rounded-lg bg-background border"
+            className="flex items-center gap-3 p-3 rounded-lg bg-background border"
           >
-            <div className="flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary font-semibold text-sm shrink-0">
+            <div className="flex items-center justify-center w-7 h-7 rounded-full bg-primary text-primary-foreground font-semibold text-xs shrink-0">
               {index + 1}
             </div>
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2">
-                <step.icon className="w-4 h-4 text-primary shrink-0" />
-                <span className="font-medium text-sm text-foreground">{step.title}</span>
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">{step.description}</p>
+              <span className="font-medium text-sm text-foreground">{step.title}</span>
+              <span className="text-xs text-muted-foreground ml-2">{step.description}</span>
             </div>
           </div>
         ))}
@@ -115,6 +112,7 @@ export function InstructionsPanel({ currentCity, onCityChange }: InstructionsPan
               placeholder="e.g. Calgary, London, Sydney"
               value={currentCity}
               onChange={(e) => onCityChange(e.target.value)}
+              className="min-h-11 text-base"
             />
           </div>
 
@@ -130,7 +128,7 @@ export function InstructionsPanel({ currentCity, onCityChange }: InstructionsPan
               variant="outline"
               size="sm"
               onClick={handleCopySearchUrl}
-              className="flex-1 gap-2"
+              className="flex-1 gap-2 min-h-10"
               disabled={!currentCity.trim()}
             >
               <Copy className="w-3.5 h-3.5" />
@@ -140,7 +138,7 @@ export function InstructionsPanel({ currentCity, onCityChange }: InstructionsPan
               data-testid="button-open-maps"
               size="sm"
               onClick={handleOpenInMaps}
-              className="flex-1 gap-2"
+              className="flex-1 gap-2 min-h-10"
               disabled={!currentCity.trim()}
             >
               <ExternalLink className="w-3.5 h-3.5" />

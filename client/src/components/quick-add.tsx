@@ -230,13 +230,13 @@ export function QuickAdd({ currentCity }: QuickAddProps) {
                 placeholder="Paste Google Maps URL here..."
                 value={pastedUrl}
                 onChange={(e) => setPastedUrl(e.target.value)}
-                className="pl-10"
+                className="pl-10 min-h-11 text-base"
               />
             </div>
             <Button
               data-testid="button-extract-url"
               onClick={handlePasteAndExtract}
-              className="gap-2 whitespace-nowrap"
+              className="gap-2 whitespace-nowrap min-h-11"
             >
               <Zap className="w-4 h-4" />
               Extract & Add
@@ -260,40 +260,43 @@ export function QuickAdd({ currentCity }: QuickAddProps) {
           <div className="grid gap-4 py-4">
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="quick-clinic-name">Clinic Name *</Label>
+                <Label htmlFor="quick-clinic-name" className="text-sm">Clinic Name <span className="text-destructive">*</span></Label>
                 <Input
                   id="quick-clinic-name"
                   data-testid="input-quick-clinic-name"
                   value={formData.clinicName}
                   onChange={(e) => updateField("clinicName", e.target.value)}
                   placeholder="Clinic name"
+                  className="min-h-11 text-base"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="quick-contact-person">Contact Person</Label>
+                <Label htmlFor="quick-contact-person" className="text-sm">Contact Person</Label>
                 <Input
                   id="quick-contact-person"
                   data-testid="input-quick-contact-person"
                   value={formData.contactPerson}
                   onChange={(e) => updateField("contactPerson", e.target.value)}
                   placeholder="Dr. John Smith"
+                  className="min-h-11 text-base"
                 />
               </div>
             </div>
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="quick-phone">Phone</Label>
+                <Label htmlFor="quick-phone" className="text-sm">Phone</Label>
                 <Input
                   id="quick-phone"
                   data-testid="input-quick-phone"
                   value={formData.phone}
                   onChange={(e) => updateField("phone", e.target.value)}
                   placeholder="+1 555-123-4567"
+                  className="min-h-11 text-base"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="quick-email">Email</Label>
+                <Label htmlFor="quick-email" className="text-sm">Email</Label>
                 <Input
                   id="quick-email"
                   data-testid="input-quick-email"
@@ -301,23 +304,25 @@ export function QuickAdd({ currentCity }: QuickAddProps) {
                   value={formData.email}
                   onChange={(e) => updateField("email", e.target.value)}
                   placeholder="contact@clinic.com"
+                  className="min-h-11 text-base"
                 />
               </div>
             </div>
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="quick-website">Website</Label>
+                <Label htmlFor="quick-website" className="text-sm">Website</Label>
                 <Input
                   id="quick-website"
                   data-testid="input-quick-website"
                   value={formData.website}
                   onChange={(e) => updateField("website", e.target.value)}
                   placeholder="https://clinic.com"
+                  className="min-h-11 text-base"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="quick-rating">Rating (0-5)</Label>
+                <Label htmlFor="quick-rating" className="text-sm">Rating (0-5)</Label>
                 <Input
                   id="quick-rating"
                   data-testid="input-quick-rating"
@@ -328,57 +333,62 @@ export function QuickAdd({ currentCity }: QuickAddProps) {
                   value={formData.rating}
                   onChange={(e) => updateField("rating", e.target.value)}
                   placeholder="4.5"
+                  className="min-h-11 text-base"
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="quick-address">Address</Label>
+              <Label htmlFor="quick-address" className="text-sm">Address</Label>
               <Input
                 id="quick-address"
                 data-testid="input-quick-address"
                 value={formData.address}
                 onChange={(e) => updateField("address", e.target.value)}
                 placeholder="123 Main Street"
+                className="min-h-11 text-base"
               />
             </div>
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="quick-city">City *</Label>
+                <Label htmlFor="quick-city" className="text-sm">City <span className="text-destructive">*</span></Label>
                 <Input
                   id="quick-city"
                   data-testid="input-quick-city"
                   value={formData.city}
                   onChange={(e) => updateField("city", e.target.value)}
                   placeholder="Calgary"
+                  className="min-h-11 text-base"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="quick-country">Country</Label>
+                <Label htmlFor="quick-country" className="text-sm">Country</Label>
                 <Input
                   id="quick-country"
                   data-testid="input-quick-country"
                   value={formData.country}
                   onChange={(e) => updateField("country", e.target.value)}
                   placeholder="Canada"
+                  className="min-h-11 text-base"
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="quick-maps-url">Google Maps URL *</Label>
+              <Label htmlFor="quick-maps-url" className="text-sm">Google Maps URL <span className="text-destructive">*</span></Label>
               <Input
                 id="quick-maps-url"
                 data-testid="input-quick-maps-url"
                 value={formData.googleMapsUrl}
                 onChange={(e) => updateField("googleMapsUrl", e.target.value)}
                 placeholder="https://www.google.com/maps/place/..."
+                className="min-h-11 text-base"
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="quick-notes">Notes</Label>
+              <Label htmlFor="quick-notes" className="text-sm">Notes</Label>
               <Textarea
                 id="quick-notes"
                 data-testid="input-quick-notes"
@@ -386,16 +396,18 @@ export function QuickAdd({ currentCity }: QuickAddProps) {
                 onChange={(e) => updateField("notes", e.target.value)}
                 placeholder="Additional notes..."
                 rows={2}
+                className="min-h-[60px] text-base"
               />
             </div>
           </div>
 
-          <DialogFooter className="gap-2">
+          <DialogFooter className="gap-2 flex-col sm:flex-row">
             <Button
               variant="outline"
               onClick={() => setDialogOpen(false)}
               disabled={createLeadMutation.isPending}
               data-testid="button-quick-cancel"
+              className="min-h-11 w-full sm:w-auto"
             >
               <X className="w-4 h-4 mr-2" />
               Cancel
@@ -404,6 +416,7 @@ export function QuickAdd({ currentCity }: QuickAddProps) {
               onClick={handleSubmit}
               disabled={createLeadMutation.isPending}
               data-testid="button-quick-save"
+              className="min-h-11 w-full sm:w-auto"
             >
               {createLeadMutation.isPending ? (
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />

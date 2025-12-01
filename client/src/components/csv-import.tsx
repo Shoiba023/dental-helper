@@ -77,9 +77,9 @@ const columnMappings: Record<string, FieldName> = {
   "note": "notes",
 };
 
-function parseCSV(text: string): { headers: string[]; rows: string[][] } {
+function parseCSV(text: string): { headers: string[]; rows: string[][]; emptyRowCount: number } {
   const lines = text.split(/\r?\n/).filter(line => line.trim());
-  if (lines.length === 0) return { headers: [], rows: [] };
+  if (lines.length === 0) return { headers: [], rows: [], emptyRowCount: 0 };
 
   const parseRow = (line: string): string[] => {
     const result: string[] = [];
@@ -107,9 +107,16 @@ function parseCSV(text: string): { headers: string[]; rows: string[][] } {
   };
 
   const headers = parseRow(lines[0]);
-  const rows = lines.slice(1).map(parseRow);
+  const allRows = lines.slice(1).map(parseRow);
+  
+  const isEmptyRow = (row: string[]): boolean => {
+    return row.every(cell => !cell || cell.trim() === '');
+  };
+  
+  const nonEmptyRows = allRows.filter(row => !isEmptyRow(row));
+  const emptyRowCount = allRows.length - nonEmptyRows.length;
 
-  return { headers, rows };
+  return { headers, rows: nonEmptyRows, emptyRowCount };
 }
 
 function mapRow(headers: string[], row: string[]): ParsedLead {
@@ -172,6 +179,7 @@ export function CSVImport() {
   const [parsedLeads, setParsedLeads] = useState<ParsedLead[]>([]);
   const [importProgress, setImportProgress] = useState(0);
   const [isImporting, setIsImporting] = useState(false);
+  const [skippedEmptyRows, setSkippedEmptyRows] = useState(0);
 
   const importMutation = useMutation({
     mutationFn: async (leads: ParsedLead[]) => {
@@ -204,13 +212,22 @@ export function CSVImport() {
     },
     onSuccess: (results) => {
       queryClient.invalidateQueries({ queryKey: ["/api/leads"] });
+      const skippedCount = parsedLeads.filter(l => !l.isValid).length;
       setPreviewOpen(false);
       setParsedLeads([]);
       setImportProgress(0);
       setIsImporting(false);
+      setSkippedEmptyRows(0);
+      
+      let description = `Successfully imported ${results.length} lead${results.length === 1 ? '' : 's'}.`;
+      if (skippedCount > 0 || skippedEmptyRows > 0) {
+        const totalSkipped = skippedCount + skippedEmptyRows;
+        description += ` Skipped ${totalSkipped} row${totalSkipped === 1 ? '' : 's'} (invalid or empty).`;
+      }
+      
       toast({
         title: "Import complete",
-        description: `Successfully imported ${results.length} leads.`,
+        description,
       });
     },
     onError: (error: Error) => {
@@ -230,12 +247,16 @@ export function CSVImport() {
     const reader = new FileReader();
     reader.onload = (e) => {
       const text = e.target?.result as string;
-      const { headers, rows } = parseCSV(text);
+      const { headers, rows, emptyRowCount } = parseCSV(text);
+      
+      setSkippedEmptyRows(emptyRowCount);
       
       if (rows.length === 0) {
         toast({
           title: "Empty file",
-          description: "The CSV file appears to be empty or has no data rows.",
+          description: emptyRowCount > 0 
+            ? `The CSV file has ${emptyRowCount} empty row${emptyRowCount === 1 ? '' : 's'} but no valid data.`
+            : "The CSV file appears to be empty or has no data rows.",
           variant: "destructive",
         });
         return;
@@ -296,7 +317,7 @@ export function CSVImport() {
           <Button
             variant="outline"
             onClick={() => fileInputRef.current?.click()}
-            className="gap-2"
+            className="gap-2 min-h-11"
             data-testid="button-select-csv"
           >
             <Upload className="w-4 h-4" />
@@ -317,15 +338,20 @@ export function CSVImport() {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="flex items-center gap-4 py-2">
+          <div className="flex flex-wrap items-center gap-2 py-2">
             <Badge variant="outline" className="gap-1 bg-green-500/15 text-green-700 border-green-500/20">
               <CheckCircle className="w-3 h-3" />
-              {validCount} valid
+              {validCount} ready to import
             </Badge>
             {invalidCount > 0 && (
               <Badge variant="outline" className="gap-1 bg-red-500/15 text-red-700 border-red-500/20">
                 <AlertCircle className="w-3 h-3" />
-                {invalidCount} invalid
+                {invalidCount} missing required fields
+              </Badge>
+            )}
+            {skippedEmptyRows > 0 && (
+              <Badge variant="outline" className="gap-1 bg-gray-500/15 text-gray-600 border-gray-500/20">
+                {skippedEmptyRows} empty row{skippedEmptyRows === 1 ? '' : 's'} skipped
               </Badge>
             )}
           </div>
@@ -379,12 +405,13 @@ export function CSVImport() {
             </Table>
           </div>
 
-          <DialogFooter className="gap-2">
+          <DialogFooter className="gap-2 flex-col sm:flex-row">
             <Button
               variant="outline"
               onClick={() => setPreviewOpen(false)}
               disabled={isImporting}
               data-testid="button-cancel-import"
+              className="min-h-11 w-full sm:w-auto"
             >
               Cancel
             </Button>
@@ -392,6 +419,7 @@ export function CSVImport() {
               onClick={handleImport}
               disabled={isImporting || validCount === 0}
               data-testid="button-confirm-import"
+              className="min-h-11 w-full sm:w-auto"
             >
               {isImporting ? (
                 <>

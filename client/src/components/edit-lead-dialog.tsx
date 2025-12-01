@@ -143,7 +143,7 @@ export function EditLeadDialog({ lead, open, onOpenChange, onSubmit, isSubmittin
         <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="edit-clinicName" className="flex items-center gap-2">
+              <Label htmlFor="edit-clinicName" className="flex items-center gap-2 text-sm">
                 <Building2 className="w-3.5 h-3.5 text-muted-foreground" />
                 Clinic Name <span className="text-destructive">*</span>
               </Label>
@@ -151,6 +151,7 @@ export function EditLeadDialog({ lead, open, onOpenChange, onSubmit, isSubmittin
                 id="edit-clinicName"
                 data-testid="input-edit-clinic-name"
                 placeholder="Smile Dental Clinic"
+                className="min-h-11 text-base"
                 {...form.register("clinicName")}
               />
               {form.formState.errors.clinicName && (
@@ -159,7 +160,7 @@ export function EditLeadDialog({ lead, open, onOpenChange, onSubmit, isSubmittin
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="edit-contactPerson" className="flex items-center gap-2">
+              <Label htmlFor="edit-contactPerson" className="flex items-center gap-2 text-sm">
                 <User className="w-3.5 h-3.5 text-muted-foreground" />
                 Contact Person
               </Label>
@@ -167,12 +168,13 @@ export function EditLeadDialog({ lead, open, onOpenChange, onSubmit, isSubmittin
                 id="edit-contactPerson"
                 data-testid="input-edit-contact-person"
                 placeholder="Dr. John Smith"
+                className="min-h-11 text-base"
                 {...form.register("contactPerson")}
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="edit-phone" className="flex items-center gap-2">
+              <Label htmlFor="edit-phone" className="flex items-center gap-2 text-sm">
                 <Phone className="w-3.5 h-3.5 text-muted-foreground" />
                 Phone
               </Label>
@@ -180,6 +182,7 @@ export function EditLeadDialog({ lead, open, onOpenChange, onSubmit, isSubmittin
                 id="edit-phone"
                 data-testid="input-edit-phone"
                 placeholder="+1 (555) 123-4567"
+                className="min-h-11 text-base"
                 {...form.register("phone")}
                 onChange={(e) => {
                   const formatted = formatPhoneNumber(e.target.value);
@@ -192,7 +195,7 @@ export function EditLeadDialog({ lead, open, onOpenChange, onSubmit, isSubmittin
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="edit-email" className="flex items-center gap-2">
+              <Label htmlFor="edit-email" className="flex items-center gap-2 text-sm">
                 <Mail className="w-3.5 h-3.5 text-muted-foreground" />
                 Email
               </Label>
@@ -201,6 +204,7 @@ export function EditLeadDialog({ lead, open, onOpenChange, onSubmit, isSubmittin
                 data-testid="input-edit-email"
                 type="email"
                 placeholder="contact@clinic.com"
+                className="min-h-11 text-base"
                 {...form.register("email")}
               />
               {form.formState.errors.email && (
@@ -209,7 +213,7 @@ export function EditLeadDialog({ lead, open, onOpenChange, onSubmit, isSubmittin
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="edit-website" className="flex items-center gap-2">
+              <Label htmlFor="edit-website" className="flex items-center gap-2 text-sm">
                 <Globe className="w-3.5 h-3.5 text-muted-foreground" />
                 Website
               </Label>
@@ -217,6 +221,7 @@ export function EditLeadDialog({ lead, open, onOpenChange, onSubmit, isSubmittin
                 id="edit-website"
                 data-testid="input-edit-website"
                 placeholder="https://clinic.com"
+                className="min-h-11 text-base"
                 {...form.register("website")}
               />
               {form.formState.errors.website && (
@@ -225,7 +230,7 @@ export function EditLeadDialog({ lead, open, onOpenChange, onSubmit, isSubmittin
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="edit-rating" className="flex items-center gap-2">
+              <Label htmlFor="edit-rating" className="flex items-center gap-2 text-sm">
                 <Star className="w-3.5 h-3.5 text-muted-foreground" />
                 Rating (0-5)
               </Label>
@@ -237,12 +242,13 @@ export function EditLeadDialog({ lead, open, onOpenChange, onSubmit, isSubmittin
                 min="0"
                 max="5"
                 placeholder="4.5"
+                className="min-h-11 text-base"
                 {...form.register("rating")}
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="edit-city" className="flex items-center gap-2">
+              <Label htmlFor="edit-city" className="flex items-center gap-2 text-sm">
                 <MapPin className="w-3.5 h-3.5 text-muted-foreground" />
                 City <span className="text-destructive">*</span>
               </Label>
@@ -250,6 +256,7 @@ export function EditLeadDialog({ lead, open, onOpenChange, onSubmit, isSubmittin
                 id="edit-city"
                 data-testid="input-edit-city"
                 placeholder="Calgary"
+                className="min-h-11 text-base"
                 {...form.register("city")}
               />
               {form.formState.errors.city && (
@@ -258,7 +265,7 @@ export function EditLeadDialog({ lead, open, onOpenChange, onSubmit, isSubmittin
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="edit-country" className="flex items-center gap-2">
+              <Label htmlFor="edit-country" className="flex items-center gap-2 text-sm">
                 <MapPin className="w-3.5 h-3.5 text-muted-foreground" />
                 Country
               </Label>
@@ -266,17 +273,18 @@ export function EditLeadDialog({ lead, open, onOpenChange, onSubmit, isSubmittin
                 id="edit-country"
                 data-testid="input-edit-country"
                 placeholder="Canada"
+                className="min-h-11 text-base"
                 {...form.register("country")}
               />
             </div>
 
             <div className="space-y-2 md:col-span-2">
-              <Label htmlFor="edit-status">Status</Label>
+              <Label htmlFor="edit-status" className="text-sm">Status</Label>
               <Select
                 value={form.watch("status")}
                 onValueChange={(value) => form.setValue("status", value as LeadStatus)}
               >
-                <SelectTrigger data-testid="select-edit-status">
+                <SelectTrigger data-testid="select-edit-status" className="min-h-11 text-base">
                   <SelectValue placeholder="Select status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -291,7 +299,7 @@ export function EditLeadDialog({ lead, open, onOpenChange, onSubmit, isSubmittin
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="edit-address" className="flex items-center gap-2">
+            <Label htmlFor="edit-address" className="flex items-center gap-2 text-sm">
               <MapPin className="w-3.5 h-3.5 text-muted-foreground" />
               Address
             </Label>
@@ -300,12 +308,13 @@ export function EditLeadDialog({ lead, open, onOpenChange, onSubmit, isSubmittin
               data-testid="input-edit-address"
               placeholder="123 Main Street, Suite 100"
               rows={2}
+              className="min-h-[60px] text-base"
               {...form.register("address")}
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="edit-googleMapsUrl" className="flex items-center gap-2">
+            <Label htmlFor="edit-googleMapsUrl" className="flex items-center gap-2 text-sm">
               <Globe className="w-3.5 h-3.5 text-muted-foreground" />
               Google Maps URL <span className="text-destructive">*</span>
             </Label>
@@ -313,6 +322,7 @@ export function EditLeadDialog({ lead, open, onOpenChange, onSubmit, isSubmittin
               id="edit-googleMapsUrl"
               data-testid="input-edit-google-maps-url"
               placeholder="https://www.google.com/maps/place/..."
+              className="min-h-11 text-base"
               {...form.register("googleMapsUrl")}
             />
             {form.formState.errors.googleMapsUrl && (
@@ -321,7 +331,7 @@ export function EditLeadDialog({ lead, open, onOpenChange, onSubmit, isSubmittin
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="edit-notes" className="flex items-center gap-2">
+            <Label htmlFor="edit-notes" className="flex items-center gap-2 text-sm">
               <FileText className="w-3.5 h-3.5 text-muted-foreground" />
               Notes
             </Label>
@@ -330,16 +340,18 @@ export function EditLeadDialog({ lead, open, onOpenChange, onSubmit, isSubmittin
               data-testid="input-edit-notes"
               placeholder="Additional notes about this lead..."
               rows={3}
+              className="min-h-[80px] text-base"
               {...form.register("notes")}
             />
           </div>
 
-          <DialogFooter className="gap-2">
+          <DialogFooter className="gap-2 flex-col sm:flex-row">
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
               data-testid="button-cancel-edit"
+              className="min-h-11 w-full sm:w-auto"
             >
               Cancel
             </Button>
@@ -347,6 +359,7 @@ export function EditLeadDialog({ lead, open, onOpenChange, onSubmit, isSubmittin
               type="submit"
               disabled={isSubmitting}
               data-testid="button-save-edit"
+              className="min-h-11 w-full sm:w-auto"
             >
               {isSubmitting ? (
                 <>
