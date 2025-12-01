@@ -1,9 +1,11 @@
-import { type User, type InsertUser, type Lead, type InsertLead, type UpdateLead } from "@shared/schema";
+import { type User, type InsertUser, type Lead, type InsertLead, type UpdateLead, type MonitoredCity, type InsertMonitoredCity, type AutomationSettings } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "fs";
 import { join } from "path";
 
 const LEADS_FILE = join(process.cwd(), "data", "leads.json");
+const CITIES_FILE = join(process.cwd(), "data", "monitored_cities.json");
+const SETTINGS_FILE = join(process.cwd(), "data", "automation_settings.json");
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -16,7 +18,17 @@ export interface IStorage {
   updateLead(data: UpdateLead): Promise<Lead | undefined>;
   deleteLead(id: number): Promise<boolean>;
   createManyLeads(leads: InsertLead[]): Promise<Lead[]>;
-  checkDuplicate(phone?: string | null, website?: string | null, googleMapsUrl?: string): Promise<Lead | undefined>;
+  checkDuplicate(phone?: string | null, website?: string | null, googleMapsUrl?: string, clinicName?: string): Promise<Lead | undefined>;
+  cleanInvalidLeads(): Promise<number>;
+  
+  getMonitoredCities(): Promise<MonitoredCity[]>;
+  getMonitoredCity(id: number): Promise<MonitoredCity | undefined>;
+  addMonitoredCity(city: InsertMonitoredCity): Promise<MonitoredCity>;
+  removeMonitoredCity(id: number): Promise<boolean>;
+  updateMonitoredCity(id: number, updates: Partial<MonitoredCity>): Promise<MonitoredCity | undefined>;
+  
+  getAutomationSettings(): Promise<AutomationSettings>;
+  updateAutomationSettings(updates: Partial<AutomationSettings>): Promise<AutomationSettings>;
 }
 
 function ensureDataDir() {
@@ -51,10 +63,74 @@ function saveLeadsToFile(leads: Lead[]) {
   }
 }
 
+function loadCitiesFromFile(): MonitoredCity[] {
+  try {
+    if (existsSync(CITIES_FILE)) {
+      const data = readFileSync(CITIES_FILE, "utf-8");
+      const parsed = JSON.parse(data);
+      return parsed.map((city: any) => ({
+        ...city,
+        createdAt: city.createdAt ? new Date(city.createdAt) : new Date(),
+        lastRunAt: city.lastRunAt ? new Date(city.lastRunAt) : null,
+        nextRunAt: city.nextRunAt ? new Date(city.nextRunAt) : null,
+      }));
+    }
+  } catch (error) {
+    console.error("Error loading cities from file:", error);
+  }
+  return [];
+}
+
+function saveCitiesToFile(cities: MonitoredCity[]) {
+  try {
+    ensureDataDir();
+    writeFileSync(CITIES_FILE, JSON.stringify(cities, null, 2), "utf-8");
+  } catch (error) {
+    console.error("Error saving cities to file:", error);
+  }
+}
+
+function loadSettingsFromFile(): AutomationSettings {
+  try {
+    if (existsSync(SETTINGS_FILE)) {
+      const data = readFileSync(SETTINGS_FILE, "utf-8");
+      const parsed = JSON.parse(data);
+      return {
+        ...parsed,
+        lastGlobalRunAt: parsed.lastGlobalRunAt ? new Date(parsed.lastGlobalRunAt) : null,
+        nextGlobalRunAt: parsed.nextGlobalRunAt ? new Date(parsed.nextGlobalRunAt) : null,
+      };
+    }
+  } catch (error) {
+    console.error("Error loading settings from file:", error);
+  }
+  return {
+    id: 1,
+    autoRefreshEnabled: "true",
+    refreshIntervalHours: 24,
+    lastGlobalRunAt: null,
+    nextGlobalRunAt: null,
+    dentalLeadGeniusEnabled: "false",
+    dentalLeadGeniusApiKey: null,
+  };
+}
+
+function saveSettingsToFile(settings: AutomationSettings) {
+  try {
+    ensureDataDir();
+    writeFileSync(SETTINGS_FILE, JSON.stringify(settings, null, 2), "utf-8");
+  } catch (error) {
+    console.error("Error saving settings to file:", error);
+  }
+}
+
 export class MemStorage implements IStorage {
   private users: Map<string, User>;
   private leads: Lead[];
   private nextLeadId: number;
+  private monitoredCities: MonitoredCity[];
+  private nextCityId: number;
+  private automationSettings: AutomationSettings;
 
   constructor() {
     this.users = new Map();
@@ -62,6 +138,11 @@ export class MemStorage implements IStorage {
     this.nextLeadId = this.leads.length > 0 
       ? Math.max(...this.leads.map(l => l.id)) + 1 
       : 1;
+    this.monitoredCities = loadCitiesFromFile();
+    this.nextCityId = this.monitoredCities.length > 0 
+      ? Math.max(...this.monitoredCities.map(c => c.id)) + 1 
+      : 1;
+    this.automationSettings = loadSettingsFromFile();
   }
 
   async getUser(id: string): Promise<User | undefined> {
@@ -173,19 +254,37 @@ export class MemStorage implements IStorage {
     return true;
   }
 
-  async checkDuplicate(phone?: string | null, website?: string | null, googleMapsUrl?: string): Promise<Lead | undefined> {
+  async checkDuplicate(phone?: string | null, website?: string | null, googleMapsUrl?: string, clinicName?: string): Promise<Lead | undefined> {
     return this.leads.find(lead => {
       if (phone && lead.phone && lead.phone.replace(/\D/g, '') === phone.replace(/\D/g, '')) {
-        return true;
-      }
-      if (website && lead.website && lead.website.toLowerCase() === website.toLowerCase()) {
         return true;
       }
       if (googleMapsUrl && lead.googleMapsUrl && lead.googleMapsUrl === googleMapsUrl) {
         return true;
       }
+      if (clinicName && lead.clinicName) {
+        const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (normalize(lead.clinicName) === normalize(clinicName)) {
+          return true;
+        }
+      }
       return false;
     });
+  }
+
+  async cleanInvalidLeads(): Promise<number> {
+    const initialCount = this.leads.length;
+    this.leads = this.leads.filter(lead => {
+      if (!lead.clinicName || lead.clinicName.trim() === '') return false;
+      if (!lead.city || lead.city.trim() === '') return false;
+      if (!lead.googleMapsUrl || lead.googleMapsUrl.trim() === '') return false;
+      return true;
+    });
+    const removedCount = initialCount - this.leads.length;
+    if (removedCount > 0) {
+      saveLeadsToFile(this.leads);
+    }
+    return removedCount;
   }
 
   async createManyLeads(insertLeads: InsertLead[]): Promise<Lead[]> {
@@ -210,6 +309,79 @@ export class MemStorage implements IStorage {
     this.leads.push(...newLeads);
     saveLeadsToFile(this.leads);
     return newLeads;
+  }
+
+  async getMonitoredCities(): Promise<MonitoredCity[]> {
+    return [...this.monitoredCities].sort((a, b) => {
+      const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+      return dateB - dateA;
+    });
+  }
+
+  async getMonitoredCity(id: number): Promise<MonitoredCity | undefined> {
+    return this.monitoredCities.find(city => city.id === id);
+  }
+
+  async addMonitoredCity(insertCity: InsertMonitoredCity): Promise<MonitoredCity> {
+    const nextRun = new Date();
+    nextRun.setHours(nextRun.getHours() + 24);
+    
+    const city: MonitoredCity = {
+      id: this.nextCityId++,
+      cityName: insertCity.cityName,
+      country: insertCity.country ?? null,
+      searchQuery: insertCity.searchQuery ?? "dental clinic",
+      isActive: insertCity.isActive ?? "true",
+      lastRunAt: null,
+      nextRunAt: nextRun,
+      leadsFound: 0,
+      createdAt: new Date(),
+    };
+    
+    this.monitoredCities.push(city);
+    saveCitiesToFile(this.monitoredCities);
+    return city;
+  }
+
+  async removeMonitoredCity(id: number): Promise<boolean> {
+    const index = this.monitoredCities.findIndex(city => city.id === id);
+    if (index === -1) return false;
+
+    this.monitoredCities.splice(index, 1);
+    saveCitiesToFile(this.monitoredCities);
+    return true;
+  }
+
+  async updateMonitoredCity(id: number, updates: Partial<MonitoredCity>): Promise<MonitoredCity | undefined> {
+    const index = this.monitoredCities.findIndex(city => city.id === id);
+    if (index === -1) return undefined;
+
+    const existingCity = this.monitoredCities[index];
+    const updatedCity: MonitoredCity = {
+      ...existingCity,
+      ...updates,
+      id: existingCity.id,
+      createdAt: existingCity.createdAt,
+    };
+
+    this.monitoredCities[index] = updatedCity;
+    saveCitiesToFile(this.monitoredCities);
+    return updatedCity;
+  }
+
+  async getAutomationSettings(): Promise<AutomationSettings> {
+    return { ...this.automationSettings };
+  }
+
+  async updateAutomationSettings(updates: Partial<AutomationSettings>): Promise<AutomationSettings> {
+    this.automationSettings = {
+      ...this.automationSettings,
+      ...updates,
+      id: this.automationSettings.id,
+    };
+    saveSettingsToFile(this.automationSettings);
+    return { ...this.automationSettings };
   }
 }
 

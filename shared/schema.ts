@@ -58,3 +58,42 @@ export const updateLeadSchema = insertLeadSchema.partial().extend({
 export type InsertLead = z.infer<typeof insertLeadSchema>;
 export type UpdateLead = z.infer<typeof updateLeadSchema>;
 export type Lead = typeof leads.$inferSelect;
+
+export const monitoredCities = pgTable("monitored_cities", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  cityName: text("city_name").notNull(),
+  country: text("country"),
+  searchQuery: text("search_query").notNull().default("dental clinic"),
+  isActive: text("is_active").notNull().default("true"),
+  lastRunAt: timestamp("last_run_at"),
+  nextRunAt: timestamp("next_run_at"),
+  leadsFound: integer("leads_found").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertMonitoredCitySchema = createInsertSchema(monitoredCities).omit({
+  id: true,
+  createdAt: true,
+  lastRunAt: true,
+  nextRunAt: true,
+  leadsFound: true,
+}).extend({
+  cityName: z.string().min(1, "City name is required"),
+  searchQuery: z.string().default("dental clinic"),
+  isActive: z.string().default("true"),
+});
+
+export type InsertMonitoredCity = z.infer<typeof insertMonitoredCitySchema>;
+export type MonitoredCity = typeof monitoredCities.$inferSelect;
+
+export const automationSettings = pgTable("automation_settings", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  autoRefreshEnabled: text("auto_refresh_enabled").notNull().default("true"),
+  refreshIntervalHours: integer("refresh_interval_hours").notNull().default(24),
+  lastGlobalRunAt: timestamp("last_global_run_at"),
+  nextGlobalRunAt: timestamp("next_global_run_at"),
+  dentalLeadGeniusEnabled: text("dental_lead_genius_enabled").notNull().default("false"),
+  dentalLeadGeniusApiKey: text("dental_lead_genius_api_key"),
+});
+
+export type AutomationSettings = typeof automationSettings.$inferSelect;
