@@ -1,10 +1,10 @@
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Copy, ExternalLink, MapPin, ClipboardList, MousePointerClick, Link2 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Copy, ExternalLink, MapPin, ClipboardList, MousePointerClick, Link2, CloudUpload } from "lucide-react";
 
 interface InstructionsPanelProps {
   currentCity: string;
@@ -13,6 +13,9 @@ interface InstructionsPanelProps {
 
 export function InstructionsPanel({ currentCity, onCityChange }: InstructionsPanelProps) {
   const { toast } = useToast();
+  const { data: config } = useQuery<{ hasGoogleApiKey: boolean; syncConfigured: boolean }>({
+    queryKey: ["/api/config"],
+  });
 
   const generateSearchUrl = () => {
     if (!currentCity.trim()) return "";
@@ -154,6 +157,17 @@ export function InstructionsPanel({ currentCity, onCityChange }: InstructionsPan
           It does not scrape Google Maps to comply with Terms of Service.
         </p>
       </div>
+
+      {config?.syncConfigured && (
+        <div className="p-4 rounded-lg border border-green-500/20 bg-green-500/5">
+          <div className="flex items-start gap-2">
+            <CloudUpload className="w-4 h-4 text-green-600 shrink-0 mt-0.5" />
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              <strong className="text-foreground">DentalLeadGenius Sync Active:</strong> All saved leads are automatically synced to your DentalLeadGenius account for campaigns.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

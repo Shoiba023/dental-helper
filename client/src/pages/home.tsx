@@ -12,8 +12,8 @@ import { QuickAdd } from "@/components/quick-add";
 import { AutomationDashboard } from "@/components/automation-dashboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { MapPin, Download, Search } from "lucide-react";
-import { LoadingOverlay } from "@/components/ui/spinner";
+import { MapPin, Download, Search, RefreshCw, CloudUpload } from "lucide-react";
+import { LoadingOverlay, Spinner } from "@/components/ui/spinner";
 import type { Lead, InsertLead, LeadStatus } from "@shared/schema";
 import { leadStatuses } from "@shared/schema";
 
@@ -37,8 +37,29 @@ export default function Home() {
     queryKey: ["/api/leads"],
   });
 
-  const { data: config } = useQuery<{ hasGoogleApiKey: boolean }>({
+  const { data: config } = useQuery<{ hasGoogleApiKey: boolean; syncConfigured: boolean }>({
     queryKey: ["/api/config"],
+  });
+
+  const syncAllMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/leads/sync-all");
+      return res.json();
+    },
+    onSuccess: (data: any) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/leads"] });
+      toast({
+        title: "Sync complete",
+        description: data.message || `Synced ${data.totalSynced || 0} leads to DentalLeadGenius`,
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Sync failed",
+        description: error.message || "Failed to sync leads to DentalLeadGenius",
+        variant: "destructive",
+      });
+    },
   });
 
   const createLeadMutation = useMutation({
@@ -185,16 +206,34 @@ export default function Home() {
                     </span>
                   )}
                 </h2>
-                <Button
-                  data-testid="button-export-csv"
-                  variant="outline"
-                  onClick={handleExportCSV}
-                  disabled={leads.length === 0}
-                  className="gap-2"
-                >
-                  <Download className="w-4 h-4" />
-                  Export CSV
-                </Button>
+                <div className="flex items-center gap-2 flex-wrap">
+                  {config?.syncConfigured && (
+                    <Button
+                      data-testid="button-sync-all"
+                      variant="outline"
+                      onClick={() => syncAllMutation.mutate()}
+                      disabled={leads.length === 0 || syncAllMutation.isPending}
+                      className="gap-2 btn-press"
+                    >
+                      {syncAllMutation.isPending ? (
+                        <Spinner className="w-4 h-4" />
+                      ) : (
+                        <CloudUpload className="w-4 h-4" />
+                      )}
+                      Sync to DentalLeadGenius
+                    </Button>
+                  )}
+                  <Button
+                    data-testid="button-export-csv"
+                    variant="outline"
+                    onClick={handleExportCSV}
+                    disabled={leads.length === 0}
+                    className="gap-2"
+                  >
+                    <Download className="w-4 h-4" />
+                    Export CSV
+                  </Button>
+                </div>
               </div>
 
               <div className="flex flex-wrap gap-2">
