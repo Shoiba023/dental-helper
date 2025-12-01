@@ -1,0 +1,34 @@
+[
+  {
+    "id": 1,
+    "clinicName": "Test Dental Clinic",
+    "contactPerson": null,
+    "phone": "+1 555-123-4567",
+    "email": null,
+    "website": null,
+    "address": null,
+    "city": "Calgary",
+    "country": null,
+    "googleMapsUrl": "https://www.google.com/maps/place/test-place",
+    "rating": 4.5,
+    "notes": null,
+    "source": "Google Maps",
+    "createdAt": "2025-12-01T16:21:02.047Z"
+  },
+  {
+    "id": 2,
+    "clinicName": "Downtown Dental Toronto",
+    "contactPerson": null,
+    "phone": null,
+    "email": null,
+    "website": null,
+    "address": null,
+    "city": "Toronto",
+    "country": null,
+    "googleMapsUrl": "https://www.google.com/maps/place/example2",
+    "rating": null,
+    "notes": null,
+    "source": "Google Maps",
+    "createdAt": "2025-12-01T16:21:44.210Z"
+  }
+]
