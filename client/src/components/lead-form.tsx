@@ -203,6 +203,7 @@ export function LeadForm({ onSubmit, isSubmitting, currentCity }: LeadFormProps)
                   id="clinicName"
                   data-testid="input-clinic-name"
                   placeholder="Smile Dental Clinic"
+                  aria-invalid={!!form.formState.errors.clinicName}
                   className={`min-h-11 text-base input-smooth ${form.formState.errors.clinicName ? 'border-destructive focus:ring-destructive/20' : ''}`}
                   {...form.register("clinicName")}
                 />
@@ -320,6 +321,7 @@ export function LeadForm({ onSubmit, isSubmitting, currentCity }: LeadFormProps)
                   id="city"
                   data-testid="input-city"
                   placeholder="Calgary"
+                  aria-invalid={!!form.formState.errors.city}
                   className={`min-h-11 text-base input-smooth ${form.formState.errors.city ? 'border-destructive focus:ring-destructive/20' : ''}`}
                   {...form.register("city")}
                 />
@@ -370,6 +372,7 @@ export function LeadForm({ onSubmit, isSubmitting, currentCity }: LeadFormProps)
                 id="googleMapsUrl"
                 data-testid="input-google-maps-url"
                 placeholder="https://www.google.com/maps/place/..."
+                aria-invalid={!!form.formState.errors.googleMapsUrl}
                 className={`min-h-11 text-base input-smooth ${form.formState.errors.googleMapsUrl ? 'border-destructive focus:ring-destructive/20' : ''}`}
                 {...form.register("googleMapsUrl")}
               />

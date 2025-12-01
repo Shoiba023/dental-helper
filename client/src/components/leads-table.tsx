@@ -52,13 +52,20 @@ export function LeadsTable({ leads, onEdit, onDelete, onStatusChange, isDeleting
   const [leadToDelete, setLeadToDelete] = useState<Lead | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
 
-  const totalPages = Math.ceil(leads.length / ITEMS_PER_PAGE);
+  const totalPages = Math.max(1, Math.ceil(leads.length / ITEMS_PER_PAGE));
+  
+  const validCurrentPage = Math.min(currentPage, totalPages);
   
   const paginatedLeads = useMemo(() => {
-    const start = (currentPage - 1) * ITEMS_PER_PAGE;
+    const safePage = Math.min(currentPage, totalPages);
+    const start = (safePage - 1) * ITEMS_PER_PAGE;
     const end = start + ITEMS_PER_PAGE;
     return leads.slice(start, end);
-  }, [leads, currentPage]);
+  }, [leads, currentPage, totalPages]);
+  
+  if (currentPage !== validCurrentPage && validCurrentPage > 0) {
+    setCurrentPage(validCurrentPage);
+  }
 
   const handleDeleteClick = (lead: Lead) => {
     setLeadToDelete(lead);
