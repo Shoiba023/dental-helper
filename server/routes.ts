@@ -182,19 +182,14 @@ export async function registerRoutes(
       const validatedData = insertLeadSchema.parse(req.body);
       const lead = await storage.createLead(validatedData);
       
-      let syncResult = null;
+      // Fire-and-forget sync - don't block the response
       if (isSyncConfigured()) {
-        syncResult = await syncLeadToDLG(lead);
-        if (!syncResult.success) {
-          console.warn("Lead saved locally but sync to DentalLeadGenius failed:", syncResult.error);
-        }
+        syncLeadToDLG(lead).catch((err) => {
+          console.warn("Background sync to DentalLeadGenius failed:", err.message || err);
+        });
       }
       
-      res.status(201).json({ 
-        ...lead, 
-        syncStatus: syncResult ? (syncResult.success ? "synced" : "failed") : "not_configured",
-        syncError: syncResult?.error || null,
-      });
+      res.status(201).json(lead);
     } catch (error) {
       if (error instanceof z.ZodError) {
         res.status(400).json({ 
@@ -222,19 +217,14 @@ export async function registerRoutes(
         return res.status(404).json({ error: "Lead not found" });
       }
       
-      let syncResult = null;
+      // Fire-and-forget sync - don't block the response
       if (isSyncConfigured()) {
-        syncResult = await syncLeadToDLG(lead);
-        if (!syncResult.success) {
-          console.warn("Lead updated locally but sync to DentalLeadGenius failed:", syncResult.error);
-        }
+        syncLeadToDLG(lead).catch((err) => {
+          console.warn("Background sync to DentalLeadGenius failed:", err.message || err);
+        });
       }
       
-      res.json({ 
-        ...lead, 
-        syncStatus: syncResult ? (syncResult.success ? "synced" : "failed") : "not_configured",
-        syncError: syncResult?.error || null,
-      });
+      res.json(lead);
     } catch (error) {
       if (error instanceof z.ZodError) {
         res.status(400).json({ 
