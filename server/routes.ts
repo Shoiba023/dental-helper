@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertLeadSchema, updateLeadSchema, insertMonitoredCitySchema } from "@shared/schema";
 import { z } from "zod";
-import { syncLeadToDLG, bulkSyncLeadsToDLG, getSyncStatus, isSyncConfigured, syncLeadsAfterImport } from "./sync-service";
+import { syncLeadToDLG, bulkSyncLeadsToDLG, getSyncStatus, isSyncConfigured } from "./sync-service";
 
 const GOOGLE_MAPS_API_KEY = process.env.GOOGLE_MAPS_API_KEY;
 
@@ -126,14 +126,33 @@ async function runAutomationForCity(cityId: number): Promise<{ newLeads: number;
   });
 
   let syncedToDLG = false;
+  let syncError: string | null = null;
+  
   if (createdLeads.length > 0 && isSyncConfigured()) {
-    syncLeadsAfterImport(createdLeads).catch((err) => {
-      logPlaces("warn", `Background sync to DLG failed after automation`, { error: String(err) });
-    });
-    syncedToDLG = true;
+    try {
+      const syncResult = await bulkSyncLeadsToDLG(createdLeads);
+      syncedToDLG = syncResult.success;
+      if (!syncResult.success) {
+        syncError = syncResult.error || "Unknown sync error";
+        logPlaces("warn", `Sync to DLG completed with errors after automation`, { 
+          cityName: city.cityName,
+          error: syncError,
+          successCount: syncResult.importedCount || 0
+        });
+      } else {
+        logPlaces("info", `Sync to DLG completed successfully after automation`, { 
+          cityName: city.cityName,
+          importedCount: syncResult.importedCount,
+          updatedCount: syncResult.updatedCount
+        });
+      }
+    } catch (err) {
+      syncError = String(err);
+      logPlaces("error", `Sync to DLG failed after automation`, { cityName: city.cityName, error: syncError });
+    }
   }
 
-  return { newLeads: newLeadsCount, duplicatesSkipped, syncedToDLG };
+  return { newLeads: newLeadsCount, duplicatesSkipped, syncedToDLG, syncError };
 }
 
 export async function registerRoutes(
@@ -396,18 +415,37 @@ export async function registerRoutes(
       });
 
       let syncedToDLG = false;
+      let syncError: string | null = null;
+      
       if (createdLeads.length > 0 && isSyncConfigured()) {
-        syncLeadsAfterImport(createdLeads).catch((err) => {
-          logPlaces("warn", `Background sync to DLG failed after import`, { error: String(err) });
-        });
-        syncedToDLG = true;
-        logPlaces("info", `Triggered background sync to DentalLeadGenius`, { leadCount: createdLeads.length });
+        try {
+          const syncResult = await bulkSyncLeadsToDLG(createdLeads);
+          syncedToDLG = syncResult.success;
+          if (!syncResult.success) {
+            syncError = syncResult.error || "Unknown sync error";
+            logPlaces("warn", `Sync to DLG completed with errors after import`, { 
+              city,
+              error: syncError,
+              successCount: syncResult.importedCount || 0
+            });
+          } else {
+            logPlaces("info", `Sync to DLG completed successfully after import`, { 
+              city,
+              importedCount: syncResult.importedCount,
+              updatedCount: syncResult.updatedCount
+            });
+          }
+        } catch (err) {
+          syncError = String(err);
+          logPlaces("error", `Sync to DLG failed after import`, { city, error: syncError });
+        }
       }
       
       res.json({ 
         count: createdLeads.length, 
         message: `Successfully imported ${createdLeads.length} leads`,
         syncedToDLG,
+        syncError,
       });
     } catch (error) {
       logPlaces("error", `Import failed`, { error: String(error) });
