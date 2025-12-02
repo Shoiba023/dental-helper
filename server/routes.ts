@@ -699,8 +699,8 @@ export async function registerRoutes(
       timestamp: new Date().toISOString(),
       configured: !!(DLG_IMPORT_URL && DLG_IMPORT_API_KEY),
       envVars: {
-        DLG_IMPORT_URL: DLG_IMPORT_URL ? `${DLG_IMPORT_URL.substring(0, 30)}...` : "NOT SET",
-        DLG_IMPORT_API_KEY: DLG_IMPORT_API_KEY ? `[SET - ${DLG_IMPORT_API_KEY.length} chars]` : "NOT SET",
+        DLG_IMPORT_URL: DLG_IMPORT_URL ? "SET" : "NOT SET",
+        DLG_IMPORT_API_KEY: DLG_IMPORT_API_KEY ? "SET" : "NOT SET",
       },
       expectedEndpoints: {
         singleImport: DLG_IMPORT_URL || "N/A",
@@ -752,8 +752,8 @@ export async function registerRoutes(
       };
 
       if (response.status === 401) {
-        diagnostics.connectionTest.diagnosis = "API key is invalid or doesn't match the IMPORT_API_KEY on DentalLeadGenius";
-        diagnostics.connectionTest.fix = "Ensure DLG_IMPORT_API_KEY here matches IMPORT_API_KEY in DentalLeadGenius";
+        diagnostics.connectionTest.diagnosis = "API key authentication failed";
+        diagnostics.connectionTest.fix = "Generate a new IMPORT_API_KEY on DentalLeadGenius and update DLG_IMPORT_API_KEY here to match";
       } else if (response.status === 404) {
         diagnostics.connectionTest.diagnosis = "Endpoint not found - the import route may not exist on DentalLeadGenius";
         diagnostics.connectionTest.fix = "Verify DentalLeadGenius has /api/leads/import endpoint";

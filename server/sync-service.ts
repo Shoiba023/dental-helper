@@ -184,6 +184,56 @@ export async function syncLeadToDLG(lead: Lead): Promise<SyncResult> {
   }
 }
 
+async function syncLeadsIndividually(leads: Lead[]): Promise<BulkSyncResult> {
+  log("info", `Starting individual lead sync (fallback mode)`, { leadCount: leads.length });
+  
+  let importedCount = 0;
+  let updatedCount = 0;
+  let failedCount = 0;
+  let lastError: string | undefined;
+  let authFailed = false;
+  
+  for (let i = 0; i < leads.length; i++) {
+    const lead = leads[i];
+    
+    // If auth already failed, count remaining as failed without attempting
+    if (authFailed) {
+      failedCount++;
+      continue;
+    }
+    
+    const result = await syncLeadToDLG(lead);
+    if (result.success) {
+      importedCount += result.importedCount || 0;
+      updatedCount += result.updatedCount || 0;
+    } else {
+      failedCount++;
+      lastError = result.error;
+      // Mark auth failure but continue counting remaining as failed
+      if (result.error?.includes("Invalid API key") || result.error?.includes("401")) {
+        authFailed = true;
+        log("error", `Auth failed - remaining ${leads.length - i - 1} leads will be counted as failed`);
+      }
+    }
+  }
+  
+  const success = failedCount === 0;
+  log(success ? "info" : "warn", `Individual sync completed`, { importedCount, updatedCount, failedCount });
+  
+  return {
+    success,
+    importedCount,
+    updatedCount,
+    failedCount,
+    error: success ? undefined : lastError,
+  };
+}
+
+function isHtmlResponse(text: string): boolean {
+  const trimmed = text.trim().toLowerCase();
+  return trimmed.startsWith("<!doctype") || trimmed.startsWith("<html");
+}
+
 export async function bulkSyncLeadsToDLG(leads: Lead[]): Promise<BulkSyncResult> {
   if (!DLG_IMPORT_URL || !DLG_IMPORT_API_KEY) {
     return { 
@@ -202,6 +252,7 @@ export async function bulkSyncLeadsToDLG(leads: Lead[]): Promise<BulkSyncResult>
 
   log("info", `Starting bulk sync`, { leadCount: leads.length });
   
+  // First, try the bulk endpoint with retry/backoff
   const bulkUrl = DLG_IMPORT_URL.replace("/import", "/bulk-import");
   const payload = leads.map(prepareLeadPayload);
   
@@ -218,39 +269,40 @@ export async function bulkSyncLeadsToDLG(leads: Lead[]): Promise<BulkSyncResult>
     "bulk-sync"
   );
   
+  // Auth error - fall back to individual sync (might have different auth)
+  if (error?.includes("Invalid API key")) {
+    log("warn", `Bulk endpoint auth failed, trying individual sync`, { retriesUsed });
+    return await syncLeadsIndividually(leads);
+  }
+  
+  // Network/retry exhausted error - fall back to individual sync
   if (error || !response) {
-    log("error", `Bulk sync failed after ${retriesUsed + 1} attempts`, { leadCount: leads.length, error });
-    return { 
-      success: false, 
-      importedCount: 0, 
-      updatedCount: 0, 
-      failedCount: leads.length,
-      error: error || "Unknown error",
-      retriesUsed,
-    };
+    log("warn", `Bulk sync failed after ${retriesUsed + 1} attempts, falling back to individual sync`, { error });
+    return await syncLeadsIndividually(leads);
+  }
+  
+  // Check if we got HTML back (endpoint doesn't exist, SPA catch-all)
+  const responseText = await response.text();
+  
+  if (isHtmlResponse(responseText)) {
+    log("warn", `Bulk endpoint returned HTML (endpoint likely doesn't exist), falling back to individual sync`);
+    return await syncLeadsIndividually(leads);
   }
   
   if (!response.ok) {
-    const errorText = await response.text();
-    log("error", `Bulk sync failed with status ${response.status}`, { leadCount: leads.length, errorText });
-    return { 
-      success: false, 
-      importedCount: 0, 
-      updatedCount: 0, 
-      failedCount: leads.length,
-      error: `Bulk sync failed: ${response.status} - ${errorText}`,
-      retriesUsed,
-    };
+    log("warn", `Bulk sync failed with status ${response.status}, falling back to individual sync`);
+    return await syncLeadsIndividually(leads);
   }
-
+  
+  // Try to parse JSON response
   try {
-    const result = await response.json();
+    const result = JSON.parse(responseText);
     log("info", `Bulk sync successful`, { 
       leadCount: leads.length,
       importedCount: result.importedCount || 0,
       updatedCount: result.updatedCount || 0,
       failedCount: result.failedCount || 0,
-      retriesUsed 
+      retriesUsed,
     });
     
     return {
