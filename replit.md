@@ -157,11 +157,90 @@ The application uses Drizzle ORM schema definitions but currently implements fil
 
 **DentalLeadGenius Sync Service (`server/sync-service.ts`):**
 - `isSyncConfigured()` - Check if sync environment variables are set
-- `syncLeadToDLG(lead)` - Sync a single lead to DentalLeadGenius API
-- `bulkSyncLeadsToDLG(leads)` - Bulk sync all leads to DentalLeadGenius API
+- `syncLeadToDLG(lead)` - Sync a single lead to DentalLeadGenius API with retry logic
+- `bulkSyncLeadsToDLG(leads)` - Bulk sync all leads to DentalLeadGenius API with retry logic
+- `syncLeadsAfterImport(leads)` - Background sync triggered after Places import
 - `getSyncStatus()` - Get current sync configuration status
 - Status mapping: new→New, contacted→Contacted, qualified→Qualified, not_interested→NotInterested
+- Features: Exponential backoff retry (3 attempts), comprehensive logging, typed payloads
 
 **Session Management (Configured but Unused):**
 - express-session with connect-pg-simple store (PostgreSQL session storage)
 - Authentication infrastructure present but not actively implemented in current routes
+
+---
+
+## Developer Guide: Imports and Sync
+
+### Where is the Places Import Job?
+
+**Location:** `server/routes.ts`
+
+**Manual Import Endpoint:** `POST /api/import/google-places`
+- Accepts `{ query, city, country }` in request body
+- Calls Google Places Text Search API
+- Fetches phone/website via Place Details API for each result
+- Saves leads to `data/leads.json` via storage layer
+- Automatically syncs new leads to DentalLeadGenius (if configured)
+
+**Automation Function:** `runAutomationForCity(cityId)`
+- Called by `POST /api/automation/cities/:id/run` or `POST /api/automation/run-all`
+- Uses city's configured search query (e.g., "dental clinic")
+- Includes duplicate detection before saving
+- Triggers background DLG sync for new leads
+
+### Where is the DentalLeadGenius Sync Code?
+
+**Location:** `server/sync-service.ts`
+
+**Key Functions:**
+```typescript
+// Check if sync is configured
+isSyncConfigured(): boolean
+
+// Sync single lead (used on create/update)
+syncLeadToDLG(lead: Lead): Promise<SyncResult>
+
+// Sync multiple leads (used for bulk operations)
+bulkSyncLeadsToDLG(leads: Lead[]): Promise<BulkSyncResult>
+
+// Background sync after import (fire-and-forget)
+syncLeadsAfterImport(leads: Lead[]): Promise<void>
+```
+
+**Features:**
+- Retry with exponential backoff (1s, 2s, 4s)
+- Maximum 3 retry attempts
+- Bearer token authentication
+- Comprehensive error logging
+
+### Verifying Imports and Syncs in Logs
+
+**Log Prefixes:**
+- `[PLACES-API]` - Google Places API operations
+- `[DLG-SYNC]` - DentalLeadGenius sync operations
+
+**Example Log Output:**
+```
+[2024-12-02T10:30:00.000Z] [PLACES-API] [INFO] Starting manual Places import {"query":"dentist","city":"Calgary"}
+[2024-12-02T10:30:01.000Z] [PLACES-API] [INFO] Found 20 places {"query":"dentist","city":"Calgary"}
+[2024-12-02T10:30:05.000Z] [PLACES-API] [INFO] Import completed {"totalResults":20,"savedCount":15,"city":"Calgary"}
+[2024-12-02T10:30:05.000Z] [DLG-SYNC] [INFO] Starting bulk sync {"leadCount":15}
+[2024-12-02T10:30:06.000Z] [DLG-SYNC] [INFO] Bulk sync successful {"importedCount":15,"updatedCount":0}
+```
+
+**What to Look For:**
+- `Starting automation run for city` - Automation job started
+- `Found X places from Google Places API` - API returned results
+- `Automation run completed` - Job finished with stats
+- `Starting bulk sync` - DLG sync initiated
+- `Bulk sync successful` - Sync completed
+- Any `[ERROR]` or `[WARN]` entries indicate issues
+
+### Environment Variables
+
+| Variable | Description |
+|----------|-------------|
+| `GOOGLE_MAPS_API_KEY` | Google Places API key (enables automation) |
+| `DLG_IMPORT_URL` | DentalLeadGenius import endpoint |
+| `DLG_IMPORT_API_KEY` | API key for DLG authentication |

@@ -1,0 +1,35 @@
+[
+  {
+    "id": 2,
+    "cityName": "Calgary",
+    "country": null,
+    "searchQuery": "dental clinic",
+    "isActive": "true",
+    "lastRunAt": "2025-12-02T10:08:38.538Z",
+    "nextRunAt": "2025-12-03T10:08:38.538Z",
+    "leadsFound": 21,
+    "createdAt": "2025-12-02T09:38:32.916Z"
+  },
+  {
+    "id": 3,
+    "cityName": "Hollywood",
+    "country": null,
+    "searchQuery": "dental clinic",
+    "isActive": "true",
+    "lastRunAt": "2025-12-02T10:10:44.561Z",
+    "nextRunAt": "2025-12-03T10:10:44.561Z",
+    "leadsFound": 7,
+    "createdAt": "2025-12-02T10:10:28.048Z"
+  },
+  {
+    "id": 4,
+    "cityName": "Chicago",
+    "country": null,
+    "searchQuery": "dental clinic",
+    "isActive": "true",
+    "lastRunAt": "2025-12-02T14:26:54.329Z",
+    "nextRunAt": "2025-12-03T14:26:54.329Z",
+    "leadsFound": 20,
+    "createdAt": "2025-12-02T14:26:46.452Z"
+  }
+]

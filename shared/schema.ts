@@ -43,11 +43,17 @@ export const insertLeadSchema = createInsertSchema(leads).omit({
   createdAt: true,
 }).extend({
   clinicName: z.string().min(1, "Clinic name is required"),
-  city: z.string().min(1, "City is required"),
-  googleMapsUrl: z.string().min(1, "Google Maps URL is required"),
-  rating: z.number().min(0).max(5).optional().nullable(),
+  contactPerson: z.string().optional().nullable(),
+  phone: z.string().optional().nullable(),
   email: z.string().email().optional().nullable().or(z.literal("")),
   website: z.string().url().optional().nullable().or(z.literal("")),
+  address: z.string().optional().nullable(),
+  city: z.string().min(1, "City is required"),
+  country: z.string().optional().nullable(),
+  googleMapsUrl: z.string().min(1, "Google Maps URL is required"),
+  rating: z.number().min(0).max(5).optional().nullable(),
+  notes: z.string().optional().nullable(),
+  source: z.string().optional().default("Google Maps"),
   status: z.enum(leadStatuses).default("new"),
 });
 

@@ -3,11 +3,48 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertLeadSchema, updateLeadSchema, insertMonitoredCitySchema } from "@shared/schema";
 import { z } from "zod";
-import { syncLeadToDLG, bulkSyncLeadsToDLG, getSyncStatus, isSyncConfigured } from "./sync-service";
+import { syncLeadToDLG, bulkSyncLeadsToDLG, getSyncStatus, isSyncConfigured, syncLeadsAfterImport } from "./sync-service";
 
 const GOOGLE_MAPS_API_KEY = process.env.GOOGLE_MAPS_API_KEY;
 
-async function runAutomationForCity(cityId: number): Promise<{ newLeads: number; duplicatesSkipped: number }> {
+function logPlaces(level: "info" | "warn" | "error", message: string, data?: Record<string, any>): void {
+  const timestamp = new Date().toISOString();
+  const prefix = `[${timestamp}] [PLACES-API] [${level.toUpperCase()}]`;
+  const dataStr = data ? ` ${JSON.stringify(data)}` : "";
+  
+  if (level === "error") {
+    console.error(`${prefix} ${message}${dataStr}`);
+  } else if (level === "warn") {
+    console.warn(`${prefix} ${message}${dataStr}`);
+  } else {
+    console.log(`${prefix} ${message}${dataStr}`);
+  }
+}
+
+async function fetchPlaceDetails(placeId: string): Promise<{ phone: string | null; website: string | null }> {
+  if (!GOOGLE_MAPS_API_KEY) {
+    return { phone: null, website: null };
+  }
+  
+  try {
+    const url = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${placeId}&fields=formatted_phone_number,website&key=${GOOGLE_MAPS_API_KEY}`;
+    const response = await fetch(url);
+    const data = await response.json();
+    
+    if (data.status === "OK" && data.result) {
+      return {
+        phone: data.result.formatted_phone_number || null,
+        website: data.result.website || null,
+      };
+    }
+    return { phone: null, website: null };
+  } catch (error) {
+    logPlaces("warn", "Failed to fetch place details", { placeId, error: String(error) });
+    return { phone: null, website: null };
+  }
+}
+
+async function runAutomationForCity(cityId: number): Promise<{ newLeads: number; duplicatesSkipped: number; syncedToDLG: boolean }> {
   if (!GOOGLE_MAPS_API_KEY) {
     throw new Error("Google Maps API key not configured");
   }
@@ -17,6 +54,8 @@ async function runAutomationForCity(cityId: number): Promise<{ newLeads: number;
     throw new Error("City not found");
   }
 
+  logPlaces("info", `Starting automation run for city`, { cityId, cityName: city.cityName, searchQuery: city.searchQuery });
+
   const searchQuery = `${city.searchQuery} in ${city.cityName}`;
   const url = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(searchQuery)}&key=${GOOGLE_MAPS_API_KEY}`;
   
@@ -24,19 +63,24 @@ async function runAutomationForCity(cityId: number): Promise<{ newLeads: number;
   const data = await response.json();
   
   if (data.status !== "OK" && data.status !== "ZERO_RESULTS") {
+    logPlaces("error", `Google Places API error`, { cityName: city.cityName, status: data.status, errorMessage: data.error_message });
     throw new Error(`Google Places API error: ${data.status}`);
   }
 
   if (!data.results || data.results.length === 0) {
+    logPlaces("info", `No results found for city`, { cityName: city.cityName });
     await storage.updateMonitoredCity(cityId, {
       lastRunAt: new Date(),
       nextRunAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
     });
-    return { newLeads: 0, duplicatesSkipped: 0 };
+    return { newLeads: 0, duplicatesSkipped: 0, syncedToDLG: false };
   }
+
+  logPlaces("info", `Found ${data.results.length} places from Google Places API`, { cityName: city.cityName });
 
   let newLeadsCount = 0;
   let duplicatesSkipped = 0;
+  const createdLeads: any[] = [];
 
   for (const place of data.results) {
     const googleMapsUrl = `https://www.google.com/maps/place/?q=place_id:${place.place_id}`;
@@ -47,21 +91,24 @@ async function runAutomationForCity(cityId: number): Promise<{ newLeads: number;
       continue;
     }
 
-    await storage.createLead({
+    const details = await fetchPlaceDetails(place.place_id);
+
+    const lead = await storage.createLead({
       clinicName: place.name,
       address: place.formatted_address || null,
       city: city.cityName,
       country: city.country || null,
       googleMapsUrl,
       rating: place.rating || null,
-      phone: null,
+      phone: details.phone,
       email: null,
-      website: null,
+      website: details.website,
       contactPerson: null,
       notes: `Auto-collected from ${city.cityName}`,
       source: "Auto-Collection",
       status: "new",
     });
+    createdLeads.push(lead);
     newLeadsCount++;
   }
 
@@ -71,7 +118,22 @@ async function runAutomationForCity(cityId: number): Promise<{ newLeads: number;
     leadsFound: (city.leadsFound || 0) + newLeadsCount,
   });
 
-  return { newLeads: newLeadsCount, duplicatesSkipped };
+  logPlaces("info", `Automation run completed`, { 
+    cityName: city.cityName, 
+    newLeads: newLeadsCount, 
+    duplicatesSkipped,
+    totalResults: data.results.length 
+  });
+
+  let syncedToDLG = false;
+  if (createdLeads.length > 0 && isSyncConfigured()) {
+    syncLeadsAfterImport(createdLeads).catch((err) => {
+      logPlaces("warn", `Background sync to DLG failed after automation`, { error: String(err) });
+    });
+    syncedToDLG = true;
+  }
+
+  return { newLeads: newLeadsCount, duplicatesSkipped, syncedToDLG };
 }
 
 export async function registerRoutes(
@@ -275,13 +337,15 @@ export async function registerRoutes(
     }
 
     try {
-      const { query, city } = req.body;
+      const { query, city, country } = req.body;
       
       if (!query || !city) {
         return res.status(400).json({ 
           error: "Query and city are required" 
         });
       }
+
+      logPlaces("info", `Starting manual Places import`, { query, city, country: country || "not specified" });
 
       const searchQuery = `${query} in ${city}`;
       const url = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(searchQuery)}&key=${GOOGLE_MAPS_API_KEY}`;
@@ -290,39 +354,63 @@ export async function registerRoutes(
       const data = await response.json();
       
       if (data.status !== "OK" && data.status !== "ZERO_RESULTS") {
-        console.error("Google Places API error:", data);
+        logPlaces("error", `Google Places API error`, { status: data.status, errorMessage: data.error_message });
         return res.status(500).json({ 
           error: `Google Places API error: ${data.status}` 
         });
       }
 
       if (!data.results || data.results.length === 0) {
-        return res.json({ count: 0, message: "No results found" });
+        logPlaces("info", `No results found`, { query, city });
+        return res.json({ count: 0, message: "No results found", syncedToDLG: false });
       }
 
-      const leadsToCreate = data.results.map((place: any) => ({
-        clinicName: place.name,
-        address: place.formatted_address || null,
-        city: city,
-        country: null,
-        googleMapsUrl: `https://www.google.com/maps/place/?q=place_id:${place.place_id}`,
-        rating: place.rating || null,
-        phone: null,
-        email: null,
-        website: null,
-        contactPerson: null,
-        notes: null,
-        source: "Google Places API",
-      }));
+      logPlaces("info", `Found ${data.results.length} places`, { query, city });
+
+      const leadsToCreate: any[] = [];
+      for (const place of data.results) {
+        const details = await fetchPlaceDetails(place.place_id);
+        
+        leadsToCreate.push({
+          clinicName: place.name,
+          address: place.formatted_address || null,
+          city: city,
+          country: country || null,
+          googleMapsUrl: `https://www.google.com/maps/place/?q=place_id:${place.place_id}`,
+          rating: place.rating || null,
+          phone: details.phone,
+          email: null,
+          website: details.website,
+          contactPerson: null,
+          notes: null,
+          source: "Google Places API",
+        });
+      }
 
       const createdLeads = await storage.createManyLeads(leadsToCreate);
       
+      logPlaces("info", `Import completed`, { 
+        totalResults: data.results.length,
+        savedCount: createdLeads.length,
+        city 
+      });
+
+      let syncedToDLG = false;
+      if (createdLeads.length > 0 && isSyncConfigured()) {
+        syncLeadsAfterImport(createdLeads).catch((err) => {
+          logPlaces("warn", `Background sync to DLG failed after import`, { error: String(err) });
+        });
+        syncedToDLG = true;
+        logPlaces("info", `Triggered background sync to DentalLeadGenius`, { leadCount: createdLeads.length });
+      }
+      
       res.json({ 
         count: createdLeads.length, 
-        message: `Successfully imported ${createdLeads.length} leads` 
+        message: `Successfully imported ${createdLeads.length} leads`,
+        syncedToDLG,
       });
     } catch (error) {
-      console.error("Error importing from Google Places:", error);
+      logPlaces("error", `Import failed`, { error: String(error) });
       res.status(500).json({ error: "Failed to import from Google Places" });
     }
   });
@@ -382,38 +470,45 @@ export async function registerRoutes(
         success: true,
         newLeads: result.newLeads,
         duplicatesSkipped: result.duplicatesSkipped,
+        syncedToDLG: result.syncedToDLG,
         message: `Found ${result.newLeads} new leads, skipped ${result.duplicatesSkipped} duplicates`,
       });
     } catch (error: any) {
-      console.error("Error running automation:", error);
+      logPlaces("error", "Automation run failed", { error: error.message });
       res.status(500).json({ error: error.message || "Failed to run automation" });
     }
   });
 
   app.post("/api/automation/run-all", async (_req, res) => {
     try {
+      logPlaces("info", "Starting run-all automation");
+      
       const cities = await storage.getMonitoredCities();
       const activeCities = cities.filter(c => c.isActive === "true");
       
       let totalNewLeads = 0;
       let totalDuplicates = 0;
-      const results: { city: string; newLeads: number; duplicatesSkipped: number }[] = [];
+      let anySyncedToDLG = false;
+      const results: { city: string; newLeads: number; duplicatesSkipped: number; error?: string }[] = [];
 
       for (const city of activeCities) {
         try {
           const result = await runAutomationForCity(city.id);
           totalNewLeads += result.newLeads;
           totalDuplicates += result.duplicatesSkipped;
+          if (result.syncedToDLG) anySyncedToDLG = true;
           results.push({
             city: city.cityName,
             newLeads: result.newLeads,
             duplicatesSkipped: result.duplicatesSkipped,
           });
         } catch (err: any) {
+          logPlaces("warn", `Failed to process city`, { cityName: city.cityName, error: err.message });
           results.push({
             city: city.cityName,
             newLeads: 0,
             duplicatesSkipped: 0,
+            error: err.message,
           });
         }
       }
@@ -423,16 +518,24 @@ export async function registerRoutes(
         nextGlobalRunAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
       });
 
+      logPlaces("info", "Run-all automation completed", { 
+        citiesProcessed: activeCities.length, 
+        totalNewLeads, 
+        totalDuplicates,
+        syncedToDLG: anySyncedToDLG 
+      });
+
       res.json({
         success: true,
         totalNewLeads,
         totalDuplicates,
         citiesProcessed: activeCities.length,
+        syncedToDLG: anySyncedToDLG,
         results,
         message: `Processed ${activeCities.length} cities, found ${totalNewLeads} new leads`,
       });
     } catch (error: any) {
-      console.error("Error running automation for all cities:", error);
+      logPlaces("error", "Run-all automation failed", { error: error.message });
       res.status(500).json({ error: error.message || "Failed to run automation" });
     }
   });
