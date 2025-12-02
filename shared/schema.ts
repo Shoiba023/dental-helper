@@ -17,8 +17,17 @@ export const insertUserSchema = createInsertSchema(users).pick({
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 
+// Lead statuses for tracking contact progress
 export const leadStatuses = ["new", "contacted", "qualified", "not_interested"] as const;
 export type LeadStatus = typeof leadStatuses[number];
+
+// Sync statuses for tracking DentalLeadGenius sync state
+export const syncStatuses = ["pending", "synced", "failed"] as const;
+export type SyncStatus = typeof syncStatuses[number];
+
+// Lead sources for tracking origin
+export const leadSources = ["manual", "google-places", "Auto-Collection", "Google Maps", "Google Places API"] as const;
+export type LeadSource = typeof leadSources[number];
 
 export const leads = pgTable("leads", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
@@ -29,18 +38,24 @@ export const leads = pgTable("leads", {
   website: text("website"),
   address: text("address"),
   city: text("city").notNull(),
+  state: text("state"), // State/Province
   country: text("country"),
   googleMapsUrl: text("google_maps_url").notNull(),
   rating: real("rating"),
   notes: text("notes"),
   source: text("source").notNull().default("Google Maps"),
   status: text("status").notNull().default("new"),
+  // Sync tracking fields
+  syncStatus: text("sync_status").notNull().default("pending"),
+  syncedAt: timestamp("synced_at"),
+  syncError: text("sync_error"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
 export const insertLeadSchema = createInsertSchema(leads).omit({
   id: true,
   createdAt: true,
+  syncedAt: true,
 }).extend({
   clinicName: z.string().min(1, "Clinic name is required"),
   contactPerson: z.string().optional().nullable(),
@@ -49,12 +64,15 @@ export const insertLeadSchema = createInsertSchema(leads).omit({
   website: z.string().url().optional().nullable().or(z.literal("")),
   address: z.string().optional().nullable(),
   city: z.string().min(1, "City is required"),
+  state: z.string().optional().nullable(),
   country: z.string().optional().nullable(),
   googleMapsUrl: z.string().min(1, "Google Maps URL is required"),
   rating: z.number().min(0).max(5).optional().nullable(),
   notes: z.string().optional().nullable(),
   source: z.string().optional().default("Google Maps"),
   status: z.enum(leadStatuses).default("new"),
+  syncStatus: z.enum(syncStatuses).optional().default("pending"),
+  syncError: z.string().optional().nullable(),
 });
 
 export const updateLeadSchema = insertLeadSchema.partial().extend({

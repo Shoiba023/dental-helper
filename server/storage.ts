@@ -1,4 +1,4 @@
-import { type User, type InsertUser, type Lead, type InsertLead, type UpdateLead, type MonitoredCity, type InsertMonitoredCity, type AutomationSettings } from "@shared/schema";
+import { type User, type InsertUser, type Lead, type InsertLead, type UpdateLead, type MonitoredCity, type InsertMonitoredCity, type AutomationSettings, type SyncStatus } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "fs";
 import { join } from "path";
@@ -6,6 +6,24 @@ import { join } from "path";
 const LEADS_FILE = join(process.cwd(), "data", "leads.json");
 const CITIES_FILE = join(process.cwd(), "data", "monitored_cities.json");
 const SETTINGS_FILE = join(process.cwd(), "data", "automation_settings.json");
+const SYNC_STATE_FILE = join(process.cwd(), "data", "sync_state.json");
+
+// Sync state tracking for dashboard
+export interface SyncState {
+  lastSyncAt: Date | null;
+  lastSyncError: string | null;
+  totalSyncAttempts: number;
+  lastSuccessfulSyncAt: Date | null;
+}
+
+export interface SyncStats {
+  totalLeads: number;
+  totalSynced: number;
+  totalFailed: number;
+  totalPending: number;
+  lastSyncAt: Date | null;
+  lastSyncError: string | null;
+}
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -20,6 +38,13 @@ export interface IStorage {
   createManyLeads(leads: InsertLead[]): Promise<Lead[]>;
   checkDuplicate(phone?: string | null, website?: string | null, googleMapsUrl?: string, clinicName?: string): Promise<Lead | undefined>;
   cleanInvalidLeads(): Promise<number>;
+  
+  // Sync tracking methods
+  getUnsyncedLeads(limit?: number): Promise<Lead[]>;
+  updateLeadSyncStatus(leadId: number, status: SyncStatus, error?: string | null): Promise<Lead | undefined>;
+  bulkUpdateSyncStatus(leadIds: number[], status: SyncStatus, error?: string | null): Promise<number>;
+  getSyncStats(): Promise<SyncStats>;
+  updateSyncState(updates: Partial<SyncState>): Promise<void>;
   
   getMonitoredCities(): Promise<MonitoredCity[]>;
   getMonitoredCity(id: number): Promise<MonitoredCity | undefined>;
@@ -45,6 +70,11 @@ function loadLeadsFromFile(): Lead[] {
       const parsed = JSON.parse(data);
       return parsed.map((lead: any) => ({
         ...lead,
+        // Ensure new fields have defaults for existing data
+        state: lead.state || null,
+        syncStatus: lead.syncStatus || "pending",
+        syncedAt: lead.syncedAt ? new Date(lead.syncedAt) : null,
+        syncError: lead.syncError || null,
         createdAt: lead.createdAt ? new Date(lead.createdAt) : new Date(),
       }));
     }
@@ -52,6 +82,38 @@ function loadLeadsFromFile(): Lead[] {
     console.error("Error loading leads from file:", error);
   }
   return [];
+}
+
+function loadSyncStateFromFile(): SyncState {
+  try {
+    if (existsSync(SYNC_STATE_FILE)) {
+      const data = readFileSync(SYNC_STATE_FILE, "utf-8");
+      const parsed = JSON.parse(data);
+      return {
+        lastSyncAt: parsed.lastSyncAt ? new Date(parsed.lastSyncAt) : null,
+        lastSyncError: parsed.lastSyncError || null,
+        totalSyncAttempts: parsed.totalSyncAttempts || 0,
+        lastSuccessfulSyncAt: parsed.lastSuccessfulSyncAt ? new Date(parsed.lastSuccessfulSyncAt) : null,
+      };
+    }
+  } catch (error) {
+    console.error("Error loading sync state from file:", error);
+  }
+  return {
+    lastSyncAt: null,
+    lastSyncError: null,
+    totalSyncAttempts: 0,
+    lastSuccessfulSyncAt: null,
+  };
+}
+
+function saveSyncStateToFile(state: SyncState) {
+  try {
+    ensureDataDir();
+    writeFileSync(SYNC_STATE_FILE, JSON.stringify(state, null, 2), "utf-8");
+  } catch (error) {
+    console.error("Error saving sync state to file:", error);
+  }
 }
 
 function saveLeadsToFile(leads: Lead[]) {
@@ -131,6 +193,7 @@ export class MemStorage implements IStorage {
   private monitoredCities: MonitoredCity[];
   private nextCityId: number;
   private automationSettings: AutomationSettings;
+  private syncState: SyncState;
 
   constructor() {
     this.users = new Map();
@@ -143,6 +206,7 @@ export class MemStorage implements IStorage {
       ? Math.max(...this.monitoredCities.map(c => c.id)) + 1 
       : 1;
     this.automationSettings = loadSettingsFromFile();
+    this.syncState = loadSyncStateFromFile();
   }
 
   async getUser(id: string): Promise<User | undefined> {
@@ -204,12 +268,16 @@ export class MemStorage implements IStorage {
       website: insertLead.website ?? null,
       address: insertLead.address ?? null,
       city: insertLead.city,
+      state: insertLead.state ?? null,
       country: insertLead.country ?? null,
       googleMapsUrl: insertLead.googleMapsUrl,
       rating: insertLead.rating ?? null,
       notes: insertLead.notes ?? null,
       source: insertLead.source ?? "Google Maps",
       status: insertLead.status ?? "new",
+      syncStatus: insertLead.syncStatus ?? "pending",
+      syncedAt: null,
+      syncError: insertLead.syncError ?? null,
       createdAt: new Date(),
     };
     
@@ -232,12 +300,15 @@ export class MemStorage implements IStorage {
       website: data.website !== undefined ? data.website : existingLead.website,
       address: data.address !== undefined ? data.address : existingLead.address,
       city: data.city ?? existingLead.city,
+      state: data.state !== undefined ? data.state : existingLead.state,
       country: data.country !== undefined ? data.country : existingLead.country,
       googleMapsUrl: data.googleMapsUrl ?? existingLead.googleMapsUrl,
       rating: data.rating !== undefined ? data.rating : existingLead.rating,
       notes: data.notes !== undefined ? data.notes : existingLead.notes,
       source: data.source ?? existingLead.source,
       status: data.status ?? existingLead.status,
+      syncStatus: data.syncStatus !== undefined ? data.syncStatus : existingLead.syncStatus,
+      syncError: data.syncError !== undefined ? data.syncError : existingLead.syncError,
     };
 
     this.leads[index] = updatedLead;
@@ -297,18 +368,108 @@ export class MemStorage implements IStorage {
       website: insertLead.website ?? null,
       address: insertLead.address ?? null,
       city: insertLead.city,
+      state: insertLead.state ?? null,
       country: insertLead.country ?? null,
       googleMapsUrl: insertLead.googleMapsUrl,
       rating: insertLead.rating ?? null,
       notes: insertLead.notes ?? null,
       source: insertLead.source ?? "Google Places API",
       status: insertLead.status ?? "new",
+      syncStatus: insertLead.syncStatus ?? "pending",
+      syncedAt: null,
+      syncError: insertLead.syncError ?? null,
       createdAt: new Date(),
     }));
     
     this.leads.push(...newLeads);
     saveLeadsToFile(this.leads);
     return newLeads;
+  }
+
+  // Get leads that need to be synced (pending or failed)
+  async getUnsyncedLeads(limit?: number): Promise<Lead[]> {
+    const unsynced = this.leads.filter(
+      lead => lead.syncStatus === "pending" || lead.syncStatus === "failed"
+    ).sort((a, b) => {
+      // Prioritize pending over failed, then by createdAt
+      if (a.syncStatus !== b.syncStatus) {
+        return a.syncStatus === "pending" ? -1 : 1;
+      }
+      const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+      return dateA - dateB;
+    });
+    
+    return limit ? unsynced.slice(0, limit) : unsynced;
+  }
+
+  // Update a single lead's sync status
+  async updateLeadSyncStatus(leadId: number, status: SyncStatus, error?: string | null): Promise<Lead | undefined> {
+    const index = this.leads.findIndex(lead => lead.id === leadId);
+    if (index === -1) return undefined;
+
+    const existingLead = this.leads[index];
+    const updatedLead: Lead = {
+      ...existingLead,
+      syncStatus: status,
+      syncedAt: status === "synced" ? new Date() : existingLead.syncedAt,
+      syncError: error !== undefined ? error : (status === "synced" ? null : existingLead.syncError),
+    };
+
+    this.leads[index] = updatedLead;
+    saveLeadsToFile(this.leads);
+    return updatedLead;
+  }
+
+  // Bulk update sync status for multiple leads
+  async bulkUpdateSyncStatus(leadIds: number[], status: SyncStatus, error?: string | null): Promise<number> {
+    let updatedCount = 0;
+    const now = new Date();
+    
+    for (const leadId of leadIds) {
+      const index = this.leads.findIndex(lead => lead.id === leadId);
+      if (index !== -1) {
+        this.leads[index] = {
+          ...this.leads[index],
+          syncStatus: status,
+          syncedAt: status === "synced" ? now : this.leads[index].syncedAt,
+          syncError: error !== undefined ? error : (status === "synced" ? null : this.leads[index].syncError),
+        };
+        updatedCount++;
+      }
+    }
+    
+    if (updatedCount > 0) {
+      saveLeadsToFile(this.leads);
+    }
+    
+    return updatedCount;
+  }
+
+  // Get sync statistics for dashboard
+  async getSyncStats(): Promise<SyncStats> {
+    const totalLeads = this.leads.length;
+    const totalSynced = this.leads.filter(l => l.syncStatus === "synced").length;
+    const totalFailed = this.leads.filter(l => l.syncStatus === "failed").length;
+    const totalPending = this.leads.filter(l => l.syncStatus === "pending").length;
+    
+    return {
+      totalLeads,
+      totalSynced,
+      totalFailed,
+      totalPending,
+      lastSyncAt: this.syncState.lastSyncAt,
+      lastSyncError: this.syncState.lastSyncError,
+    };
+  }
+
+  // Update global sync state
+  async updateSyncState(updates: Partial<SyncState>): Promise<void> {
+    this.syncState = {
+      ...this.syncState,
+      ...updates,
+    };
+    saveSyncStateToFile(this.syncState);
   }
 
   async getMonitoredCities(): Promise<MonitoredCity[]> {
