@@ -3,7 +3,18 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertLeadSchema, updateLeadSchema, insertMonitoredCitySchema } from "@shared/schema";
 import { z } from "zod";
-import { syncLeadToDLG, bulkSyncLeadsToDLG, getSyncStatus, isSyncConfigured } from "./sync-service";
+import { 
+  syncLeadToDLG, 
+  bulkSyncLeadsToDLG, 
+  getSyncStatus, 
+  isSyncConfigured, 
+  runManualSync, 
+  testSyncConnection 
+} from "./sync-service";
+import { initializeConfig, getHealthStatus, isPlacesConfigured } from "./config";
+
+// Initialize configuration at startup
+const appConfig = initializeConfig();
 
 const GOOGLE_MAPS_API_KEY = process.env.GOOGLE_MAPS_API_KEY;
 
@@ -97,6 +108,7 @@ async function runAutomationForCity(cityId: number): Promise<{ newLeads: number;
       clinicName: place.name,
       address: place.formatted_address || null,
       city: city.cityName,
+      state: null,
       country: city.country || null,
       googleMapsUrl,
       rating: place.rating || null,
@@ -107,6 +119,8 @@ async function runAutomationForCity(cityId: number): Promise<{ newLeads: number;
       notes: `Auto-collected from ${city.cityName}`,
       source: "Auto-Collection",
       status: "new",
+      syncStatus: "pending",
+      syncError: null,
     });
     createdLeads.push(lead);
     newLeadsCount++;
@@ -165,6 +179,107 @@ export async function registerRoutes(
     res.json({
       hasGoogleApiKey: !!GOOGLE_MAPS_API_KEY,
       syncConfigured: syncStatus.configured,
+    });
+  });
+
+  // ============================================
+  // Health Check Endpoints
+  // ============================================
+  
+  // System health check
+  app.get("/api/health", async (_req, res) => {
+    const health = getHealthStatus();
+    res.json({
+      timestamp: new Date().toISOString(),
+      ...health,
+    });
+  });
+
+  // Sync configuration health check
+  app.get("/api/health/sync-config", async (_req, res) => {
+    const syncStatus = getSyncStatus();
+    res.json({
+      timestamp: new Date().toISOString(),
+      syncConfigured: syncStatus.configured,
+      syncUrl: syncStatus.url ? "SET" : "NOT SET",
+      apiKey: isSyncConfigured() ? "SET" : "NOT SET",
+      status: syncStatus.configured ? "healthy" : "missing_config",
+    });
+  });
+
+  // ============================================
+  // Sync Status & Control Endpoints
+  // ============================================
+
+  // Get sync statistics dashboard
+  app.get("/api/sync/status", async (_req, res) => {
+    try {
+      const stats = await storage.getSyncStats();
+      const syncStatus = getSyncStatus();
+      
+      res.json({
+        timestamp: new Date().toISOString(),
+        configured: syncStatus.configured,
+        ...stats,
+      });
+    } catch (error) {
+      console.error("Error fetching sync status:", error);
+      res.status(500).json({ error: "Failed to fetch sync status" });
+    }
+  });
+
+  // Get unsynced leads
+  app.get("/api/sync/unsynced", async (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 50;
+      const unsyncedLeads = await storage.getUnsyncedLeads(limit);
+      
+      res.json({
+        count: unsyncedLeads.length,
+        leads: unsyncedLeads.map(lead => ({
+          id: lead.id,
+          clinicName: lead.clinicName,
+          city: lead.city,
+          syncStatus: lead.syncStatus,
+          syncError: lead.syncError,
+          createdAt: lead.createdAt,
+        })),
+      });
+    } catch (error) {
+      console.error("Error fetching unsynced leads:", error);
+      res.status(500).json({ error: "Failed to fetch unsynced leads" });
+    }
+  });
+
+  // Run manual sync batch
+  app.post("/api/sync/run-once", async (req, res) => {
+    try {
+      const batchSize = parseInt(req.body.batchSize as string) || 25;
+      const result = await runManualSync(batchSize);
+      
+      res.json(result);
+    } catch (error: any) {
+      console.error("Error running manual sync:", error);
+      res.status(500).json({ 
+        success: false, 
+        error: error.message || "Failed to run sync" 
+      });
+    }
+  });
+
+  // Test sync connection (enhanced diagnostic)
+  app.get("/api/sync/test", async (_req, res) => {
+    const result = await testSyncConnection();
+    const syncStatus = getSyncStatus();
+    
+    res.json({
+      timestamp: new Date().toISOString(),
+      configured: syncStatus.configured,
+      envVars: {
+        DLG_IMPORT_URL: syncStatus.url ? "SET" : "NOT SET",
+        DLG_IMPORT_API_KEY: isSyncConfigured() ? "SET" : "NOT SET",
+      },
+      connectionTest: result,
     });
   });
 
@@ -688,88 +803,6 @@ export async function registerRoutes(
       console.error("Error syncing lead:", error);
       res.status(500).json({ error: error.message || "Failed to sync lead" });
     }
-  });
-
-  // Diagnostic endpoint to test DentalLeadGenius sync connection
-  app.get("/api/sync/test", async (_req, res) => {
-    const DLG_IMPORT_URL = process.env.DLG_IMPORT_URL;
-    const DLG_IMPORT_API_KEY = process.env.DLG_IMPORT_API_KEY;
-    
-    const diagnostics: Record<string, any> = {
-      timestamp: new Date().toISOString(),
-      configured: !!(DLG_IMPORT_URL && DLG_IMPORT_API_KEY),
-      envVars: {
-        DLG_IMPORT_URL: DLG_IMPORT_URL ? "SET" : "NOT SET",
-        DLG_IMPORT_API_KEY: DLG_IMPORT_API_KEY ? "SET" : "NOT SET",
-      },
-      expectedEndpoints: {
-        singleImport: DLG_IMPORT_URL || "N/A",
-        bulkImport: DLG_IMPORT_URL ? DLG_IMPORT_URL.replace("/import", "/bulk-import") : "N/A",
-      },
-      connectionTest: null as any,
-    };
-
-    if (!DLG_IMPORT_URL || !DLG_IMPORT_API_KEY) {
-      diagnostics.connectionTest = { 
-        success: false, 
-        error: "Missing required environment variables" 
-      };
-      return res.json(diagnostics);
-    }
-
-    // Test the connection with a minimal payload
-    try {
-      const testPayload = {
-        clinicName: "__SYNC_TEST__",
-        city: "Test",
-        googleMapsUrl: "https://test.sync.check",
-        source: "Sync Test",
-        status: "New",
-      };
-
-      const response = await fetch(DLG_IMPORT_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${DLG_IMPORT_API_KEY}`,
-        },
-        body: JSON.stringify(testPayload),
-      });
-
-      const responseText = await response.text();
-      let responseJson: any = null;
-      try {
-        responseJson = JSON.parse(responseText);
-      } catch {
-        // Response wasn't JSON
-      }
-
-      diagnostics.connectionTest = {
-        success: response.ok,
-        statusCode: response.status,
-        statusText: response.statusText,
-        response: responseJson || responseText.substring(0, 200),
-      };
-
-      if (response.status === 401) {
-        diagnostics.connectionTest.diagnosis = "API key authentication failed";
-        diagnostics.connectionTest.fix = "Generate a new IMPORT_API_KEY on DentalLeadGenius and update DLG_IMPORT_API_KEY here to match";
-      } else if (response.status === 404) {
-        diagnostics.connectionTest.diagnosis = "Endpoint not found - the import route may not exist on DentalLeadGenius";
-        diagnostics.connectionTest.fix = "Verify DentalLeadGenius has /api/leads/import endpoint";
-      } else if (response.ok) {
-        diagnostics.connectionTest.diagnosis = "Connection successful! Sync is working correctly.";
-      }
-    } catch (error: any) {
-      diagnostics.connectionTest = {
-        success: false,
-        error: error.message,
-        diagnosis: "Network error - unable to reach DentalLeadGenius server",
-        fix: "Verify the DLG_IMPORT_URL is correct and the server is running",
-      };
-    }
-
-    res.json(diagnostics);
   });
 
   return httpServer;

@@ -1,13 +1,24 @@
-import type { Lead } from "@shared/schema";
+/**
+ * DentalLeadGenius Sync Service
+ * 
+ * Handles syncing leads to the external DentalLeadGenius API with:
+ * - Exponential backoff retry logic
+ * - Per-lead status tracking
+ * - Batch sync with fallback to individual sync
+ * - Comprehensive logging
+ */
 
-const DLG_IMPORT_URL = process.env.DLG_IMPORT_URL;
-const DLG_IMPORT_API_KEY = process.env.DLG_IMPORT_API_KEY;
+import type { Lead, SyncStatus } from "@shared/schema";
+import { isSyncConfigured as configIsSyncConfigured, getSyncUrl, getSyncApiKey } from "./config";
+import { storage } from "./storage";
 
 const MAX_RETRIES = 3;
 const INITIAL_BACKOFF_MS = 1000;
+const DEFAULT_BATCH_SIZE = 25;
 
 export interface SyncResult {
   success: boolean;
+  leadId: number;
   importedCount?: number;
   updatedCount?: number;
   error?: string;
@@ -19,8 +30,22 @@ export interface BulkSyncResult {
   importedCount: number;
   updatedCount: number;
   failedCount: number;
+  syncedLeadIds: number[];
+  failedLeadIds: number[];
   error?: string;
   retriesUsed?: number;
+}
+
+export interface RunSyncResult {
+  success: boolean;
+  syncedCount: number;
+  failedCount: number;
+  skippedCount: number;
+  message: string;
+  details?: {
+    syncedLeadIds: number[];
+    failedLeadIds: number[];
+  };
 }
 
 interface DLGLeadPayload {
@@ -30,6 +55,7 @@ interface DLGLeadPayload {
   email: string | null;
   website: string | null;
   city: string | null;
+  state: string | null;
   country: string | null;
   address: string | null;
   googleMapsUrl: string | null;
@@ -71,6 +97,7 @@ function prepareLeadPayload(lead: Lead): DLGLeadPayload {
     email: lead.email || null,
     website: lead.website || null,
     city: lead.city || null,
+    state: lead.state || null,
     country: lead.country || null,
     address: lead.address || null,
     googleMapsUrl: lead.googleMapsUrl || null,
@@ -127,12 +154,19 @@ async function fetchWithRetry(
 }
 
 export function isSyncConfigured(): boolean {
-  return !!(DLG_IMPORT_URL && DLG_IMPORT_API_KEY);
+  return configIsSyncConfigured();
 }
 
-export async function syncLeadToDLG(lead: Lead): Promise<SyncResult> {
-  if (!DLG_IMPORT_URL || !DLG_IMPORT_API_KEY) {
-    return { success: false, error: "DentalLeadGenius sync not configured" };
+/**
+ * Sync a single lead to DentalLeadGenius
+ * Updates the lead's sync status in storage
+ */
+export async function syncLeadToDLG(lead: Lead, updateStatus: boolean = true): Promise<SyncResult> {
+  const syncUrl = getSyncUrl();
+  const apiKey = getSyncApiKey();
+  
+  if (!syncUrl || !apiKey) {
+    return { success: false, leadId: lead.id, error: "DentalLeadGenius sync not configured" };
   }
 
   log("info", `Starting single lead sync`, { leadId: lead.id, clinicName: lead.clinicName });
@@ -140,12 +174,12 @@ export async function syncLeadToDLG(lead: Lead): Promise<SyncResult> {
   const payload = prepareLeadPayload(lead);
   
   const { response, error, retriesUsed } = await fetchWithRetry(
-    DLG_IMPORT_URL,
+    syncUrl,
     {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${DLG_IMPORT_API_KEY}`,
+        "Authorization": `Bearer ${apiKey}`,
       },
       body: JSON.stringify(payload),
     },
@@ -154,13 +188,29 @@ export async function syncLeadToDLG(lead: Lead): Promise<SyncResult> {
   
   if (error || !response) {
     log("error", `Lead sync failed after ${retriesUsed + 1} attempts`, { leadId: lead.id, error });
-    return { success: false, error: error || "Unknown error", retriesUsed };
+    
+    if (updateStatus) {
+      await storage.updateLeadSyncStatus(lead.id, "failed", error || "Unknown error");
+    }
+    
+    return { success: false, leadId: lead.id, error: error || "Unknown error", retriesUsed };
   }
   
   if (!response.ok) {
     const errorText = await response.text();
-    log("error", `Lead sync failed with status ${response.status}`, { leadId: lead.id, errorText });
-    return { success: false, error: `Sync failed: ${response.status} - ${errorText}`, retriesUsed };
+    const errorMsg = `Sync failed: ${response.status} - ${errorText.substring(0, 200)}`;
+    log("error", `Lead sync failed with status ${response.status}`, { leadId: lead.id, errorText: errorText.substring(0, 200) });
+    
+    if (updateStatus) {
+      await storage.updateLeadSyncStatus(lead.id, "failed", errorMsg);
+    }
+    
+    return { success: false, leadId: lead.id, error: errorMsg, retriesUsed };
+  }
+
+  // Success - update lead status
+  if (updateStatus) {
+    await storage.updateLeadSyncStatus(lead.id, "synced", null);
   }
 
   try {
@@ -174,16 +224,21 @@ export async function syncLeadToDLG(lead: Lead): Promise<SyncResult> {
     
     return {
       success: true,
+      leadId: lead.id,
       importedCount: result.importedCount || (result.isNew ? 1 : 0),
       updatedCount: result.updatedCount || (result.isNew ? 0 : 1),
       retriesUsed,
     };
   } catch {
     log("info", `Lead sync successful (no JSON response)`, { leadId: lead.id, retriesUsed });
-    return { success: true, importedCount: 1, updatedCount: 0, retriesUsed };
+    return { success: true, leadId: lead.id, importedCount: 1, updatedCount: 0, retriesUsed };
   }
 }
 
+/**
+ * Sync leads one by one (fallback when bulk fails)
+ * Tracks individual lead success/failure
+ */
 async function syncLeadsIndividually(leads: Lead[]): Promise<BulkSyncResult> {
   log("info", `Starting individual lead sync (fallback mode)`, { leadCount: leads.length });
   
@@ -192,39 +247,54 @@ async function syncLeadsIndividually(leads: Lead[]): Promise<BulkSyncResult> {
   let failedCount = 0;
   let lastError: string | undefined;
   let authFailed = false;
+  const syncedLeadIds: number[] = [];
+  const failedLeadIds: number[] = [];
   
   for (let i = 0; i < leads.length; i++) {
     const lead = leads[i];
     
-    // If auth already failed, count remaining as failed without attempting
+    // If auth already failed, mark remaining as failed without attempting
     if (authFailed) {
       failedCount++;
+      failedLeadIds.push(lead.id);
+      await storage.updateLeadSyncStatus(lead.id, "failed", "Authentication failed - sync aborted");
       continue;
     }
     
-    const result = await syncLeadToDLG(lead);
+    const result = await syncLeadToDLG(lead, true);
     if (result.success) {
       importedCount += result.importedCount || 0;
       updatedCount += result.updatedCount || 0;
+      syncedLeadIds.push(lead.id);
     } else {
       failedCount++;
+      failedLeadIds.push(lead.id);
       lastError = result.error;
+      
       // Mark auth failure but continue counting remaining as failed
       if (result.error?.includes("Invalid API key") || result.error?.includes("401")) {
         authFailed = true;
-        log("error", `Auth failed - remaining ${leads.length - i - 1} leads will be counted as failed`);
+        log("error", `Auth failed - remaining ${leads.length - i - 1} leads will be marked as failed`);
       }
     }
   }
   
   const success = failedCount === 0;
-  log(success ? "info" : "warn", `Individual sync completed`, { importedCount, updatedCount, failedCount });
+  log(success ? "info" : "warn", `Individual sync completed`, { 
+    importedCount, 
+    updatedCount, 
+    failedCount,
+    syncedLeadIds,
+    failedLeadIds
+  });
   
   return {
     success,
     importedCount,
     updatedCount,
     failedCount,
+    syncedLeadIds,
+    failedLeadIds,
     error: success ? undefined : lastError,
   };
 }
@@ -234,26 +304,39 @@ function isHtmlResponse(text: string): boolean {
   return trimmed.startsWith("<!doctype") || trimmed.startsWith("<html");
 }
 
+/**
+ * Bulk sync leads to DentalLeadGenius
+ * Falls back to individual sync if bulk endpoint unavailable
+ */
 export async function bulkSyncLeadsToDLG(leads: Lead[]): Promise<BulkSyncResult> {
-  if (!DLG_IMPORT_URL || !DLG_IMPORT_API_KEY) {
+  const syncUrl = getSyncUrl();
+  const apiKey = getSyncApiKey();
+  
+  if (!syncUrl || !apiKey) {
+    // Mark all as failed
+    const failedIds = leads.map(l => l.id);
+    await storage.bulkUpdateSyncStatus(failedIds, "failed", "DentalLeadGenius sync not configured");
+    
     return { 
       success: false, 
       importedCount: 0, 
       updatedCount: 0, 
       failedCount: leads.length,
+      syncedLeadIds: [],
+      failedLeadIds: failedIds,
       error: "DentalLeadGenius sync not configured" 
     };
   }
 
   if (leads.length === 0) {
     log("info", "Bulk sync called with empty leads array");
-    return { success: true, importedCount: 0, updatedCount: 0, failedCount: 0 };
+    return { success: true, importedCount: 0, updatedCount: 0, failedCount: 0, syncedLeadIds: [], failedLeadIds: [] };
   }
 
   log("info", `Starting bulk sync`, { leadCount: leads.length });
   
   // First, try the bulk endpoint with retry/backoff
-  const bulkUrl = DLG_IMPORT_URL.replace("/import", "/bulk-import");
+  const bulkUrl = syncUrl.replace("/import", "/bulk-import");
   const payload = leads.map(prepareLeadPayload);
   
   const { response, error, retriesUsed } = await fetchWithRetry(
@@ -262,14 +345,14 @@ export async function bulkSyncLeadsToDLG(leads: Lead[]): Promise<BulkSyncResult>
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${DLG_IMPORT_API_KEY}`,
+        "Authorization": `Bearer ${apiKey}`,
       },
       body: JSON.stringify({ leads: payload }),
     },
     "bulk-sync"
   );
   
-  // Auth error - fall back to individual sync (might have different auth)
+  // Auth error - fall back to individual sync
   if (error?.includes("Invalid API key")) {
     log("warn", `Bulk endpoint auth failed, trying individual sync`, { retriesUsed });
     return await syncLeadsIndividually(leads);
@@ -294,6 +377,10 @@ export async function bulkSyncLeadsToDLG(leads: Lead[]): Promise<BulkSyncResult>
     return await syncLeadsIndividually(leads);
   }
   
+  // Bulk sync successful - mark all leads as synced
+  const syncedIds = leads.map(l => l.id);
+  await storage.bulkUpdateSyncStatus(syncedIds, "synced", null);
+  
   // Try to parse JSON response
   try {
     const result = JSON.parse(responseText);
@@ -310,6 +397,8 @@ export async function bulkSyncLeadsToDLG(leads: Lead[]): Promise<BulkSyncResult>
       importedCount: result.importedCount || 0,
       updatedCount: result.updatedCount || 0,
       failedCount: result.failedCount || 0,
+      syncedLeadIds: syncedIds,
+      failedLeadIds: [],
       retriesUsed,
     };
   } catch {
@@ -319,6 +408,8 @@ export async function bulkSyncLeadsToDLG(leads: Lead[]): Promise<BulkSyncResult>
       importedCount: leads.length, 
       updatedCount: 0, 
       failedCount: 0,
+      syncedLeadIds: syncedIds,
+      failedLeadIds: [],
       retriesUsed,
     };
   }
@@ -327,10 +418,13 @@ export async function bulkSyncLeadsToDLG(leads: Lead[]): Promise<BulkSyncResult>
 export function getSyncStatus(): { configured: boolean; url: string | null } {
   return {
     configured: isSyncConfigured(),
-    url: DLG_IMPORT_URL || null,
+    url: getSyncUrl() || null,
   };
 }
 
+/**
+ * Sync leads after import (fire-and-forget background sync)
+ */
 export async function syncLeadsAfterImport(leads: Lead[]): Promise<void> {
   if (!isSyncConfigured() || leads.length === 0) {
     return;
@@ -340,6 +434,14 @@ export async function syncLeadsAfterImport(leads: Lead[]): Promise<void> {
   
   const result = await bulkSyncLeadsToDLG(leads);
   
+  // Update global sync state
+  await storage.updateSyncState({
+    lastSyncAt: new Date(),
+    lastSyncError: result.success ? null : (result.error || null),
+    totalSyncAttempts: 1,
+    lastSuccessfulSyncAt: result.success ? new Date() : null,
+  });
+  
   if (result.success) {
     log("info", `Background sync completed`, { 
       importedCount: result.importedCount,
@@ -347,5 +449,154 @@ export async function syncLeadsAfterImport(leads: Lead[]): Promise<void> {
     });
   } else {
     log("error", `Background sync failed`, { error: result.error });
+  }
+}
+
+/**
+ * Run a manual sync batch for unsynced leads
+ * Returns detailed results for admin visibility
+ */
+export async function runManualSync(batchSize: number = DEFAULT_BATCH_SIZE): Promise<RunSyncResult> {
+  if (!isSyncConfigured()) {
+    return {
+      success: false,
+      syncedCount: 0,
+      failedCount: 0,
+      skippedCount: 0,
+      message: "Sync not configured. Please set DLG_IMPORT_URL and DLG_IMPORT_API_KEY.",
+    };
+  }
+  
+  log("info", `Starting manual sync run`, { batchSize });
+  
+  // Get unsynced leads (pending or failed)
+  const unsyncedLeads = await storage.getUnsyncedLeads(batchSize);
+  
+  if (unsyncedLeads.length === 0) {
+    log("info", `No unsynced leads found`);
+    return {
+      success: true,
+      syncedCount: 0,
+      failedCount: 0,
+      skippedCount: 0,
+      message: "No leads pending sync.",
+    };
+  }
+  
+  log("info", `Found ${unsyncedLeads.length} unsynced leads`, { 
+    leadIds: unsyncedLeads.map(l => l.id) 
+  });
+  
+  const result = await bulkSyncLeadsToDLG(unsyncedLeads);
+  
+  // Update global sync state
+  await storage.updateSyncState({
+    lastSyncAt: new Date(),
+    lastSyncError: result.success ? null : (result.error || null),
+    totalSyncAttempts: 1,
+    lastSuccessfulSyncAt: result.success ? new Date() : null,
+  });
+  
+  const syncedCount = result.syncedLeadIds.length;
+  const failedCount = result.failedLeadIds.length;
+  
+  log("info", `Manual sync completed`, { syncedCount, failedCount });
+  
+  return {
+    success: result.success,
+    syncedCount,
+    failedCount,
+    skippedCount: 0,
+    message: result.success 
+      ? `Successfully synced ${syncedCount} leads to DentalLeadGenius.`
+      : `Sync completed with ${failedCount} failures. ${result.error || ""}`,
+    details: {
+      syncedLeadIds: result.syncedLeadIds,
+      failedLeadIds: result.failedLeadIds,
+    },
+  };
+}
+
+/**
+ * Test sync connection to DentalLeadGenius
+ */
+export async function testSyncConnection(): Promise<{
+  success: boolean;
+  statusCode?: number;
+  message: string;
+  diagnosis?: string;
+  fix?: string;
+}> {
+  const syncUrl = getSyncUrl();
+  const apiKey = getSyncApiKey();
+  
+  if (!syncUrl || !apiKey) {
+    return {
+      success: false,
+      message: "Sync not configured",
+      diagnosis: "Missing required environment variables",
+      fix: "Set DLG_IMPORT_URL and DLG_IMPORT_API_KEY",
+    };
+  }
+  
+  try {
+    const testPayload = {
+      clinicName: "__SYNC_TEST__",
+      city: "Test",
+      googleMapsUrl: "https://test.sync.check",
+      source: "Sync Test",
+      status: "New",
+    };
+    
+    const response = await fetch(syncUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify(testPayload),
+    });
+    
+    if (response.status === 401) {
+      return {
+        success: false,
+        statusCode: 401,
+        message: "Authentication failed",
+        diagnosis: "API key is invalid or mismatched",
+        fix: "Ensure DLG_IMPORT_API_KEY matches IMPORT_API_KEY on DentalLeadGenius",
+      };
+    }
+    
+    if (response.status === 404) {
+      return {
+        success: false,
+        statusCode: 404,
+        message: "Endpoint not found",
+        diagnosis: "The import endpoint does not exist on DentalLeadGenius",
+        fix: "Verify DLG_IMPORT_URL is correct",
+      };
+    }
+    
+    if (response.ok) {
+      return {
+        success: true,
+        statusCode: response.status,
+        message: "Connection successful! Sync is working correctly.",
+      };
+    }
+    
+    return {
+      success: false,
+      statusCode: response.status,
+      message: `Unexpected response: ${response.status}`,
+      diagnosis: "Server returned an error",
+    };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: `Network error: ${error.message}`,
+      diagnosis: "Unable to reach DentalLeadGenius server",
+      fix: "Verify the DLG_IMPORT_URL is correct and the server is running",
+    };
   }
 }

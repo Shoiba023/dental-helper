@@ -103,6 +103,7 @@ export const insertMonitoredCitySchema = createInsertSchema(monitoredCities).omi
   leadsFound: true,
 }).extend({
   cityName: z.string().min(1, "City name is required"),
+  country: z.string().optional().nullable(),
   searchQuery: z.string().default("dental clinic"),
   isActive: z.string().default("true"),
 });
