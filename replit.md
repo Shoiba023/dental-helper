@@ -32,12 +32,25 @@ Each lead tracks its own sync status (`syncStatus`: pending/synced/failed, `sync
 *   **Bulk sync with fallback:** If bulk sync fails, it falls back to individual lead sync
 *   **Exponential backoff:** Failed syncs are retried with increasing delays
 *   **No silent failures:** All sync errors are captured and visible via API endpoints
+*   **Clinic endpoint detection:** Automatically detects if DentalLeadGenius has clinic endpoints available
+*   **Graceful degradation:** Syncs continue without clinic mapping when endpoints unavailable
+
+### Clinic Mapping (Future Feature)
+
+When DentalLeadGenius exposes clinic endpoints, leads will automatically be mapped to clinics based on city/state. Required endpoints on DentalLeadGenius:
+*   `GET /api/external/clinics` - List all clinics
+*   `POST /api/external/clinics` - Create a new clinic
+*   `GET /api/external/clinics/lookup` - Find clinic by city/state
+
+The sync service includes an in-memory clinic cache to reduce API calls during bulk syncs.
 
 ### Admin/Debug Endpoints
 
 *   `GET /api/health` - System health: db, sync config, places API status
+*   `GET /api/sync/stats` - Full sync stats including clinic endpoint availability
 *   `GET /api/sync/status` - Dashboard: total/synced/failed/pending lead counts
 *   `GET /api/sync/test` - Connection test with diagnosis and fix suggestions
+*   `POST /api/sync/test-clinics` - Test clinic endpoints on DentalLeadGenius
 *   `GET /api/sync/unsynced?limit=N` - List leads awaiting sync
 *   `POST /api/sync/run-once` - Trigger manual batch sync of all pending leads
 
