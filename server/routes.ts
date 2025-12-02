@@ -44,7 +44,7 @@ async function fetchPlaceDetails(placeId: string): Promise<{ phone: string | nul
   }
 }
 
-async function runAutomationForCity(cityId: number): Promise<{ newLeads: number; duplicatesSkipped: number; syncedToDLG: boolean }> {
+async function runAutomationForCity(cityId: number): Promise<{ newLeads: number; duplicatesSkipped: number; syncedToDLG: boolean; syncError: string | null }> {
   if (!GOOGLE_MAPS_API_KEY) {
     throw new Error("Google Maps API key not configured");
   }
@@ -73,7 +73,7 @@ async function runAutomationForCity(cityId: number): Promise<{ newLeads: number;
       lastRunAt: new Date(),
       nextRunAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
     });
-    return { newLeads: 0, duplicatesSkipped: 0, syncedToDLG: false };
+    return { newLeads: 0, duplicatesSkipped: 0, syncedToDLG: false, syncError: null };
   }
 
   logPlaces("info", `Found ${data.results.length} places from Google Places API`, { cityName: city.cityName });
@@ -688,6 +688,88 @@ export async function registerRoutes(
       console.error("Error syncing lead:", error);
       res.status(500).json({ error: error.message || "Failed to sync lead" });
     }
+  });
+
+  // Diagnostic endpoint to test DentalLeadGenius sync connection
+  app.get("/api/sync/test", async (_req, res) => {
+    const DLG_IMPORT_URL = process.env.DLG_IMPORT_URL;
+    const DLG_IMPORT_API_KEY = process.env.DLG_IMPORT_API_KEY;
+    
+    const diagnostics: Record<string, any> = {
+      timestamp: new Date().toISOString(),
+      configured: !!(DLG_IMPORT_URL && DLG_IMPORT_API_KEY),
+      envVars: {
+        DLG_IMPORT_URL: DLG_IMPORT_URL ? `${DLG_IMPORT_URL.substring(0, 30)}...` : "NOT SET",
+        DLG_IMPORT_API_KEY: DLG_IMPORT_API_KEY ? `[SET - ${DLG_IMPORT_API_KEY.length} chars]` : "NOT SET",
+      },
+      expectedEndpoints: {
+        singleImport: DLG_IMPORT_URL || "N/A",
+        bulkImport: DLG_IMPORT_URL ? DLG_IMPORT_URL.replace("/import", "/bulk-import") : "N/A",
+      },
+      connectionTest: null as any,
+    };
+
+    if (!DLG_IMPORT_URL || !DLG_IMPORT_API_KEY) {
+      diagnostics.connectionTest = { 
+        success: false, 
+        error: "Missing required environment variables" 
+      };
+      return res.json(diagnostics);
+    }
+
+    // Test the connection with a minimal payload
+    try {
+      const testPayload = {
+        clinicName: "__SYNC_TEST__",
+        city: "Test",
+        googleMapsUrl: "https://test.sync.check",
+        source: "Sync Test",
+        status: "New",
+      };
+
+      const response = await fetch(DLG_IMPORT_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${DLG_IMPORT_API_KEY}`,
+        },
+        body: JSON.stringify(testPayload),
+      });
+
+      const responseText = await response.text();
+      let responseJson: any = null;
+      try {
+        responseJson = JSON.parse(responseText);
+      } catch {
+        // Response wasn't JSON
+      }
+
+      diagnostics.connectionTest = {
+        success: response.ok,
+        statusCode: response.status,
+        statusText: response.statusText,
+        response: responseJson || responseText.substring(0, 200),
+      };
+
+      if (response.status === 401) {
+        diagnostics.connectionTest.diagnosis = "API key is invalid or doesn't match the IMPORT_API_KEY on DentalLeadGenius";
+        diagnostics.connectionTest.fix = "Ensure DLG_IMPORT_API_KEY here matches IMPORT_API_KEY in DentalLeadGenius";
+      } else if (response.status === 404) {
+        diagnostics.connectionTest.diagnosis = "Endpoint not found - the import route may not exist on DentalLeadGenius";
+        diagnostics.connectionTest.fix = "Verify DentalLeadGenius has /api/leads/import endpoint";
+      } else if (response.ok) {
+        diagnostics.connectionTest.diagnosis = "Connection successful! Sync is working correctly.";
+      }
+    } catch (error: any) {
+      diagnostics.connectionTest = {
+        success: false,
+        error: error.message,
+        diagnosis: "Network error - unable to reach DentalLeadGenius server",
+        fix: "Verify the DLG_IMPORT_URL is correct and the server is running",
+      };
+    }
+
+    res.json(diagnostics);
   });
 
   return httpServer;
