@@ -61,3 +61,8 @@ author = "agent"
 task = "shell.exec"
 args = "npm run dev"
 waitForPort = 5000
+
+[userenv]
+
+[userenv.shared]
+DLG_IMPORT_URL = "https://dentalleadgenius.com/api/leads/import"
