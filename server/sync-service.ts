@@ -2,9 +2,11 @@
  * DentalLeadGenius Sync Service
  * 
  * Handles syncing leads to the external DentalLeadGenius API with:
+ * - Clinic auto-creation and mapping
  * - Exponential backoff retry logic
  * - Per-lead status tracking
  * - Batch sync with fallback to individual sync
+ * - Duplicate detection (update instead of create)
  * - Comprehensive logging
  */
 
@@ -15,6 +17,16 @@ import { storage } from "./storage";
 const MAX_RETRIES = 3;
 const INITIAL_BACKOFF_MS = 1000;
 const DEFAULT_BATCH_SIZE = 25;
+
+// Clinic cache to avoid redundant API calls
+interface DLGClinic {
+  id: number;
+  name: string;
+  city: string;
+  state: string | null;
+}
+
+const clinicCache: Map<string, DLGClinic> = new Map();
 
 export interface SyncResult {
   success: boolean;
@@ -32,6 +44,7 @@ export interface BulkSyncResult {
   failedCount: number;
   syncedLeadIds: number[];
   failedLeadIds: number[];
+  clinicsCreated?: number;
   error?: string;
   retriesUsed?: number;
 }
@@ -41,6 +54,7 @@ export interface RunSyncResult {
   syncedCount: number;
   failedCount: number;
   skippedCount: number;
+  clinicsCreated?: number;
   message: string;
   details?: {
     syncedLeadIds: number[];
@@ -63,6 +77,7 @@ interface DLGLeadPayload {
   notes: string | null;
   status: string;
   source: string;
+  clinicId?: number;
 }
 
 function log(level: "info" | "warn" | "error", message: string, data?: Record<string, any>): void {
@@ -162,9 +177,152 @@ export function isSyncConfigured(): boolean {
   return configIsSyncConfigured();
 }
 
+function getClinicCacheKey(city: string, state: string | null): string {
+  return `${city.toLowerCase().trim()}|${(state || "").toLowerCase().trim()}`;
+}
+
+function getBaseUrl(): string {
+  const syncUrl = getSyncUrl();
+  if (!syncUrl) return "";
+  return syncUrl.replace("/api/external/leads/import", "");
+}
+
+/**
+ * Fetch all clinics from DentalLeadGenius and populate the cache
+ */
+async function fetchAllClinics(): Promise<DLGClinic[]> {
+  const baseUrl = getBaseUrl();
+  const apiKey = getSyncApiKey();
+  
+  if (!baseUrl || !apiKey) {
+    log("warn", "Cannot fetch clinics - sync not configured");
+    return [];
+  }
+  
+  try {
+    const response = await fetch(`${baseUrl}/api/external/clinics`, {
+      method: "GET",
+      headers: {
+        "Authorization": `Bearer ${apiKey}`,
+      },
+    });
+    
+    if (!response.ok) {
+      log("warn", `Failed to fetch clinics: ${response.status}`);
+      return [];
+    }
+    
+    const data = await response.json();
+    const clinics: DLGClinic[] = data.clinics || data || [];
+    
+    clinicCache.clear();
+    for (const clinic of clinics) {
+      const key = getClinicCacheKey(clinic.city, clinic.state);
+      clinicCache.set(key, clinic);
+    }
+    
+    log("info", `Loaded ${clinics.length} clinics into cache`);
+    return clinics;
+  } catch (error: any) {
+    log("error", `Error fetching clinics: ${error.message}`);
+    return [];
+  }
+}
+
+/**
+ * Find or create a clinic in DentalLeadGenius
+ * Returns the clinic_id or null if failed
+ */
+async function findOrCreateClinic(city: string, state: string | null): Promise<number | null> {
+  const cacheKey = getClinicCacheKey(city, state);
+  
+  if (clinicCache.has(cacheKey)) {
+    const cached = clinicCache.get(cacheKey)!;
+    log("info", `Using cached clinic`, { clinicId: cached.id, city, state });
+    return cached.id;
+  }
+  
+  const baseUrl = getBaseUrl();
+  const apiKey = getSyncApiKey();
+  
+  if (!baseUrl || !apiKey) {
+    return null;
+  }
+  
+  try {
+    const lookupResponse = await fetch(`${baseUrl}/api/external/clinics/lookup?city=${encodeURIComponent(city)}&state=${encodeURIComponent(state || "")}`, {
+      method: "GET",
+      headers: {
+        "Authorization": `Bearer ${apiKey}`,
+      },
+    });
+    
+    if (lookupResponse.ok) {
+      const data = await lookupResponse.json();
+      if (data.clinic) {
+        const clinic: DLGClinic = data.clinic;
+        clinicCache.set(cacheKey, clinic);
+        log("info", `Found existing clinic`, { clinicId: clinic.id, city, state });
+        return clinic.id;
+      }
+    }
+  } catch (error: any) {
+    log("warn", `Clinic lookup failed: ${error.message}`);
+  }
+  
+  try {
+    const createResponse = await fetch(`${baseUrl}/api/external/clinics`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        name: `${city}${state ? `, ${state}` : ""} Dental Clinics`,
+        city: city,
+        state: state || null,
+      }),
+    });
+    
+    if (createResponse.ok) {
+      const data = await createResponse.json();
+      const clinic: DLGClinic = data.clinic || data;
+      clinicCache.set(cacheKey, clinic);
+      log("info", `Created new clinic`, { clinicId: clinic.id, city, state });
+      return clinic.id;
+    } else {
+      const errorText = await createResponse.text();
+      log("error", `Failed to create clinic: ${createResponse.status}`, { errorText: errorText.substring(0, 200) });
+    }
+  } catch (error: any) {
+    log("error", `Clinic creation failed: ${error.message}`);
+  }
+  
+  return null;
+}
+
+/**
+ * Clear the clinic cache (useful for testing or forcing refresh)
+ */
+export function clearClinicCache(): void {
+  clinicCache.clear();
+  log("info", "Clinic cache cleared");
+}
+
+/**
+ * Get clinic cache status for diagnostics
+ */
+export function getClinicCacheStatus(): { size: number; cities: string[] } {
+  return {
+    size: clinicCache.size,
+    cities: Array.from(clinicCache.keys()),
+  };
+}
+
 /**
  * Sync a single lead to DentalLeadGenius
  * Updates the lead's sync status in storage
+ * Automatically creates/maps clinic based on city/state
  */
 export async function syncLeadToDLG(lead: Lead, updateStatus: boolean = true): Promise<SyncResult> {
   const syncUrl = getSyncUrl();
@@ -177,6 +335,15 @@ export async function syncLeadToDLG(lead: Lead, updateStatus: boolean = true): P
   log("info", `Starting single lead sync`, { leadId: lead.id, clinicName: lead.clinicName });
   
   const payload = prepareLeadPayload(lead);
+  
+  // Try to find or create a clinic for this lead's city/state
+  if (lead.city) {
+    const clinicId = await findOrCreateClinic(lead.city, lead.state || null);
+    if (clinicId) {
+      payload.clinicId = clinicId;
+      log("info", `Attached clinic to lead`, { leadId: lead.id, clinicId });
+    }
+  }
   
   const { response, error, retriesUsed } = await fetchWithRetry(
     syncUrl,
@@ -660,4 +827,97 @@ export async function testSyncConnection(): Promise<{
       fix: "Verify the DLG_IMPORT_URL is correct and the server is running",
     };
   }
+}
+
+/**
+ * Initialize clinics from monitored cities
+ * Creates clinics in DentalLeadGenius for each monitored city if they don't exist
+ */
+export async function initializeClinicsFromMonitoredCities(): Promise<{
+  success: boolean;
+  clinicsCreated: number;
+  clinicsExisting: number;
+  errors: string[];
+}> {
+  if (!isSyncConfigured()) {
+    return {
+      success: false,
+      clinicsCreated: 0,
+      clinicsExisting: 0,
+      errors: ["Sync not configured"],
+    };
+  }
+  
+  log("info", "Initializing clinics from monitored cities");
+  
+  const monitoredCities = await storage.getMonitoredCities();
+  let clinicsCreated = 0;
+  let clinicsExisting = 0;
+  const errors: string[] = [];
+  
+  // First, fetch all existing clinics to populate cache
+  await fetchAllClinics();
+  
+  for (const city of monitoredCities) {
+    if (city.isActive !== "true") continue;
+    
+    try {
+      const cacheKey = getClinicCacheKey(city.cityName, null);
+      
+      if (clinicCache.has(cacheKey)) {
+        clinicsExisting++;
+        log("info", `Clinic already exists for ${city.cityName}`);
+        continue;
+      }
+      
+      const clinicId = await findOrCreateClinic(city.cityName, null);
+      if (clinicId) {
+        clinicsCreated++;
+        log("info", `Created/found clinic for ${city.cityName}`, { clinicId });
+      } else {
+        errors.push(`Failed to create clinic for ${city.cityName}`);
+      }
+    } catch (error: any) {
+      errors.push(`Error for ${city.cityName}: ${error.message}`);
+    }
+  }
+  
+  log("info", `Clinic initialization complete`, { 
+    clinicsCreated, 
+    clinicsExisting, 
+    errors: errors.length 
+  });
+  
+  return {
+    success: errors.length === 0,
+    clinicsCreated,
+    clinicsExisting,
+    errors,
+  };
+}
+
+/**
+ * Get full sync statistics including clinic info
+ */
+export async function getFullSyncStats(): Promise<{
+  configured: boolean;
+  clinicCacheSize: number;
+  clinicCities: string[];
+  totalLeads: number;
+  syncedLeads: number;
+  pendingLeads: number;
+  failedLeads: number;
+}> {
+  const allLeads = await storage.getAllLeads();
+  const cacheStatus = getClinicCacheStatus();
+  
+  return {
+    configured: isSyncConfigured(),
+    clinicCacheSize: cacheStatus.size,
+    clinicCities: cacheStatus.cities,
+    totalLeads: allLeads.length,
+    syncedLeads: allLeads.filter((l: Lead) => l.syncStatus === "synced").length,
+    pendingLeads: allLeads.filter((l: Lead) => l.syncStatus === "pending").length,
+    failedLeads: allLeads.filter((l: Lead) => l.syncStatus === "failed").length,
+  };
 }

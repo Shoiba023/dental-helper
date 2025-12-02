@@ -52,11 +52,7 @@ export const leads = pgTable("leads", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
-export const insertLeadSchema = createInsertSchema(leads).omit({
-  id: true,
-  createdAt: true,
-  syncedAt: true,
-}).extend({
+export const insertLeadSchema = z.object({
   clinicName: z.string().min(1, "Clinic name is required"),
   contactPerson: z.string().optional().nullable(),
   phone: z.string().optional().nullable(),
@@ -95,13 +91,7 @@ export const monitoredCities = pgTable("monitored_cities", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
-export const insertMonitoredCitySchema = createInsertSchema(monitoredCities).omit({
-  id: true,
-  createdAt: true,
-  lastRunAt: true,
-  nextRunAt: true,
-  leadsFound: true,
-}).extend({
+export const insertMonitoredCitySchema = z.object({
   cityName: z.string().min(1, "City name is required"),
   country: z.string().optional().nullable(),
   searchQuery: z.string().default("dental clinic"),

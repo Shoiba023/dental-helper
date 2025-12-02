@@ -9,7 +9,11 @@ import {
   getSyncStatus, 
   isSyncConfigured, 
   runManualSync, 
-  testSyncConnection 
+  testSyncConnection,
+  initializeClinicsFromMonitoredCities,
+  getFullSyncStats,
+  clearClinicCache,
+  getClinicCacheStatus
 } from "./sync-service";
 import { initializeConfig, getHealthStatus, isPlacesConfigured } from "./config";
 
@@ -294,6 +298,57 @@ export async function registerRoutes(
       },
       connectionTest: result,
     });
+  });
+
+  // Initialize clinics from monitored cities
+  app.post("/api/sync/clinics/init", async (_req, res) => {
+    try {
+      const result = await initializeClinicsFromMonitoredCities();
+      res.json({
+        timestamp: new Date().toISOString(),
+        ...result,
+      });
+    } catch (error: any) {
+      console.error("Error initializing clinics:", error);
+      res.status(500).json({ 
+        success: false, 
+        clinicsCreated: 0,
+        clinicsExisting: 0,
+        errors: [error.message || "Failed to initialize clinics"] 
+      });
+    }
+  });
+
+  // Get clinic cache status
+  app.get("/api/sync/clinics/cache", async (_req, res) => {
+    const cacheStatus = getClinicCacheStatus();
+    res.json({
+      timestamp: new Date().toISOString(),
+      ...cacheStatus,
+    });
+  });
+
+  // Clear clinic cache
+  app.post("/api/sync/clinics/cache/clear", async (_req, res) => {
+    clearClinicCache();
+    res.json({
+      timestamp: new Date().toISOString(),
+      message: "Clinic cache cleared",
+    });
+  });
+
+  // Get full sync stats including clinic info
+  app.get("/api/sync/stats", async (_req, res) => {
+    try {
+      const stats = await getFullSyncStats();
+      res.json({
+        timestamp: new Date().toISOString(),
+        ...stats,
+      });
+    } catch (error: any) {
+      console.error("Error getting sync stats:", error);
+      res.status(500).json({ error: error.message || "Failed to get sync stats" });
+    }
   });
 
   app.get("/api/leads", async (req, res) => {
