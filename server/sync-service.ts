@@ -28,6 +28,11 @@ interface DLGClinic {
 
 const clinicCache: Map<string, DLGClinic> = new Map();
 
+// Track clinic endpoint availability
+let clinicEndpointsAvailable: boolean | null = null; // null = not tested yet
+let clinicEndpointsLastChecked: Date | null = null;
+let clinicEndpointsError: string | null = null;
+
 export interface SyncResult {
   success: boolean;
   leadId: number;
@@ -188,7 +193,16 @@ function getBaseUrl(): string {
 }
 
 /**
+ * Check if a response is HTML (indicates endpoint doesn't exist)
+ */
+function isHtmlResponseText(text: string): boolean {
+  const trimmed = text.trim().toLowerCase();
+  return trimmed.startsWith("<!doctype") || trimmed.startsWith("<html");
+}
+
+/**
  * Fetch all clinics from DentalLeadGenius and populate the cache
+ * Also tests and tracks clinic endpoint availability
  */
 async function fetchAllClinics(): Promise<DLGClinic[]> {
   const baseUrl = getBaseUrl();
@@ -196,6 +210,8 @@ async function fetchAllClinics(): Promise<DLGClinic[]> {
   
   if (!baseUrl || !apiKey) {
     log("warn", "Cannot fetch clinics - sync not configured");
+    clinicEndpointsAvailable = false;
+    clinicEndpointsError = "Sync not configured";
     return [];
   }
   
@@ -207,12 +223,37 @@ async function fetchAllClinics(): Promise<DLGClinic[]> {
       },
     });
     
-    if (!response.ok) {
-      log("warn", `Failed to fetch clinics: ${response.status}`);
+    clinicEndpointsLastChecked = new Date();
+    
+    // Get response text first to check for HTML
+    const responseText = await response.text();
+    
+    // Check if we got HTML back (endpoint doesn't exist)
+    if (isHtmlResponseText(responseText)) {
+      log("warn", "Clinic endpoint returned HTML - endpoint not available on DentalLeadGenius");
+      clinicEndpointsAvailable = false;
+      clinicEndpointsError = "Clinic endpoints not available on DentalLeadGenius. Add /api/external/clinics endpoint.";
       return [];
     }
     
-    const data = await response.json();
+    if (!response.ok) {
+      log("warn", `Failed to fetch clinics: ${response.status}`);
+      clinicEndpointsAvailable = false;
+      clinicEndpointsError = `API returned ${response.status}`;
+      return [];
+    }
+    
+    // Try to parse JSON
+    let data;
+    try {
+      data = JSON.parse(responseText);
+    } catch {
+      log("warn", "Clinic endpoint returned non-JSON response");
+      clinicEndpointsAvailable = false;
+      clinicEndpointsError = "Invalid JSON response from clinic endpoint";
+      return [];
+    }
+    
     const clinics: DLGClinic[] = data.clinics || data || [];
     
     clinicCache.clear();
@@ -221,10 +262,16 @@ async function fetchAllClinics(): Promise<DLGClinic[]> {
       clinicCache.set(key, clinic);
     }
     
+    // Endpoints are available!
+    clinicEndpointsAvailable = true;
+    clinicEndpointsError = null;
+    
     log("info", `Loaded ${clinics.length} clinics into cache`);
     return clinics;
   } catch (error: any) {
     log("error", `Error fetching clinics: ${error.message}`);
+    clinicEndpointsAvailable = false;
+    clinicEndpointsError = error.message || "Network error";
     return [];
   }
 }
@@ -232,8 +279,14 @@ async function fetchAllClinics(): Promise<DLGClinic[]> {
 /**
  * Find or create a clinic in DentalLeadGenius
  * Returns the clinic_id or null if failed
+ * Skips if clinic endpoints are known to be unavailable
  */
 async function findOrCreateClinic(city: string, state: string | null): Promise<number | null> {
+  // Skip if we already know endpoints aren't available
+  if (clinicEndpointsAvailable === false) {
+    return null;
+  }
+  
   const cacheKey = getClinicCacheKey(city, state);
   
   if (clinicCache.has(cacheKey)) {
@@ -249,6 +302,7 @@ async function findOrCreateClinic(city: string, state: string | null): Promise<n
     return null;
   }
   
+  // Try lookup first
   try {
     const lookupResponse = await fetch(`${baseUrl}/api/external/clinics/lookup?city=${encodeURIComponent(city)}&state=${encodeURIComponent(state || "")}`, {
       method: "GET",
@@ -257,19 +311,37 @@ async function findOrCreateClinic(city: string, state: string | null): Promise<n
       },
     });
     
+    const lookupText = await lookupResponse.text();
+    
+    // Check for HTML response (endpoint doesn't exist)
+    if (isHtmlResponseText(lookupText)) {
+      log("warn", "Clinic lookup endpoint returned HTML - not available");
+      clinicEndpointsAvailable = false;
+      clinicEndpointsError = "Clinic lookup endpoint not available";
+      clinicEndpointsLastChecked = new Date();
+      return null;
+    }
+    
     if (lookupResponse.ok) {
-      const data = await lookupResponse.json();
-      if (data.clinic) {
-        const clinic: DLGClinic = data.clinic;
-        clinicCache.set(cacheKey, clinic);
-        log("info", `Found existing clinic`, { clinicId: clinic.id, city, state });
-        return clinic.id;
+      try {
+        const data = JSON.parse(lookupText);
+        if (data.clinic) {
+          const clinic: DLGClinic = data.clinic;
+          clinicCache.set(cacheKey, clinic);
+          clinicEndpointsAvailable = true;
+          clinicEndpointsError = null;
+          log("info", `Found existing clinic`, { clinicId: clinic.id, city, state });
+          return clinic.id;
+        }
+      } catch {
+        log("warn", "Invalid JSON from clinic lookup");
       }
     }
   } catch (error: any) {
     log("warn", `Clinic lookup failed: ${error.message}`);
   }
   
+  // Try to create the clinic
   try {
     const createResponse = await fetch(`${baseUrl}/api/external/clinics`, {
       method: "POST",
@@ -284,15 +356,31 @@ async function findOrCreateClinic(city: string, state: string | null): Promise<n
       }),
     });
     
+    const createText = await createResponse.text();
+    
+    // Check for HTML response
+    if (isHtmlResponseText(createText)) {
+      log("warn", "Clinic create endpoint returned HTML - not available");
+      clinicEndpointsAvailable = false;
+      clinicEndpointsError = "Clinic create endpoint not available";
+      clinicEndpointsLastChecked = new Date();
+      return null;
+    }
+    
     if (createResponse.ok) {
-      const data = await createResponse.json();
-      const clinic: DLGClinic = data.clinic || data;
-      clinicCache.set(cacheKey, clinic);
-      log("info", `Created new clinic`, { clinicId: clinic.id, city, state });
-      return clinic.id;
+      try {
+        const data = JSON.parse(createText);
+        const clinic: DLGClinic = data.clinic || data;
+        clinicCache.set(cacheKey, clinic);
+        clinicEndpointsAvailable = true;
+        clinicEndpointsError = null;
+        log("info", `Created new clinic`, { clinicId: clinic.id, city, state });
+        return clinic.id;
+      } catch {
+        log("warn", "Invalid JSON from clinic create response");
+      }
     } else {
-      const errorText = await createResponse.text();
-      log("error", `Failed to create clinic: ${createResponse.status}`, { errorText: errorText.substring(0, 200) });
+      log("error", `Failed to create clinic: ${createResponse.status}`, { errorText: createText.substring(0, 200) });
     }
   } catch (error: any) {
     log("error", `Clinic creation failed: ${error.message}`);
@@ -312,10 +400,42 @@ export function clearClinicCache(): void {
 /**
  * Get clinic cache status for diagnostics
  */
-export function getClinicCacheStatus(): { size: number; cities: string[] } {
+export function getClinicCacheStatus(): { 
+  size: number; 
+  cities: string[];
+  endpointsAvailable: boolean | null;
+  endpointsError: string | null;
+  endpointsLastChecked: string | null;
+} {
   return {
     size: clinicCache.size,
     cities: Array.from(clinicCache.keys()),
+    endpointsAvailable: clinicEndpointsAvailable,
+    endpointsError: clinicEndpointsError,
+    endpointsLastChecked: clinicEndpointsLastChecked?.toISOString() || null,
+  };
+}
+
+/**
+ * Test clinic endpoints and update availability status
+ * Used by API to provide diagnostic information
+ */
+export async function testClinicEndpoints(): Promise<{
+  available: boolean;
+  error: string | null;
+  testedAt: string;
+}> {
+  // Reset status before testing
+  clinicEndpointsAvailable = null;
+  clinicEndpointsError = null;
+  
+  // This will test the endpoints and update status
+  await fetchAllClinics();
+  
+  return {
+    available: clinicEndpointsAvailable === true,
+    error: clinicEndpointsError,
+    testedAt: new Date().toISOString(),
   };
 }
 
@@ -897,12 +1017,17 @@ export async function initializeClinicsFromMonitoredCities(): Promise<{
 }
 
 /**
- * Get full sync statistics including clinic info
+ * Get full sync statistics including clinic info and endpoint status
  */
 export async function getFullSyncStats(): Promise<{
   configured: boolean;
   clinicCacheSize: number;
   clinicCities: string[];
+  clinicEndpoints: {
+    available: boolean | null;
+    error: string | null;
+    lastChecked: string | null;
+  };
   totalLeads: number;
   syncedLeads: number;
   pendingLeads: number;
@@ -915,6 +1040,11 @@ export async function getFullSyncStats(): Promise<{
     configured: isSyncConfigured(),
     clinicCacheSize: cacheStatus.size,
     clinicCities: cacheStatus.cities,
+    clinicEndpoints: {
+      available: cacheStatus.endpointsAvailable,
+      error: cacheStatus.endpointsError,
+      lastChecked: cacheStatus.endpointsLastChecked,
+    },
     totalLeads: allLeads.length,
     syncedLeads: allLeads.filter((l: Lead) => l.syncStatus === "synced").length,
     pendingLeads: allLeads.filter((l: Lead) => l.syncStatus === "pending").length,

@@ -13,7 +13,8 @@ import {
   initializeClinicsFromMonitoredCities,
   getFullSyncStats,
   clearClinicCache,
-  getClinicCacheStatus
+  getClinicCacheStatus,
+  testClinicEndpoints
 } from "./sync-service";
 import { initializeConfig, getHealthStatus, isPlacesConfigured } from "./config";
 
@@ -348,6 +349,23 @@ export async function registerRoutes(
     } catch (error: any) {
       console.error("Error getting sync stats:", error);
       res.status(500).json({ error: error.message || "Failed to get sync stats" });
+    }
+  });
+
+  // Test clinic endpoints on DentalLeadGenius
+  app.post("/api/sync/test-clinics", async (_req, res) => {
+    try {
+      const result = await testClinicEndpoints();
+      res.json({
+        timestamp: new Date().toISOString(),
+        ...result,
+        message: result.available 
+          ? "Clinic endpoints are available on DentalLeadGenius"
+          : "Clinic endpoints are NOT available on DentalLeadGenius. " + (result.error || "Add /api/external/clinics endpoint."),
+      });
+    } catch (error: any) {
+      console.error("Error testing clinic endpoints:", error);
+      res.status(500).json({ error: error.message || "Failed to test clinic endpoints" });
     }
   });
 

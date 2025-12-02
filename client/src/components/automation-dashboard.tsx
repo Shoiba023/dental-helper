@@ -19,10 +19,191 @@ import {
   Settings,
   AlertCircle,
   CheckCircle,
-  Globe
+  Globe,
+  CloudUpload,
+  XCircle
 } from "lucide-react";
 import { formatDistanceToNow, format } from "date-fns";
 import type { MonitoredCity, AutomationSettings } from "@shared/schema";
+
+interface SyncStats {
+  timestamp: string;
+  configured: boolean;
+  clinicCacheSize: number;
+  clinicCities: string[];
+  clinicEndpoints: {
+    available: boolean | null;
+    error: string | null;
+    lastChecked: string | null;
+  };
+  totalLeads: number;
+  syncedLeads: number;
+  pendingLeads: number;
+  failedLeads: number;
+}
+
+function SyncStatusCard() {
+  const { toast } = useToast();
+  
+  const { data: syncStats, isLoading: statsLoading, refetch: refetchStats } = useQuery<SyncStats>({
+    queryKey: ["/api/sync/stats"],
+    refetchInterval: 30000,
+  });
+
+  const testClinicsMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/sync/test-clinics");
+      return res.json();
+    },
+    onSuccess: (data: any) => {
+      refetchStats();
+      toast({
+        title: data.available ? "Clinic endpoints available" : "Clinic endpoints unavailable",
+        description: data.message,
+        variant: data.available ? "default" : "destructive",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Test failed",
+        description: error.message || "Failed to test clinic endpoints",
+        variant: "destructive",
+      });
+    },
+  });
+
+  if (!syncStats?.configured) {
+    return (
+      <Card className="card-fade-in border-dashed">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Settings className="w-4 h-4 text-muted-foreground" />
+            DentalLeadGenius Integration
+            <Badge variant="secondary" className="text-xs">Not Configured</Badge>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-muted-foreground">
+            Configure DLG_IMPORT_URL and DLG_IMPORT_API_KEY to enable automatic lead synchronization.
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const endpointsAvailable = syncStats.clinicEndpoints?.available === true;
+  const endpointsUnavailable = syncStats.clinicEndpoints?.available === false;
+  const endpointsNotTested = syncStats.clinicEndpoints?.available === null;
+
+  return (
+    <Card className="card-fade-in">
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <CloudUpload className="w-4 h-4 text-primary" />
+              DentalLeadGenius Sync Status
+              {endpointsAvailable && (
+                <Badge className="text-xs bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                  <CheckCircle className="w-3 h-3 mr-1" />
+                  Clinic Mapping Active
+                </Badge>
+              )}
+              {endpointsUnavailable && (
+                <Badge variant="outline" className="text-xs border-amber-400 text-amber-700 dark:text-amber-300">
+                  <AlertCircle className="w-3 h-3 mr-1" />
+                  Clinic Mapping Pending
+                </Badge>
+              )}
+            </CardTitle>
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => testClinicsMutation.mutate()}
+            disabled={testClinicsMutation.isPending}
+            data-testid="button-test-clinics"
+            className="btn-press"
+          >
+            {testClinicsMutation.isPending ? (
+              <Spinner className="w-4 h-4 mr-2" />
+            ) : (
+              <RefreshCw className="w-4 h-4 mr-2" />
+            )}
+            Test Clinic Endpoints
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {statsLoading ? (
+          <div className="flex items-center justify-center py-4">
+            <Spinner className="w-6 h-6" />
+          </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="p-3 bg-muted/50 rounded-lg text-center">
+                <div className="text-2xl font-bold text-foreground">{syncStats.totalLeads}</div>
+                <div className="text-xs text-muted-foreground">Total Leads</div>
+              </div>
+              <div className="p-3 bg-green-50 dark:bg-green-950/30 rounded-lg text-center">
+                <div className="text-2xl font-bold text-green-700 dark:text-green-400">{syncStats.syncedLeads}</div>
+                <div className="text-xs text-muted-foreground">Synced</div>
+              </div>
+              <div className="p-3 bg-amber-50 dark:bg-amber-950/30 rounded-lg text-center">
+                <div className="text-2xl font-bold text-amber-700 dark:text-amber-400">{syncStats.pendingLeads}</div>
+                <div className="text-xs text-muted-foreground">Pending</div>
+              </div>
+              <div className="p-3 bg-red-50 dark:bg-red-950/30 rounded-lg text-center">
+                <div className="text-2xl font-bold text-red-700 dark:text-red-400">{syncStats.failedLeads}</div>
+                <div className="text-xs text-muted-foreground">Failed</div>
+              </div>
+            </div>
+
+            {endpointsUnavailable && (
+              <div className="flex items-start gap-3 p-3 bg-amber-50 dark:bg-amber-950/20 rounded-lg border border-amber-200 dark:border-amber-800">
+                <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                <div className="text-sm">
+                  <p className="font-medium text-amber-800 dark:text-amber-200">Clinic Mapping Not Available</p>
+                  <p className="text-amber-700 dark:text-amber-300 mt-1">
+                    {syncStats.clinicEndpoints?.error || "Add /api/external/clinics endpoints to DentalLeadGenius to enable automatic clinic mapping."}
+                  </p>
+                  <p className="text-amber-600 dark:text-amber-400 mt-2 text-xs">
+                    Leads will sync without clinic assignment until endpoints are added.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {endpointsNotTested && (
+              <div className="flex items-start gap-3 p-3 bg-muted/50 rounded-lg">
+                <Settings className="w-5 h-5 text-muted-foreground shrink-0 mt-0.5" />
+                <div className="text-sm">
+                  <p className="font-medium">Clinic Endpoint Status Unknown</p>
+                  <p className="text-muted-foreground mt-1">
+                    Click "Test Clinic Endpoints" to check if clinic mapping is available on DentalLeadGenius.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {endpointsAvailable && syncStats.clinicCacheSize > 0 && (
+              <div className="flex items-start gap-3 p-3 bg-green-50 dark:bg-green-950/20 rounded-lg border border-green-200 dark:border-green-800">
+                <CheckCircle className="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
+                <div className="text-sm">
+                  <p className="font-medium text-green-800 dark:text-green-200">Clinic Mapping Active</p>
+                  <p className="text-green-700 dark:text-green-300 mt-1">
+                    {syncStats.clinicCacheSize} clinic(s) cached. New leads will be automatically mapped to clinics based on city/state.
+                  </p>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
 
 export function AutomationDashboard() {
   const { toast } = useToast();
@@ -381,21 +562,7 @@ export function AutomationDashboard() {
         </CardContent>
       </Card>
 
-      <Card className="card-fade-in border-dashed">
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Settings className="w-4 h-4 text-muted-foreground" />
-            DentalLeadGenius Integration
-            <Badge variant="secondary" className="text-xs">Coming Soon</Badge>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            Connect to DentalLeadGenius to automatically sync new leads. 
-            Configure your API key to enable this feature.
-          </p>
-        </CardContent>
-      </Card>
+      <SyncStatusCard />
     </div>
   );
 }
