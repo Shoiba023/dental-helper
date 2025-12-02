@@ -257,12 +257,25 @@ export async function registerRoutes(
       const batchSize = parseInt(req.body.batchSize as string) || 25;
       const result = await runManualSync(batchSize);
       
-      res.json(result);
+      // Return proper HTTP status based on actual success
+      // 200 = all synced, 207 = partial success, 502 = all failed
+      if (result.success && result.failedCount === 0) {
+        res.status(200).json(result);
+      } else if (result.syncedCount > 0 && result.failedCount > 0) {
+        res.status(207).json(result); // Multi-Status for partial success
+      } else if (!result.success || result.failedCount > 0) {
+        res.status(502).json(result); // Bad Gateway - upstream sync failed
+      } else {
+        res.json(result); // Default for no leads to sync
+      }
     } catch (error: any) {
       console.error("Error running manual sync:", error);
       res.status(500).json({ 
         success: false, 
-        error: error.message || "Failed to run sync" 
+        syncedCount: 0,
+        failedCount: 0,
+        skippedCount: 0,
+        message: error.message || "Failed to run sync" 
       });
     }
   });

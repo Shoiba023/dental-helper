@@ -238,6 +238,7 @@ export async function syncLeadToDLG(lead: Lead, updateStatus: boolean = true): P
 /**
  * Sync leads one by one (fallback when bulk fails)
  * Tracks individual lead success/failure
+ * Defers status updates until after all attempts complete to preserve pending state during retries
  */
 async function syncLeadsIndividually(leads: Lead[]): Promise<BulkSyncResult> {
   log("info", `Starting individual lead sync (fallback mode)`, { leadCount: leads.length });
@@ -250,32 +251,55 @@ async function syncLeadsIndividually(leads: Lead[]): Promise<BulkSyncResult> {
   const syncedLeadIds: number[] = [];
   const failedLeadIds: number[] = [];
   
+  // Track results without updating status - defer all updates to the end
+  interface LeadResult {
+    id: number;
+    success: boolean;
+    error?: string;
+    importedCount: number;
+    updatedCount: number;
+  }
+  const results: LeadResult[] = [];
+  
   for (let i = 0; i < leads.length; i++) {
     const lead = leads[i];
     
-    // If auth already failed, mark remaining as failed without attempting
+    // If auth already failed, skip remaining leads but don't update status yet
     if (authFailed) {
       failedCount++;
       failedLeadIds.push(lead.id);
-      await storage.updateLeadSyncStatus(lead.id, "failed", "Authentication failed - sync aborted");
+      results.push({ id: lead.id, success: false, error: "Authentication failed - sync aborted", importedCount: 0, updatedCount: 0 });
       continue;
     }
     
-    const result = await syncLeadToDLG(lead, true);
+    // Sync without updating status (defer to end)
+    const result = await syncLeadToDLG(lead, false);
+    
     if (result.success) {
       importedCount += result.importedCount || 0;
       updatedCount += result.updatedCount || 0;
       syncedLeadIds.push(lead.id);
+      results.push({ id: lead.id, success: true, importedCount: result.importedCount || 0, updatedCount: result.updatedCount || 0 });
     } else {
       failedCount++;
       failedLeadIds.push(lead.id);
       lastError = result.error;
+      results.push({ id: lead.id, success: false, error: result.error, importedCount: 0, updatedCount: 0 });
       
       // Mark auth failure but continue counting remaining as failed
       if (result.error?.includes("Invalid API key") || result.error?.includes("401")) {
         authFailed = true;
-        log("error", `Auth failed - remaining ${leads.length - i - 1} leads will be marked as failed`);
+        log("error", `Auth failed - remaining ${leads.length - i - 1} leads will be skipped`);
       }
+    }
+  }
+  
+  // Now batch-update all statuses at once after all retries are exhausted
+  for (const result of results) {
+    if (result.success) {
+      await storage.updateLeadSyncStatus(result.id, "synced", null);
+    } else {
+      await storage.updateLeadSyncStatus(result.id, "failed", result.error || "Unknown error");
     }
   }
   
@@ -424,32 +448,45 @@ export function getSyncStatus(): { configured: boolean; url: string | null } {
 
 /**
  * Sync leads after import (fire-and-forget background sync)
+ * Returns result for callers who need to know the outcome
  */
-export async function syncLeadsAfterImport(leads: Lead[]): Promise<void> {
+export async function syncLeadsAfterImport(leads: Lead[]): Promise<BulkSyncResult | null> {
   if (!isSyncConfigured() || leads.length === 0) {
-    return;
+    return null;
   }
   
   log("info", `Background sync triggered after import`, { leadCount: leads.length });
   
   const result = await bulkSyncLeadsToDLG(leads);
   
+  // Determine actual success: all leads must sync successfully
+  const syncedCount = result.syncedLeadIds.length;
+  const failedCount = result.failedLeadIds.length;
+  const actualSuccess = syncedCount > 0 && failedCount === 0;
+  
   // Update global sync state
   await storage.updateSyncState({
     lastSyncAt: new Date(),
-    lastSyncError: result.success ? null : (result.error || null),
+    lastSyncError: actualSuccess ? null : (result.error || "Some leads failed to sync"),
     totalSyncAttempts: 1,
-    lastSuccessfulSyncAt: result.success ? new Date() : null,
+    lastSuccessfulSyncAt: actualSuccess ? new Date() : null,
   });
   
-  if (result.success) {
+  if (actualSuccess) {
     log("info", `Background sync completed`, { 
       importedCount: result.importedCount,
       updatedCount: result.updatedCount,
+      syncedCount,
     });
   } else {
-    log("error", `Background sync failed`, { error: result.error });
+    log("error", `Background sync failed`, { 
+      error: result.error, 
+      syncedCount,
+      failedCount 
+    });
   }
+  
+  return result;
 }
 
 /**
@@ -489,27 +526,46 @@ export async function runManualSync(batchSize: number = DEFAULT_BATCH_SIZE): Pro
   
   const result = await bulkSyncLeadsToDLG(unsyncedLeads);
   
-  // Update global sync state
-  await storage.updateSyncState({
-    lastSyncAt: new Date(),
-    lastSyncError: result.success ? null : (result.error || null),
-    totalSyncAttempts: 1,
-    lastSuccessfulSyncAt: result.success ? new Date() : null,
-  });
-  
   const syncedCount = result.syncedLeadIds.length;
   const failedCount = result.failedLeadIds.length;
   
-  log("info", `Manual sync completed`, { syncedCount, failedCount });
+  // Determine actual success: we're successful only if at least one lead was synced
+  // If ALL leads failed, this is a failure even if bulkSync returned success for the operation
+  const hasAnySuccess = syncedCount > 0;
+  const allFailed = failedCount === unsyncedLeads.length && syncedCount === 0;
+  const actualSuccess = hasAnySuccess && !allFailed;
+  
+  // Update global sync state
+  await storage.updateSyncState({
+    lastSyncAt: new Date(),
+    lastSyncError: actualSuccess ? null : (result.error || "All leads failed to sync"),
+    totalSyncAttempts: 1,
+    lastSuccessfulSyncAt: actualSuccess ? new Date() : null,
+  });
+  
+  log(actualSuccess ? "info" : "error", `Manual sync completed`, { 
+    syncedCount, 
+    failedCount, 
+    success: actualSuccess,
+    error: result.error 
+  });
+  
+  // Build message based on actual results
+  let message: string;
+  if (actualSuccess && failedCount === 0) {
+    message = `Successfully synced ${syncedCount} leads to DentalLeadGenius.`;
+  } else if (actualSuccess && failedCount > 0) {
+    message = `Partially synced: ${syncedCount} succeeded, ${failedCount} failed. ${result.error || ""}`;
+  } else {
+    message = `Sync failed: All ${failedCount} leads failed to sync. ${result.error || "Check API key and connection."}`;
+  }
   
   return {
-    success: result.success,
+    success: actualSuccess,
     syncedCount,
     failedCount,
     skippedCount: 0,
-    message: result.success 
-      ? `Successfully synced ${syncedCount} leads to DentalLeadGenius.`
-      : `Sync completed with ${failedCount} failures. ${result.error || ""}`,
+    message,
     details: {
       syncedLeadIds: result.syncedLeadIds,
       failedLeadIds: result.failedLeadIds,
