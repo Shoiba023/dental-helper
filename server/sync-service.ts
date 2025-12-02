@@ -49,7 +49,7 @@ export interface RunSyncResult {
 }
 
 interface DLGLeadPayload {
-  clinicName: string;
+  name: string;
   contactPerson: string | null;
   phone: string | null;
   email: string | null;
@@ -80,18 +80,23 @@ function log(level: "info" | "warn" | "error", message: string, data?: Record<st
 }
 
 function mapLeadStatusForDLG(status: string | null | undefined): string {
+  // DentalLeadGenius expects lowercase: 'new' | 'contacted' | 'replied' | 'demo_booked' | 'won' | 'lost'
   const statusMap: Record<string, string> = {
-    new: "New",
-    contacted: "Contacted",
-    qualified: "Qualified",
-    not_interested: "NotInterested",
+    new: "new",
+    contacted: "contacted",
+    replied: "replied",
+    demo_booked: "demo_booked",
+    won: "won",
+    lost: "lost",
+    qualified: "contacted",
+    not_interested: "lost",
   };
-  return statusMap[status || "new"] || "New";
+  return statusMap[status?.toLowerCase() || "new"] || "new";
 }
 
 function prepareLeadPayload(lead: Lead): DLGLeadPayload {
   return {
-    clinicName: lead.clinicName,
+    name: lead.clinicName,
     contactPerson: lead.contactPerson || null,
     phone: lead.phone || null,
     email: lead.email || null,
@@ -597,11 +602,11 @@ export async function testSyncConnection(): Promise<{
   
   try {
     const testPayload = {
-      clinicName: "__SYNC_TEST__",
+      name: "__SYNC_TEST__",
       city: "Test",
       googleMapsUrl: "https://test.sync.check",
       source: "Sync Test",
-      status: "New",
+      status: "new",
     };
     
     const response = await fetch(syncUrl, {
