@@ -15,6 +15,10 @@ localPort = 5000
 externalPort = 80
 
 [[ports]]
+localPort = 37303
+externalPort = 6800
+
+[[ports]]
 localPort = 37919
 externalPort = 4200
 
@@ -73,4 +77,4 @@ waitForPort = 5000
 [userenv]
 
 [userenv.shared]
-DLG_IMPORT_URL = "https://dentalleadgenius.com/api/leads/import"
+DLG_IMPORT_URL = "https://dentalleadgenius.com/api/external/leads/import"

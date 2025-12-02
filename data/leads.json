@@ -350,9 +350,9 @@
     "status": "new",
     "createdAt": "2025-12-02T09:39:14.686Z",
     "state": null,
-    "syncStatus": "pending",
+    "syncStatus": "failed",
     "syncedAt": null,
-    "syncError": null
+    "syncError": "Sync failed: 403 - {\"success\":false,\"message\":\"Invalid API key\"}"
   },
   {
     "id": 18,
@@ -371,9 +371,9 @@
     "status": "new",
     "createdAt": "2025-12-02T09:39:14.686Z",
     "state": null,
-    "syncStatus": "pending",
+    "syncStatus": "failed",
     "syncedAt": null,
-    "syncError": null
+    "syncError": "Authentication failed - sync aborted"
   },
   {
     "id": 19,
@@ -392,9 +392,9 @@
     "status": "new",
     "createdAt": "2025-12-02T09:39:14.687Z",
     "state": null,
-    "syncStatus": "pending",
+    "syncStatus": "failed",
     "syncedAt": null,
-    "syncError": null
+    "syncError": "Authentication failed - sync aborted"
   },
   {
     "id": 20,

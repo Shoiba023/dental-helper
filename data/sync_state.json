@@ -1,6 +1,6 @@
 {
-  "lastSyncAt": "2025-12-02T17:52:35.226Z",
-  "lastSyncError": "Invalid API key for DentalLeadGenius",
+  "lastSyncAt": "2025-12-02T18:19:46.514Z",
+  "lastSyncError": "Sync failed: 403 - {\"success\":false,\"message\":\"Invalid API key\"}",
   "totalSyncAttempts": 1,
   "lastSuccessfulSyncAt": null
 }
