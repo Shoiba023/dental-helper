@@ -4,6 +4,21 @@
 
 Dental Maps Lead Helper is a productivity tool for collecting and organizing dental clinic leads from Google Maps. It's a full-stack web application with a React frontend (shadcn/ui) and an Express backend using file-based JSON storage. Key capabilities include manual lead entry, structured data viewing, and integrations for automated lead collection and synchronization with DentalLeadGenius SaaS. The project implements a production-grade sync pipeline that guarantees no leads are silently lost, with comprehensive admin/debug tools and per-lead sync status tracking.
 
+## Sync Mission
+
+**DentalMapsHelper is the Lead Collector & Sync Engine.** Its only job is to:
+1. Collect REAL clinics + leads from Google Maps (no test/dummy data)
+2. Clean and validate the data
+3. Assign unique clinicId to each clinic
+4. Sync clinics via `POST /api/external/clinics/sync`
+5. Sync leads via `POST /api/external/clinics/leads/sync` with clinicId attached
+
+**Sync Rules:**
+- All leads have `marketingOptIn: true` by default
+- No duplicates - update existing records only
+- After every sync, confirm: "X clinics updated, Y leads synced."
+- Never generate test clinics or dummy data
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
@@ -22,7 +37,7 @@ The backend is built with Express.js and TypeScript, providing a RESTful API. Da
 
 *   **Lead Management:** CRUD operations for leads, including filtering and CSV export.
 *   **Automation Dashboard:** Manages automated lead collection from monitored cities, featuring duplicate detection and invalid lead cleaning. Requires a Google Maps API key.
-*   **DentalLeadGenius Integration:** Production-grade sync pipeline with per-lead tracking (pending/synced/failed), auto-sync on save, manual bulk sync, and comprehensive diagnostics. Requires `DLG_IMPORT_URL` and `DLG_IMPORT_API_KEY`.
+*   **DentalLeadGenius Integration:** Production-grade sync pipeline with per-lead tracking (pending/synced/failed), auto-sync on save, manual bulk sync, and comprehensive diagnostics. Requires `DLG_IMPORT_URL` (set to `https://dentalleadgenius.com/api/external/clinics/leads/sync`) and `DLG_IMPORT_API_KEY`.
 
 ### Sync Pipeline Architecture
 
