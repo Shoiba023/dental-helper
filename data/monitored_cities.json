@@ -5,9 +5,9 @@
     "country": null,
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:30.021Z",
-    "nextRunAt": "2025-12-04T05:59:30.021Z",
-    "leadsFound": 26,
+    "lastRunAt": "2025-12-03T06:11:56.855Z",
+    "nextRunAt": "2025-12-04T06:11:56.855Z",
+    "leadsFound": 27,
     "createdAt": "2025-12-02T09:38:32.916Z"
   },
   {
@@ -16,8 +16,8 @@
     "country": null,
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:29.600Z",
-    "nextRunAt": "2025-12-04T05:59:29.600Z",
+    "lastRunAt": "2025-12-03T06:11:56.315Z",
+    "nextRunAt": "2025-12-04T06:11:56.315Z",
     "leadsFound": 14,
     "createdAt": "2025-12-02T10:10:28.048Z"
   },
@@ -27,9 +27,9 @@
     "country": null,
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:29.175Z",
-    "nextRunAt": "2025-12-04T05:59:29.175Z",
-    "leadsFound": 29,
+    "lastRunAt": "2025-12-03T06:11:55.179Z",
+    "nextRunAt": "2025-12-04T06:11:55.179Z",
+    "leadsFound": 36,
     "createdAt": "2025-12-02T14:26:46.452Z"
   },
   {
@@ -38,8 +38,8 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:28.440Z",
-    "nextRunAt": "2025-12-04T05:59:28.440Z",
+    "lastRunAt": "2025-12-03T06:11:54.375Z",
+    "nextRunAt": "2025-12-04T06:11:54.375Z",
     "leadsFound": 24,
     "createdAt": "2025-12-02T21:19:17.818Z"
   },
@@ -49,9 +49,9 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:27.789Z",
-    "nextRunAt": "2025-12-04T05:59:27.789Z",
-    "leadsFound": 26,
+    "lastRunAt": "2025-12-03T06:11:53.806Z",
+    "nextRunAt": "2025-12-04T06:11:53.806Z",
+    "leadsFound": 27,
     "createdAt": "2025-12-02T21:23:17.228Z"
   },
   {
@@ -60,9 +60,9 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:26.936Z",
-    "nextRunAt": "2025-12-04T05:59:26.936Z",
-    "leadsFound": 24,
+    "lastRunAt": "2025-12-03T06:11:53.205Z",
+    "nextRunAt": "2025-12-04T06:11:53.205Z",
+    "leadsFound": 25,
     "createdAt": "2025-12-02T21:27:24.024Z"
   },
   {
@@ -71,8 +71,8 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:26.210Z",
-    "nextRunAt": "2025-12-04T05:59:26.210Z",
+    "lastRunAt": "2025-12-03T06:11:52.738Z",
+    "nextRunAt": "2025-12-04T06:11:52.738Z",
     "leadsFound": 22,
     "createdAt": "2025-12-02T21:28:39.010Z"
   },
@@ -82,8 +82,8 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:25.232Z",
-    "nextRunAt": "2025-12-04T05:59:25.232Z",
+    "lastRunAt": "2025-12-03T06:11:52.366Z",
+    "nextRunAt": "2025-12-04T06:11:52.366Z",
     "leadsFound": 24,
     "createdAt": "2025-12-02T21:29:32.434Z"
   },
@@ -93,8 +93,8 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:24.459Z",
-    "nextRunAt": "2025-12-04T05:59:24.459Z",
+    "lastRunAt": "2025-12-03T06:11:51.866Z",
+    "nextRunAt": "2025-12-04T06:11:51.866Z",
     "leadsFound": 22,
     "createdAt": "2025-12-02T21:30:11.095Z"
   },
@@ -104,9 +104,9 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:23.804Z",
-    "nextRunAt": "2025-12-04T05:59:23.804Z",
-    "leadsFound": 25,
+    "lastRunAt": "2025-12-03T06:11:51.352Z",
+    "nextRunAt": "2025-12-04T06:11:51.352Z",
+    "leadsFound": 26,
     "createdAt": "2025-12-02T21:30:47.401Z"
   },
   {
@@ -115,9 +115,9 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:23.061Z",
-    "nextRunAt": "2025-12-04T05:59:23.061Z",
-    "leadsFound": 25,
+    "lastRunAt": "2025-12-03T06:11:50.763Z",
+    "nextRunAt": "2025-12-04T06:11:50.764Z",
+    "leadsFound": 26,
     "createdAt": "2025-12-02T21:31:12.764Z"
   },
   {
@@ -126,8 +126,8 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:22.098Z",
-    "nextRunAt": "2025-12-04T05:59:22.098Z",
+    "lastRunAt": "2025-12-03T06:11:50.291Z",
+    "nextRunAt": "2025-12-04T06:11:50.291Z",
     "leadsFound": 24,
     "createdAt": "2025-12-02T21:32:10.674Z"
   },
@@ -137,9 +137,9 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:21.414Z",
-    "nextRunAt": "2025-12-04T05:59:21.414Z",
-    "leadsFound": 27,
+    "lastRunAt": "2025-12-03T06:11:49.299Z",
+    "nextRunAt": "2025-12-04T06:11:49.299Z",
+    "leadsFound": 30,
     "createdAt": "2025-12-02T21:32:45.129Z"
   },
   {
@@ -148,8 +148,8 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:20.370Z",
-    "nextRunAt": "2025-12-04T05:59:20.370Z",
+    "lastRunAt": "2025-12-03T06:11:48.661Z",
+    "nextRunAt": "2025-12-04T06:11:48.661Z",
     "leadsFound": 25,
     "createdAt": "2025-12-02T21:33:35.362Z"
   },
@@ -159,9 +159,9 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:19.473Z",
-    "nextRunAt": "2025-12-04T05:59:19.473Z",
-    "leadsFound": 22,
+    "lastRunAt": "2025-12-03T06:11:47.923Z",
+    "nextRunAt": "2025-12-04T06:11:47.923Z",
+    "leadsFound": 23,
     "createdAt": "2025-12-02T21:34:29.646Z"
   },
   {
@@ -170,8 +170,8 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:18.869Z",
-    "nextRunAt": "2025-12-04T05:59:18.869Z",
+    "lastRunAt": "2025-12-03T06:11:47.384Z",
+    "nextRunAt": "2025-12-04T06:11:47.384Z",
     "leadsFound": 30,
     "createdAt": "2025-12-02T21:35:02.434Z"
   },
@@ -181,8 +181,8 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:17.719Z",
-    "nextRunAt": "2025-12-04T05:59:17.719Z",
+    "lastRunAt": "2025-12-03T06:11:46.829Z",
+    "nextRunAt": "2025-12-04T06:11:46.829Z",
     "leadsFound": 19,
     "createdAt": "2025-12-02T21:35:52.858Z"
   },
@@ -192,8 +192,8 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:17.075Z",
-    "nextRunAt": "2025-12-04T05:59:17.075Z",
+    "lastRunAt": "2025-12-03T06:11:46.460Z",
+    "nextRunAt": "2025-12-04T06:11:46.460Z",
     "leadsFound": 22,
     "createdAt": "2025-12-02T21:37:21.991Z"
   },
@@ -203,8 +203,8 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:16.444Z",
-    "nextRunAt": "2025-12-04T05:59:16.444Z",
+    "lastRunAt": "2025-12-03T06:11:46.113Z",
+    "nextRunAt": "2025-12-04T06:11:46.113Z",
     "leadsFound": 24,
     "createdAt": "2025-12-02T21:39:12.847Z"
   },
@@ -214,8 +214,8 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:15.710Z",
-    "nextRunAt": "2025-12-04T05:59:15.710Z",
+    "lastRunAt": "2025-12-03T06:11:45.660Z",
+    "nextRunAt": "2025-12-04T06:11:45.660Z",
     "leadsFound": 24,
     "createdAt": "2025-12-02T21:39:54.480Z"
   },
@@ -225,9 +225,9 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:14.997Z",
-    "nextRunAt": "2025-12-04T05:59:14.997Z",
-    "leadsFound": 24,
+    "lastRunAt": "2025-12-03T06:11:45.108Z",
+    "nextRunAt": "2025-12-04T06:11:45.108Z",
+    "leadsFound": 25,
     "createdAt": "2025-12-02T21:40:45.771Z"
   },
   {
@@ -236,9 +236,9 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:14.144Z",
-    "nextRunAt": "2025-12-04T05:59:14.144Z",
-    "leadsFound": 32,
+    "lastRunAt": "2025-12-03T06:11:44.447Z",
+    "nextRunAt": "2025-12-04T06:11:44.447Z",
+    "leadsFound": 34,
     "createdAt": "2025-12-02T21:41:36.933Z"
   },
   {
@@ -247,9 +247,9 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:12.718Z",
-    "nextRunAt": "2025-12-04T05:59:12.718Z",
-    "leadsFound": 22,
+    "lastRunAt": "2025-12-03T06:11:43.540Z",
+    "nextRunAt": "2025-12-04T06:11:43.540Z",
+    "leadsFound": 25,
     "createdAt": "2025-12-02T21:42:25.714Z"
   },
   {
@@ -258,8 +258,8 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:11.755Z",
-    "nextRunAt": "2025-12-04T05:59:11.755Z",
+    "lastRunAt": "2025-12-03T06:11:42.707Z",
+    "nextRunAt": "2025-12-04T06:11:42.707Z",
     "leadsFound": 20,
     "createdAt": "2025-12-02T21:42:57.692Z"
   },
@@ -269,9 +269,9 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:11.214Z",
-    "nextRunAt": "2025-12-04T05:59:11.214Z",
-    "leadsFound": 28,
+    "lastRunAt": "2025-12-03T06:11:42.196Z",
+    "nextRunAt": "2025-12-04T06:11:42.196Z",
+    "leadsFound": 29,
     "createdAt": "2025-12-02T21:44:05.478Z"
   },
   {
@@ -280,8 +280,8 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:10.199Z",
-    "nextRunAt": "2025-12-04T05:59:10.199Z",
+    "lastRunAt": "2025-12-03T06:11:41.721Z",
+    "nextRunAt": "2025-12-04T06:11:41.721Z",
     "leadsFound": 25,
     "createdAt": "2025-12-02T21:44:28.465Z"
   },
@@ -291,9 +291,9 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:09.429Z",
-    "nextRunAt": "2025-12-04T05:59:09.429Z",
-    "leadsFound": 20,
+    "lastRunAt": "2025-12-03T06:11:40.683Z",
+    "nextRunAt": "2025-12-04T06:11:40.683Z",
+    "leadsFound": 26,
     "createdAt": "2025-12-02T21:45:05.324Z"
   },
   {
@@ -302,9 +302,9 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:08.791Z",
-    "nextRunAt": "2025-12-04T05:59:08.791Z",
-    "leadsFound": 23,
+    "lastRunAt": "2025-12-03T06:11:39.514Z",
+    "nextRunAt": "2025-12-04T06:11:39.514Z",
+    "leadsFound": 24,
     "createdAt": "2025-12-02T21:45:32.735Z"
   },
   {
@@ -313,8 +313,8 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:08.102Z",
-    "nextRunAt": "2025-12-04T05:59:08.102Z",
+    "lastRunAt": "2025-12-03T06:11:38.913Z",
+    "nextRunAt": "2025-12-04T06:11:38.913Z",
     "leadsFound": 22,
     "createdAt": "2025-12-02T21:47:01.240Z"
   },
@@ -324,8 +324,8 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:07.155Z",
-    "nextRunAt": "2025-12-04T05:59:07.155Z",
+    "lastRunAt": "2025-12-03T06:11:38.457Z",
+    "nextRunAt": "2025-12-04T06:11:38.457Z",
     "leadsFound": 24,
     "createdAt": "2025-12-02T21:47:49.192Z"
   },
@@ -335,9 +335,9 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:06.537Z",
-    "nextRunAt": "2025-12-04T05:59:06.537Z",
-    "leadsFound": 23,
+    "lastRunAt": "2025-12-03T06:11:37.592Z",
+    "nextRunAt": "2025-12-04T06:11:37.592Z",
+    "leadsFound": 26,
     "createdAt": "2025-12-02T21:48:26.514Z"
   },
   {
@@ -346,9 +346,9 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:05.742Z",
-    "nextRunAt": "2025-12-04T05:59:05.742Z",
-    "leadsFound": 25,
+    "lastRunAt": "2025-12-03T06:11:36.800Z",
+    "nextRunAt": "2025-12-04T06:11:36.800Z",
+    "leadsFound": 26,
     "createdAt": "2025-12-02T21:49:31.499Z"
   },
   {
@@ -357,9 +357,9 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:04.678Z",
-    "nextRunAt": "2025-12-04T05:59:04.678Z",
-    "leadsFound": 24,
+    "lastRunAt": "2025-12-03T06:11:36.095Z",
+    "nextRunAt": "2025-12-04T06:11:36.095Z",
+    "leadsFound": 26,
     "createdAt": "2025-12-02T21:50:20.486Z"
   },
   {
@@ -368,8 +368,8 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:04.000Z",
-    "nextRunAt": "2025-12-04T05:59:04.000Z",
+    "lastRunAt": "2025-12-03T06:11:35.440Z",
+    "nextRunAt": "2025-12-04T06:11:35.440Z",
     "leadsFound": 20,
     "createdAt": "2025-12-02T21:51:20.682Z"
   },
@@ -379,9 +379,9 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:03.380Z",
-    "nextRunAt": "2025-12-04T05:59:03.380Z",
-    "leadsFound": 22,
+    "lastRunAt": "2025-12-03T06:11:34.231Z",
+    "nextRunAt": "2025-12-04T06:11:34.231Z",
+    "leadsFound": 29,
     "createdAt": "2025-12-02T21:51:56.201Z"
   },
   {
@@ -390,9 +390,9 @@
     "country": null,
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:02.561Z",
-    "nextRunAt": "2025-12-04T05:59:02.561Z",
-    "leadsFound": 22,
+    "lastRunAt": "2025-12-03T06:11:33.103Z",
+    "nextRunAt": "2025-12-04T06:11:33.103Z",
+    "leadsFound": 23,
     "createdAt": "2025-12-02T21:52:20.402Z"
   },
   {
@@ -401,9 +401,9 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:01.833Z",
-    "nextRunAt": "2025-12-04T05:59:01.833Z",
-    "leadsFound": 19,
+    "lastRunAt": "2025-12-03T06:11:32.421Z",
+    "nextRunAt": "2025-12-04T06:11:32.421Z",
+    "leadsFound": 20,
     "createdAt": "2025-12-02T21:53:27.159Z"
   },
   {
@@ -412,9 +412,9 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:01.297Z",
-    "nextRunAt": "2025-12-04T05:59:01.297Z",
-    "leadsFound": 26,
+    "lastRunAt": "2025-12-03T06:11:28.919Z",
+    "nextRunAt": "2025-12-04T06:11:28.919Z",
+    "leadsFound": 28,
     "createdAt": "2025-12-02T21:54:45.578Z"
   },
   {
@@ -423,8 +423,8 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:59:00.382Z",
-    "nextRunAt": "2025-12-04T05:59:00.382Z",
+    "lastRunAt": "2025-12-03T06:11:28.376Z",
+    "nextRunAt": "2025-12-04T06:11:28.376Z",
     "leadsFound": 21,
     "createdAt": "2025-12-02T21:56:17.803Z"
   },
@@ -434,8 +434,8 @@
     "country": "USA",
     "searchQuery": "dental clinic",
     "isActive": "true",
-    "lastRunAt": "2025-12-03T05:58:59.430Z",
-    "nextRunAt": "2025-12-04T05:58:59.430Z",
+    "lastRunAt": "2025-12-03T06:11:27.958Z",
+    "nextRunAt": "2025-12-04T06:11:27.958Z",
     "leadsFound": 22,
     "createdAt": "2025-12-02T21:57:17.865Z"
   }

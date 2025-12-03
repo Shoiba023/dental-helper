@@ -2,8 +2,8 @@
   "id": 1,
   "autoRefreshEnabled": "true",
   "refreshIntervalHours": 24,
-  "lastGlobalRunAt": "2025-12-03T05:59:30.022Z",
-  "nextGlobalRunAt": "2025-12-04T05:59:30.022Z",
+  "lastGlobalRunAt": "2025-12-03T06:11:56.985Z",
+  "nextGlobalRunAt": "2025-12-04T06:11:56.985Z",
   "dentalLeadGeniusEnabled": "false",
   "dentalLeadGeniusApiKey": null
 }
