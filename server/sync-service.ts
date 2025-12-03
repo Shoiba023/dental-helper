@@ -28,6 +28,31 @@ interface DLGClinic {
 
 const clinicCache: Map<string, DLGClinic> = new Map();
 
+// Clinic ID mapping: Maps our lead ID or clinic key to DentalLeadGenius clinic ID
+// Key can be: googleMapsUrl OR "name|city|state"
+const clinicIdMapping: Map<string, string> = new Map();
+
+// Outgoing clinic payload for the new /api/external/clinics/sync endpoint
+interface OutgoingClinicPayload {
+  externalId?: string;
+  name: string;
+  city: string;
+  state: string;
+  country: string;
+  email?: string | null;
+  phone?: string | null;
+  websiteUrl?: string | null;
+  googleMapsUrl?: string | null;
+}
+
+// Response from /api/external/clinics/sync
+interface ClinicSyncResponse {
+  clinics: Array<{
+    externalId?: string;
+    clinicId: string;
+  }>;
+}
+
 // Track clinic endpoint availability
 let clinicEndpointsAvailable: boolean | null = null; // null = not tested yet
 let clinicEndpointsLastChecked: Date | null = null;
@@ -83,7 +108,7 @@ interface DLGLeadPayload {
   status: string;
   source: string;
   marketingOptIn: boolean;
-  clinicId?: number;
+  clinicId?: string | number; // Can be numeric ID or UUID string
 }
 
 function log(level: "info" | "warn" | "error", message: string, data?: Record<string, any>): void {
@@ -115,8 +140,19 @@ function mapLeadStatusForDLG(status: string | null | undefined): string {
   return statusMap[status?.toLowerCase() || "new"] || "new";
 }
 
+/**
+ * Get clinic key for mapping - uses googleMapsUrl if available, otherwise name|city|state
+ * Defined early so it can be used in prepareLeadPayload
+ */
+function getClinicMappingKey(lead: Lead): string {
+  if (lead.googleMapsUrl) {
+    return `url:${lead.googleMapsUrl}`;
+  }
+  return `name:${lead.clinicName?.toLowerCase().trim()}|${lead.city?.toLowerCase().trim() || ""}|${lead.state?.toLowerCase().trim() || ""}`;
+}
+
 function prepareLeadPayload(lead: Lead): DLGLeadPayload {
-  return {
+  const payload: DLGLeadPayload = {
     name: lead.clinicName,
     contactPerson: lead.contactPerson || null,
     phone: lead.phone || null,
@@ -133,6 +169,18 @@ function prepareLeadPayload(lead: Lead): DLGLeadPayload {
     source: lead.source || "Dental Maps Lead Helper",
     marketingOptIn: (lead as any).marketingOptIn === "true" || (lead as any).marketingOptIn === true,
   };
+  
+  // Try to attach clinicId from our mapping (if clinics were synced first)
+  const mappingKey = getClinicMappingKey(lead);
+  const dlgClinicId = clinicIdMapping.get(mappingKey);
+  if (dlgClinicId) {
+    // Convert to number if it looks numeric, otherwise keep as string
+    const numericId = Number(dlgClinicId);
+    payload.clinicId = !isNaN(numericId) ? numericId : dlgClinicId;
+    log("info", `Attaching clinicId ${dlgClinicId} to lead ${lead.id} from mapping`);
+  }
+  
+  return payload;
 }
 
 async function sleep(ms: number): Promise<void> {
@@ -396,7 +444,217 @@ async function findOrCreateClinic(city: string, state: string | null): Promise<n
  */
 export function clearClinicCache(): void {
   clinicCache.clear();
-  log("info", "Clinic cache cleared");
+  clinicIdMapping.clear();
+  log("info", "Clinic cache and ID mapping cleared");
+}
+
+/**
+ * Extract unique clinics from leads for bulk sync to DentalLeadGenius
+ * Returns array of unique clinic payloads
+ */
+export function extractUniqueClinicsFromLeads(leads: Lead[]): OutgoingClinicPayload[] {
+  const clinicMap = new Map<string, OutgoingClinicPayload>();
+  
+  for (const lead of leads) {
+    // Create a unique key based on googleMapsUrl or name+city+state
+    const key = getClinicMappingKey(lead);
+    
+    // Skip if we already have this clinic
+    if (clinicMap.has(key)) continue;
+    
+    // Create clinic payload
+    const clinic: OutgoingClinicPayload = {
+      externalId: key, // Use the mapping key as externalId for tracking
+      name: lead.clinicName,
+      city: lead.city || "",
+      state: lead.state || "",
+      country: lead.country || "USA",
+      email: lead.email || null,
+      phone: lead.phone || null,
+      websiteUrl: lead.website || null,
+      googleMapsUrl: lead.googleMapsUrl || null,
+    };
+    
+    clinicMap.set(key, clinic);
+  }
+  
+  log("info", `Extracted ${clinicMap.size} unique clinics from ${leads.length} leads`);
+  return Array.from(clinicMap.values());
+}
+
+/**
+ * Sync a single batch of clinics to DentalLeadGenius
+ */
+async function syncClinicBatchToDLG(clinics: OutgoingClinicPayload[], baseUrl: string, apiKey: string): Promise<{
+  success: boolean;
+  mappings: Map<string, string>;
+  error?: string;
+}> {
+  try {
+    const response = await fetch(`${baseUrl}/api/external/clinics/sync`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({ clinics }),
+    });
+    
+    clinicEndpointsLastChecked = new Date();
+    
+    // Get response text first to check for HTML
+    const responseText = await response.text();
+    
+    // Check if we got HTML back (endpoint doesn't exist)
+    if (isHtmlResponseText(responseText)) {
+      log("warn", "Clinic sync endpoint returned HTML - endpoint not available on DentalLeadGenius");
+      clinicEndpointsAvailable = false;
+      clinicEndpointsError = "Clinic sync endpoint not available. Add POST /api/external/clinics/sync endpoint.";
+      return { success: false, mappings: new Map(), error: clinicEndpointsError };
+    }
+    
+    if (!response.ok) {
+      const errorMsg = `Clinic sync failed: ${response.status} - ${responseText.substring(0, 200)}`;
+      log("error", errorMsg);
+      return { success: false, mappings: new Map(), error: errorMsg };
+    }
+    
+    // Parse the response
+    let data: ClinicSyncResponse;
+    try {
+      data = JSON.parse(responseText);
+    } catch {
+      log("warn", "Clinic sync endpoint returned non-JSON response");
+      return { success: false, mappings: new Map(), error: "Invalid JSON response" };
+    }
+    
+    // Store mappings
+    const mappings = new Map<string, string>();
+    if (data.clinics && Array.isArray(data.clinics)) {
+      for (const mapping of data.clinics) {
+        if (mapping.externalId && mapping.clinicId) {
+          mappings.set(mapping.externalId, mapping.clinicId);
+          clinicIdMapping.set(mapping.externalId, mapping.clinicId);
+        }
+      }
+    }
+    
+    clinicEndpointsAvailable = true;
+    clinicEndpointsError = null;
+    
+    return { success: true, mappings };
+    
+  } catch (error: any) {
+    const errorMsg = error.message || "Network error during clinic sync";
+    log("error", `Clinic batch sync failed: ${errorMsg}`);
+    return { success: false, mappings: new Map(), error: errorMsg };
+  }
+}
+
+const CLINIC_BATCH_SIZE = 50; // Send 50 clinics at a time
+
+/**
+ * Sync clinics to DentalLeadGenius using the new /api/external/clinics/sync endpoint
+ * Processes in batches to avoid request size limits
+ * Returns mapping of externalId -> DLG clinicId
+ */
+export async function syncClinicsToDLG(clinics: OutgoingClinicPayload[]): Promise<{
+  success: boolean;
+  mappings: Map<string, string>;
+  syncedCount: number;
+  error?: string;
+}> {
+  const baseUrl = getBaseUrl();
+  const apiKey = getSyncApiKey();
+  
+  if (!baseUrl || !apiKey) {
+    log("warn", "Cannot sync clinics - sync not configured");
+    return { success: false, mappings: new Map(), syncedCount: 0, error: "Sync not configured" };
+  }
+  
+  if (clinics.length === 0) {
+    log("info", "No clinics to sync");
+    return { success: true, mappings: new Map(), syncedCount: 0 };
+  }
+  
+  log("info", `Syncing ${clinics.length} clinics to DentalLeadGenius in batches of ${CLINIC_BATCH_SIZE}`);
+  
+  const allMappings = new Map<string, string>();
+  let totalSynced = 0;
+  let lastError: string | undefined;
+  
+  // Process in batches
+  for (let i = 0; i < clinics.length; i += CLINIC_BATCH_SIZE) {
+    const batch = clinics.slice(i, i + CLINIC_BATCH_SIZE);
+    const batchNum = Math.floor(i / CLINIC_BATCH_SIZE) + 1;
+    const totalBatches = Math.ceil(clinics.length / CLINIC_BATCH_SIZE);
+    
+    log("info", `Syncing clinic batch ${batchNum}/${totalBatches} (${batch.length} clinics)`);
+    
+    const result = await syncClinicBatchToDLG(batch, baseUrl, apiKey);
+    
+    if (result.success) {
+      result.mappings.forEach((value, key) => {
+        allMappings.set(key, value);
+      });
+      totalSynced += result.mappings.size;
+    } else {
+      lastError = result.error;
+      // Don't break on error - continue with remaining batches
+      log("warn", `Batch ${batchNum} failed: ${result.error}`);
+    }
+  }
+  
+  const success = totalSynced > 0 && !lastError;
+  log(success ? "info" : "warn", `Clinic sync completed - ${totalSynced}/${clinics.length} clinics synced`);
+  
+  return { 
+    success: totalSynced === clinics.length, 
+    mappings: allMappings, 
+    syncedCount: totalSynced,
+    error: lastError,
+  };
+}
+
+/**
+ * Get DLG clinic ID for a lead (from our mapping)
+ */
+export function getDLGClinicIdForLead(lead: Lead): string | null {
+  const key = getClinicMappingKey(lead);
+  return clinicIdMapping.get(key) || null;
+}
+
+/**
+ * Sync leads with clinic pre-sync
+ * First syncs unique clinics, then syncs leads with clinicId attached
+ */
+export async function syncLeadsWithClinics(leads: Lead[]): Promise<{
+  clinicSync: { success: boolean; syncedCount: number; error?: string };
+  leadSync: BulkSyncResult;
+}> {
+  log("info", `Starting leads sync with clinic pre-sync for ${leads.length} leads`);
+  
+  // Step 1: Extract and sync unique clinics
+  const uniqueClinics = extractUniqueClinicsFromLeads(leads);
+  const clinicResult = await syncClinicsToDLG(uniqueClinics);
+  
+  if (!clinicResult.success) {
+    log("warn", `Clinic sync failed, proceeding with lead sync without clinic mapping: ${clinicResult.error}`);
+  } else {
+    log("info", `Clinic sync complete: ${clinicResult.syncedCount} clinics synced`);
+  }
+  
+  // Step 2: Sync leads (now they'll have clinicId attached via getDLGClinicIdForLead)
+  const leadResult = await bulkSyncLeadsToDLG(leads);
+  
+  return {
+    clinicSync: {
+      success: clinicResult.success,
+      syncedCount: clinicResult.syncedCount,
+      error: clinicResult.error,
+    },
+    leadSync: leadResult,
+  };
 }
 
 /**

@@ -14,7 +14,10 @@ import {
   getFullSyncStats,
   clearClinicCache,
   getClinicCacheStatus,
-  testClinicEndpoints
+  testClinicEndpoints,
+  extractUniqueClinicsFromLeads,
+  syncClinicsToDLG,
+  syncLeadsWithClinics
 } from "./sync-service";
 import { initializeConfig, getHealthStatus, isPlacesConfigured } from "./config";
 
@@ -366,6 +369,88 @@ export async function registerRoutes(
     } catch (error: any) {
       console.error("Error testing clinic endpoints:", error);
       res.status(500).json({ error: error.message || "Failed to test clinic endpoints" });
+    }
+  });
+
+  // Sync clinics to DentalLeadGenius (extract from leads and sync)
+  app.post("/api/sync/clinics", async (_req, res) => {
+    try {
+      // Get all leads to extract unique clinics
+      const allLeads = await storage.getAllLeads();
+      
+      // Extract unique clinics from leads
+      const uniqueClinics = extractUniqueClinicsFromLeads(allLeads);
+      
+      console.log(`[CLINIC-SYNC] Extracted ${uniqueClinics.length} unique clinics from ${allLeads.length} leads`);
+      
+      // Sync clinics to DentalLeadGenius
+      const result = await syncClinicsToDLG(uniqueClinics);
+      
+      res.json({
+        timestamp: new Date().toISOString(),
+        success: result.success,
+        message: result.success 
+          ? `Successfully synced ${result.syncedCount} clinics to DentalLeadGenius`
+          : `Clinic sync failed: ${result.error}`,
+        summary: {
+          totalLeads: allLeads.length,
+          uniqueClinics: uniqueClinics.length,
+          syncedClinics: result.syncedCount,
+        },
+        error: result.error,
+      });
+    } catch (error: any) {
+      console.error("Error syncing clinics:", error);
+      res.status(500).json({ error: error.message || "Failed to sync clinics" });
+    }
+  });
+
+  // Sync leads with clinic pre-sync (full pipeline)
+  app.post("/api/sync/full-pipeline", async (req, res) => {
+    try {
+      const { batchSize = 50 } = req.body;
+      const allLeads = await storage.getAllLeads();
+      
+      console.log(`[FULL-PIPELINE] Starting full sync pipeline for ${allLeads.length} leads`);
+      
+      // Process in batches
+      const results = {
+        clinicsSynced: 0,
+        leadsSynced: 0,
+        leadsFailed: 0,
+        clinicSyncError: null as string | null,
+      };
+      
+      for (let i = 0; i < allLeads.length; i += batchSize) {
+        const batch = allLeads.slice(i, i + batchSize);
+        console.log(`[FULL-PIPELINE] Processing batch ${Math.floor(i / batchSize) + 1} (${batch.length} leads)`);
+        
+        const batchResult = await syncLeadsWithClinics(batch);
+        
+        results.clinicsSynced += batchResult.clinicSync.syncedCount;
+        results.leadsSynced += batchResult.leadSync.syncedLeadIds.length;
+        results.leadsFailed += batchResult.leadSync.failedLeadIds.length;
+        
+        if (batchResult.clinicSync.error && !results.clinicSyncError) {
+          results.clinicSyncError = batchResult.clinicSync.error;
+        }
+      }
+      
+      res.json({
+        timestamp: new Date().toISOString(),
+        success: results.leadsFailed === 0,
+        message: `Full pipeline complete: ${results.clinicsSynced} clinics, ${results.leadsSynced} leads synced`,
+        summary: {
+          totalLeads: allLeads.length,
+          clinicsSynced: results.clinicsSynced,
+          leadsSynced: results.leadsSynced,
+          leadsFailed: results.leadsFailed,
+          clinicSyncError: results.clinicSyncError,
+        },
+      });
+    } catch (error: any) {
+      console.error("Error in full sync pipeline:", error);
+      res.status(500).json({ error: error.message || "Failed to run full sync pipeline" });
     }
   });
 

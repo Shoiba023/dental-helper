@@ -35,11 +35,38 @@ Each lead tracks its own sync status (`syncStatus`: pending/synced/failed, `sync
 *   **Clinic endpoint detection:** Automatically detects if DentalLeadGenius has clinic endpoints available
 *   **Graceful degradation:** Syncs continue without clinic mapping when endpoints unavailable
 
-### Clinic Mapping (Future Feature)
+### Clinic Sync Pipeline
 
-When DentalLeadGenius exposes clinic endpoints, leads will automatically be mapped to clinics based on city/state. Required endpoints on DentalLeadGenius:
+DentalMapsHelper now supports syncing clinics to DentalLeadGenius before syncing leads, enabling clinic-to-lead mapping for campaign sponsorship. The sync service (server/sync-service.ts) provides:
+
+*   **Unique Clinic Extraction:** Extracts unique clinics from leads based on googleMapsUrl or (name, city, state)
+*   **Batch Clinic Sync:** Syncs clinics in batches of 50 to avoid request size limits
+*   **Clinic ID Mapping:** Stores externalId -> DLG clinicId mapping for attaching to leads
+*   **Auto-attach clinicId:** When syncing leads, automatically attaches the mapped clinicId if available
+
+**Required endpoint on DentalLeadGenius:**
+*   `POST /api/external/clinics/sync` - Bulk create/update clinics, returns `{ clinics: [{ externalId, clinicId }] }`
+
+**Payload format:**
+```json
+{
+  "clinics": [{
+    "externalId": "url:https://maps.google.com/...",
+    "name": "Smile Dental Clinic",
+    "city": "Calgary",
+    "state": "AB",
+    "country": "Canada",
+    "email": "info@clinic.com",
+    "phone": "+1 555-123-4567",
+    "websiteUrl": "https://example.com",
+    "googleMapsUrl": "https://maps.google.com/..."
+  }]
+}
+```
+
+**Legacy clinic endpoints (still supported):**
 *   `GET /api/external/clinics` - List all clinics
-*   `POST /api/external/clinics` - Create a new clinic
+*   `POST /api/external/clinics` - Create a new clinic  
 *   `GET /api/external/clinics/lookup` - Find clinic by city/state
 
 The sync service includes an in-memory clinic cache to reduce API calls during bulk syncs.
@@ -51,6 +78,9 @@ The sync service includes an in-memory clinic cache to reduce API calls during b
 *   `GET /api/sync/status` - Dashboard: total/synced/failed/pending lead counts
 *   `GET /api/sync/test` - Connection test with diagnosis and fix suggestions
 *   `POST /api/sync/test-clinics` - Test clinic endpoints on DentalLeadGenius
+*   `POST /api/sync/clinics` - Sync unique clinics from leads to DentalLeadGenius
+*   `POST /api/sync/full-pipeline` - Full sync: clinics first, then leads with clinicId attached
+*   `POST /api/sync/force-resync-all` - Force re-sync all leads (ignores previous sync status)
 *   `GET /api/sync/unsynced?limit=N` - List leads awaiting sync
 *   `POST /api/sync/run-once` - Trigger manual batch sync of all pending leads
 
