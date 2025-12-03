@@ -78,7 +78,7 @@ interface DLGLeadPayload {
   country: string | null;
   address: string | null;
   googleMapsUrl: string | null;
-  rating: number | null;
+  rating: string | null;
   notes: string | null;
   status: string;
   source: string;
@@ -127,7 +127,7 @@ function prepareLeadPayload(lead: Lead): DLGLeadPayload {
     country: lead.country || null,
     address: lead.address || null,
     googleMapsUrl: lead.googleMapsUrl || null,
-    rating: lead.rating || null,
+    rating: lead.rating != null ? String(lead.rating) : null,
     notes: lead.notes || null,
     status: mapLeadStatusForDLG(lead.status),
     source: lead.source || "Dental Maps Lead Helper",
