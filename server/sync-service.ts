@@ -232,8 +232,8 @@ export function isSyncConfigured(): boolean {
   return configIsSyncConfigured();
 }
 
-function getClinicCacheKey(city: string, state: string | null): string {
-  return `${city.toLowerCase().trim()}|${(state || "").toLowerCase().trim()}`;
+function getClinicCacheKey(city: string | null | undefined, state: string | null | undefined): string {
+  return `${(city || "").toLowerCase().trim()}|${(state || "").toLowerCase().trim()}`;
 }
 
 function getBaseUrl(): string {
