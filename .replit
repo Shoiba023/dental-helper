@@ -101,4 +101,4 @@ waitForPort = 5000
 [userenv]
 
 [userenv.shared]
-DLG_IMPORT_URL = "https://dentalleadgenius.com/api/external/leads/import"
+DLG_IMPORT_URL = "https://dentalleadgenius.com/api/external/clinics/leads/sync"

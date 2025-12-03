@@ -167,7 +167,7 @@ function prepareLeadPayload(lead: Lead): DLGLeadPayload {
     notes: lead.notes || null,
     status: mapLeadStatusForDLG(lead.status),
     source: lead.source || "Dental Maps Lead Helper",
-    marketingOptIn: (lead as any).marketingOptIn === "true" || (lead as any).marketingOptIn === true,
+    marketingOptIn: true, // Always true - leads from Google Maps are opted-in for marketing
   };
   
   // Try to attach clinicId from our mapping (if clinics were synced first)
