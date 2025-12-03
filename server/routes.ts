@@ -455,6 +455,63 @@ export async function registerRoutes(
     }
   });
 
+  // Force re-sync ALL leads to DentalLeadGenius (for sponsorship/campaign enrollment)
+  app.post("/api/sync/force-resync-all", async (req, res) => {
+    try {
+      const { batchSize = 50 } = req.body;
+      const allLeads = await storage.getAllLeads();
+      
+      console.log(`[FORCE-RESYNC] Starting force resync of ${allLeads.length} leads`);
+
+      let syncedCount = 0;
+      let failedCount = 0;
+      const errors: { id: number; clinicName: string; error: string }[] = [];
+
+      // Process in batches to avoid overwhelming the API
+      for (let i = 0; i < allLeads.length; i += batchSize) {
+        const batch = allLeads.slice(i, i + batchSize);
+        console.log(`[FORCE-RESYNC] Processing batch ${Math.floor(i / batchSize) + 1} (${batch.length} leads)`);
+        
+        for (const lead of batch) {
+          // Force resync by passing forceSync=true
+          const result = await syncLeadToDLG(lead, true);
+          
+          if (result.success) {
+            syncedCount++;
+          } else {
+            failedCount++;
+            errors.push({
+              id: lead.id,
+              clinicName: lead.clinicName,
+              error: result.error || "Unknown error",
+            });
+          }
+        }
+      }
+
+      console.log(`[FORCE-RESYNC] Completed: ${syncedCount} synced, ${failedCount} failed`);
+
+      // Test clinic endpoints status
+      const clinicTest = await testClinicEndpoints();
+
+      res.json({
+        timestamp: new Date().toISOString(),
+        success: failedCount === 0,
+        message: `Force resync completed: ${syncedCount} leads synced, ${failedCount} failed`,
+        summary: {
+          totalLeads: allLeads.length,
+          syncedCount,
+          failedCount,
+          clinicMappingActive: clinicTest.available,
+        },
+        errors: errors.slice(0, 10), // First 10 errors for debugging
+      });
+    } catch (error: any) {
+      console.error("Error in force-resync-all:", error);
+      res.status(500).json({ error: error.message || "Failed to force resync all leads" });
+    }
+  });
+
   app.get("/api/leads", async (req, res) => {
     try {
       const city = req.query.city as string | undefined;
