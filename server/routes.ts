@@ -127,6 +127,7 @@ async function runAutomationForCity(cityId: number): Promise<{ newLeads: number;
       notes: `Auto-collected from ${city.cityName}`,
       source: "Auto-Collection",
       status: "new",
+      marketingOptIn: "true", // All Google Maps leads are opted-in for marketing
       syncStatus: "pending",
       syncError: null,
     });
@@ -406,23 +407,30 @@ export async function registerRoutes(
   });
 
   // Sync leads with clinic pre-sync (full pipeline)
+  // Rule: Only sync REAL clinics and leads (no test data)
   app.post("/api/sync/full-pipeline", async (req, res) => {
     try {
       const { batchSize = 50 } = req.body;
       const allLeads = await storage.getAllLeads();
       
-      console.log(`[FULL-PIPELINE] Starting full sync pipeline for ${allLeads.length} leads`);
+      // Filter out test/dummy data - only sync REAL clinics
+      const { isRealClinicData } = await import("./sync-service");
+      const realLeads = allLeads.filter(lead => isRealClinicData(lead));
+      const skippedTestLeads = allLeads.length - realLeads.length;
+      
+      console.log(`[FULL-PIPELINE] Starting sync: ${realLeads.length} real leads (${skippedTestLeads} test leads skipped)`);
       
       // Process in batches
       const results = {
         clinicsSynced: 0,
+        clinicsUpdated: 0,
         leadsSynced: 0,
         leadsFailed: 0,
         clinicSyncError: null as string | null,
       };
       
-      for (let i = 0; i < allLeads.length; i += batchSize) {
-        const batch = allLeads.slice(i, i + batchSize);
+      for (let i = 0; i < realLeads.length; i += batchSize) {
+        const batch = realLeads.slice(i, i + batchSize);
         console.log(`[FULL-PIPELINE] Processing batch ${Math.floor(i / batchSize) + 1} (${batch.length} leads)`);
         
         const batchResult = await syncLeadsWithClinics(batch);
@@ -436,12 +444,18 @@ export async function registerRoutes(
         }
       }
       
+      // Confirmation message format: "X clinics updated, Y leads synced."
+      const confirmationMessage = `${results.clinicsSynced} clinics updated, ${results.leadsSynced} leads synced.`;
+      console.log(`[FULL-PIPELINE] ${confirmationMessage}`);
+      
       res.json({
         timestamp: new Date().toISOString(),
         success: results.leadsFailed === 0,
-        message: `Full pipeline complete: ${results.clinicsSynced} clinics, ${results.leadsSynced} leads synced`,
+        message: confirmationMessage,
         summary: {
           totalLeads: allLeads.length,
+          realLeads: realLeads.length,
+          skippedTestLeads: skippedTestLeads,
           clinicsSynced: results.clinicsSynced,
           leadsSynced: results.leadsSynced,
           leadsFailed: results.leadsFailed,
@@ -454,8 +468,18 @@ export async function registerRoutes(
     }
   });
 
-  // Reset sync and send fresh test leads
-  app.post("/api/sync/reset-and-test", async (req, res) => {
+  // DEPRECATED: Test lead generation is disabled
+  // Rule: Never generate test clinics - only sync REAL data
+  app.post("/api/sync/reset-and-test", async (_req, res) => {
+    res.status(400).json({
+      error: "Test lead generation is disabled",
+      message: "DentalMapsHelper only syncs REAL clinic data. Test/dummy leads are not allowed.",
+      suggestion: "Use the automation dashboard to collect real clinics from Google Maps.",
+    });
+    return;
+    
+    // Original code disabled below - kept for reference
+    /*
     try {
       const { count = 5 } = req.body;
       const testLeadCount = Math.min(Math.max(1, count), 20); // 1-20 leads
@@ -492,52 +516,8 @@ export async function registerRoutes(
         const lead = await storage.createLead(leadData);
         testLeads.push(lead);
       }
-
-      console.log(`[SYNC-TEST] Created ${testLeads.length} fresh test leads`);
-
-      // Sync the test leads to DentalLeadGenius
-      const syncResults = [];
-      for (const lead of testLeads) {
-        const result = await syncLeadToDLG(lead, true);
-        syncResults.push({
-          id: lead.id,
-          clinicName: lead.clinicName,
-          success: result.success,
-          syncStatus: result.success ? "synced" : "failed",
-          marketingOptIn: true,
-          status: "new",
-          error: result.error,
-        });
-      }
-
-      const syncedCount = syncResults.filter(r => r.success).length;
-      const failedCount = syncResults.filter(r => !r.success).length;
-
-      // Test clinic endpoints
-      const clinicTest = await testClinicEndpoints();
-
-      res.json({
-        timestamp: new Date().toISOString(),
-        success: failedCount === 0,
-        message: `${syncedCount} leads synced`,
-        summary: {
-          totalCreated: testLeads.length,
-          syncedCount,
-          failedCount,
-          clinicMappingActive: clinicTest.available,
-        },
-        leads: syncResults.map(r => ({
-          id: r.id,
-          clinicName: r.clinicName,
-          syncStatus: r.syncStatus,
-          marketingOptIn: r.marketingOptIn,
-          status: r.status,
-        })),
-      });
-    } catch (error: any) {
-      console.error("Error in reset-and-test:", error);
-      res.status(500).json({ error: error.message || "Failed to reset and test sync" });
-    }
+      // ... rest of deprecated code omitted
+    */
   });
 
   // Force re-sync ALL leads to DentalLeadGenius (for sponsorship/campaign enrollment)

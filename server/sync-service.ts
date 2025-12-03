@@ -141,6 +141,44 @@ function mapLeadStatusForDLG(status: string | null | undefined): string {
 }
 
 /**
+ * Check if a lead appears to be test/dummy data
+ * Returns true if the lead looks like real data, false if it appears to be test data
+ */
+export function isRealClinicData(lead: Lead): boolean {
+  const name = lead.clinicName?.toLowerCase() || "";
+  const source = lead.source?.toLowerCase() || "";
+  
+  // Check for test patterns
+  const testPatterns = [
+    /^test\s/i,
+    /test\s*dental\s*clinic/i,
+    /dummy/i,
+    /sample/i,
+    /fake/i,
+    /placeholder/i,
+    /example/i,
+  ];
+  
+  for (const pattern of testPatterns) {
+    if (pattern.test(name)) {
+      return false;
+    }
+  }
+  
+  // Check source for test indicators
+  if (source.includes("test") && !source.includes("latest")) {
+    return false;
+  }
+  
+  // Must have at least a name and either googleMapsUrl or city
+  if (!lead.clinicName || (!lead.googleMapsUrl && !lead.city)) {
+    return false;
+  }
+  
+  return true;
+}
+
+/**
  * Get clinic key for mapping - uses googleMapsUrl if available, otherwise name|city|state
  * Defined early so it can be used in prepareLeadPayload
  */
@@ -178,6 +216,8 @@ function prepareLeadPayload(lead: Lead): DLGLeadPayload {
     const numericId = Number(dlgClinicId);
     payload.clinicId = !isNaN(numericId) ? numericId : dlgClinicId;
     log("info", `Attaching clinicId ${dlgClinicId} to lead ${lead.id} from mapping`);
+  } else {
+    log("warn", `No clinicId mapping found for lead ${lead.id} (${lead.clinicName}). Sync clinics first.`);
   }
   
   return payload;
@@ -239,7 +279,10 @@ function getClinicCacheKey(city: string | null | undefined, state: string | null
 function getBaseUrl(): string {
   const syncUrl = getSyncUrl();
   if (!syncUrl) return "";
-  return syncUrl.replace("/api/external/leads/import", "");
+  // Extract base URL from various endpoint formats
+  return syncUrl
+    .replace("/api/external/leads/import", "")
+    .replace("/api/external/clinics/leads/sync", "");
 }
 
 /**
