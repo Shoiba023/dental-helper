@@ -98,6 +98,7 @@ The sync service includes an in-memory clinic cache to reduce API calls during b
 *   `POST /api/sync/force-resync-all` - Force re-sync all leads (ignores previous sync status)
 *   `GET /api/sync/unsynced?limit=N` - List leads awaiting sync
 *   `POST /api/sync/run-once` - Trigger manual batch sync of all pending leads
+*   `POST /api/leads/cleanup-test-data` - Remove test/dummy leads (keeps only REAL clinic data)
 
 ### System Design Choices
 

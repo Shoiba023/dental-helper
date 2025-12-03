@@ -1099,5 +1099,60 @@ export async function registerRoutes(
     }
   });
 
+  // Clean up test/dummy leads - only keeps REAL clinic data
+  app.post("/api/leads/cleanup-test-data", async (req, res) => {
+    try {
+      const leads = await storage.getAllLeads();
+      const testPatterns = [
+        /test/i,
+        /dummy/i,
+        /example/i,
+        /e2e/i,
+        /mock/i,
+        /fake/i,
+        /sample/i,
+      ];
+      
+      const testLeads = leads.filter(lead => {
+        const name = lead.clinicName || "";
+        const city = lead.city || "";
+        const source = lead.source || "";
+        const url = lead.googleMapsUrl || "";
+        
+        return testPatterns.some(pattern => 
+          pattern.test(name) || 
+          pattern.test(city) || 
+          pattern.test(source) ||
+          pattern.test(url)
+        );
+      });
+      
+      if (testLeads.length === 0) {
+        return res.json({
+          success: true,
+          deleted: 0,
+          message: "No test/dummy leads found"
+        });
+      }
+      
+      let deletedCount = 0;
+      for (const lead of testLeads) {
+        await storage.deleteLead(lead.id);
+        deletedCount++;
+      }
+      
+      console.log(`Cleaned up ${deletedCount} test/dummy leads`);
+      
+      res.json({
+        success: true,
+        deleted: deletedCount,
+        message: `Removed ${deletedCount} test/dummy leads. Database now contains only REAL clinic data.`
+      });
+    } catch (error: any) {
+      console.error("Error cleaning up test data:", error);
+      res.status(500).json({ error: error.message || "Failed to clean up test data" });
+    }
+  });
+
   return httpServer;
 }
