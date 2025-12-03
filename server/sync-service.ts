@@ -722,6 +722,7 @@ export function getClinicCacheStatus(): {
 /**
  * Test clinic endpoints and update availability status
  * Used by API to provide diagnostic information
+ * Tests the POST /api/external/clinics/sync endpoint directly
  */
 export async function testClinicEndpoints(): Promise<{
   available: boolean;
@@ -732,8 +733,52 @@ export async function testClinicEndpoints(): Promise<{
   clinicEndpointsAvailable = null;
   clinicEndpointsError = null;
   
-  // This will test the endpoints and update status
-  await fetchAllClinics();
+  const baseUrl = getBaseUrl();
+  const apiKey = getSyncApiKey();
+  
+  if (!baseUrl || !apiKey) {
+    clinicEndpointsAvailable = false;
+    clinicEndpointsError = "Sync not configured";
+    return {
+      available: false,
+      error: clinicEndpointsError,
+      testedAt: new Date().toISOString(),
+    };
+  }
+  
+  try {
+    // Test the actual POST /api/external/clinics/sync endpoint with an empty array
+    const testUrl = `${baseUrl}/api/external/clinics/sync`;
+    log("info", `Testing clinic sync endpoint: ${testUrl}`);
+    
+    const response = await fetch(testUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({ clinics: [] }), // Empty array to test endpoint availability
+    });
+    
+    clinicEndpointsLastChecked = new Date();
+    
+    const responseText = await response.text();
+    
+    // Check if we got HTML back (endpoint doesn't exist)
+    if (isHtmlResponseText(responseText)) {
+      clinicEndpointsAvailable = false;
+      clinicEndpointsError = `Clinic sync endpoint returned HTML at ${testUrl} - endpoint not available`;
+      log("warn", clinicEndpointsError);
+    } else {
+      clinicEndpointsAvailable = true;
+      clinicEndpointsError = null;
+      log("info", `Clinic sync endpoint is available at ${testUrl}`);
+    }
+  } catch (error: any) {
+    clinicEndpointsAvailable = false;
+    clinicEndpointsError = `Failed to test clinic endpoint: ${error.message}`;
+    log("error", clinicEndpointsError);
+  }
   
   return {
     available: clinicEndpointsAvailable === true,

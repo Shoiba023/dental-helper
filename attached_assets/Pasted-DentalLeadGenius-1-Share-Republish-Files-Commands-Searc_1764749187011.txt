@@ -1,0 +1,346 @@
+DentalLeadGenius (1)
+
+
+
+
+Share
+
+Republish
+
+
+Files
+
+
+
+Commands
+Search
+Packager files
+Config files
+
+
+
+/
+
+
+
+Theme
+
+
+npm run dev
+
+Ask Agent…
+1m
+ • 
+2 minutes ago
+
+
+Overview
+
+Logs
+
+Analytics
+
+Resources
+
+Domains
+
+Manage
+
+Republish
+
+Advanced settings
+
+Run security scan
+
+Deploy with the Replit App!
+
+Production
+Status
+Shoiba published about 1 hour ago
+
+Visibility
+Public
+Domain
+https://dental-lead-genius-1-shoibaali10.replit.app
+
+
+https://dentalleadgenius.com
+
+
+
+Buy a new domain
+Beta
+Type
+Autoscale
+(4 vCPU / 8 GiB RAM / 3 Max)
+See all usage
+8a7518fc
+SA
+
+shoibaali10
+Shoiba
+published about 3 hours ago
+1e9bc385
+SA
+
+shoibaali10
+Shoiba
+published about 3 hours ago
+65afdb6d
+SA
+
+shoibaali10
+Shoiba
+published about 13 hours ago
+f9a3485b
+SA
+
+shoibaali10
+Shoiba
+published about 13 hours ago
+4ed59c08
+SA
+
+shoibaali10
+Shoiba
+published about 13 hours ago
+e4009cbd
+SA
+
+shoibaali10
+Shoiba
+published about 14 hours ago
+be80a06c
+SA
+
+shoibaali10
+Shoiba
+published about 14 hours ago
+934ecdb6
+SA
+
+shoibaali10
+Shoiba
+published about 14 hours ago
+deda7e7d
+SA
+
+shoibaali10
+Shoiba
+published about 22 hours ago
+10fe8c5e
+SA
+
+shoibaali10
+Shoiba
+published 2 days ago
+f340aa45
+SA
+
+shoibaali10
+Shoiba
+published 2 days ago
+0a5d0bd5
+SA
+
+shoibaali10
+Shoiba
+published 2 days ago
+18c8812f
+SA
+
+shoibaali10
+Shoiba
+published 2 days ago
+d711a603
+SA
+
+shoibaali10
+Shoiba
+published 2 days ago
+2be3c795
+SA
+
+shoibaali10
+Shoiba
+published 2 days ago
+ca3c6310
+SA
+
+shoibaali10
+Shoiba
+published 2 days ago
+67be4f85
+SA
+
+shoibaali10
+Shoiba
+published 3 days ago
+67be4f85
+SA
+
+shoibaali10
+Shoiba
+published 3 days ago
+99d6f856
+SA
+
+shoibaali10
+Shoiba
+published 3 days ago
+e6fbbf37
+SA
+
+shoibaali10
+Shoiba
+published 3 days ago
+a9bd9a93
+SA
+
+shoibaali10
+Shoiba
+published 3 days ago
+4de8b313
+SA
+
+shoibaali10
+Shoiba
+published 3 days ago
+8bb62207
+SA
+
+shoibaali10
+Shoiba
+published 3 days ago
+edfebaf2
+SA
+
+shoibaali10
+Shoiba
+published 3 days ago
+9f5d8163
+SA
+
+shoibaali10
+Shoiba
+published 4 days ago
+797b6e76
+SA
+
+shoibaali10
+Shoiba
+published 5 days ago
+cc79cb43
+SA
+
+shoibaali10
+Shoiba
+published 5 days ago
+e404788f
+SA
+
+shoibaali10
+Shoiba
+published 6 days ago
+72756b7b
+SA
+
+shoibaali10
+Shoiba
+published 6 days ago
+8469ce07
+SA
+
+shoibaali10
+Shoiba
+published 6 days ago
+c40f7761
+SA
+
+shoibaali10
+Shoiba
+published 6 days ago
+8e4a7a5d
+SA
+
+shoibaali10
+Shoiba
+published 6 days ago
+34dcd05f
+SA
+
+shoibaali10
+Shoiba
+published 7 days ago
+9f4233da
+SA
+
+shoibaali10
+Shoiba
+published 7 days ago
+41a84c66
+SA
+
+shoibaali10
+Shoiba
+published 7 days ago
+e36ed733
+SA
+
+shoibaali10
+Shoiba
+published 7 days ago
+fc5aabda
+SA
+
+shoibaali10
+Shoiba
+published 7 days ago
+1199a356
+SA
+
+shoibaali10
+Shoiba
+published 7 days ago
+9bacaaf5
+SA
+
+shoibaali10
+Shoiba
+failed to publish 7 days ago
+57b6a65b
+SA
+
+shoibaali10
+Shoiba
+failed to publish 7 days ago
+
+Extracted stack files
+
+
+
+Show less
+
+Confirmed endpoint availability
+Clinic sync endpoint is LIVE and working.
+
+POST /api/external/clinics/sync ✅ Ready
+
+Response format matches Helper's expected structure:
+
+{
+  "clinics": [{ "externalId": "url:...", "clinicId": "uuid-here" }]
+}
+
+All endpoints ready for Helper:
+
+Endpoint	Status
+POST /api/external/clinics/sync	✅ Live
+POST /api/external/clinics/leads/sync	✅ Live
+GET /api/external/clinics	✅ Live
+Helper can now run full pipeline:
+
+Sync clinics → get clinicId mapping
+Attach clinicId to leads
+Sync leads with clinicId
+Waiting for Helper to retry sync.
