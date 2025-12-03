@@ -17002,9 +17002,9 @@
     "notes": "Fresh test lead #1 - marketingOptIn=true",
     "source": "Test-Sync",
     "status": "new",
-    "syncStatus": "failed",
-    "syncedAt": null,
-    "syncError": "Sync failed: 400 - {\"success\":false,\"message\":\"Validation failed\",\"errors\":[{\"field\":\"rating\",\"message\":\"Expected string, received number\"}]}",
+    "syncStatus": "synced",
+    "syncedAt": "2025-12-03T06:28:23.187Z",
+    "syncError": null,
     "createdAt": "2025-12-03T05:42:30.822Z"
   },
   {
@@ -17023,9 +17023,9 @@
     "notes": "Fresh test lead #2 - marketingOptIn=true",
     "source": "Test-Sync",
     "status": "new",
-    "syncStatus": "failed",
-    "syncedAt": null,
-    "syncError": "Sync failed: 400 - {\"success\":false,\"message\":\"Validation failed\",\"errors\":[{\"field\":\"rating\",\"message\":\"Expected string, received number\"}]}",
+    "syncStatus": "synced",
+    "syncedAt": "2025-12-03T06:28:23.187Z",
+    "syncError": null,
     "createdAt": "2025-12-03T05:42:30.834Z"
   },
   {
@@ -17044,9 +17044,9 @@
     "notes": "Fresh test lead #3 - marketingOptIn=true",
     "source": "Test-Sync",
     "status": "new",
-    "syncStatus": "failed",
-    "syncedAt": null,
-    "syncError": "Sync failed: 400 - {\"success\":false,\"message\":\"Validation failed\",\"errors\":[{\"field\":\"rating\",\"message\":\"Expected string, received number\"}]}",
+    "syncStatus": "synced",
+    "syncedAt": "2025-12-03T06:28:23.187Z",
+    "syncError": null,
     "createdAt": "2025-12-03T05:42:30.851Z"
   },
   {
@@ -17065,9 +17065,9 @@
     "notes": "Fresh test lead #4 - marketingOptIn=true",
     "source": "Test-Sync",
     "status": "new",
-    "syncStatus": "failed",
-    "syncedAt": null,
-    "syncError": "Sync failed: 400 - {\"success\":false,\"message\":\"Validation failed\",\"errors\":[{\"field\":\"rating\",\"message\":\"Expected string, received number\"}]}",
+    "syncStatus": "synced",
+    "syncedAt": "2025-12-03T06:28:23.187Z",
+    "syncError": null,
     "createdAt": "2025-12-03T05:42:30.863Z"
   },
   {
@@ -17086,9 +17086,9 @@
     "notes": "Fresh test lead #5 - marketingOptIn=true",
     "source": "Test-Sync",
     "status": "new",
-    "syncStatus": "failed",
-    "syncedAt": null,
-    "syncError": "Sync failed: 400 - {\"success\":false,\"message\":\"Validation failed\",\"errors\":[{\"field\":\"rating\",\"message\":\"Expected string, received number\"}]}",
+    "syncStatus": "synced",
+    "syncedAt": "2025-12-03T06:28:23.187Z",
+    "syncError": null,
     "createdAt": "2025-12-03T05:42:30.873Z"
   },
   {
