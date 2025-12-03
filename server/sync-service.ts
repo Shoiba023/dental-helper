@@ -82,6 +82,7 @@ interface DLGLeadPayload {
   notes: string | null;
   status: string;
   source: string;
+  marketingOptIn: boolean;
   clinicId?: number;
 }
 
@@ -130,6 +131,7 @@ function prepareLeadPayload(lead: Lead): DLGLeadPayload {
     notes: lead.notes || null,
     status: mapLeadStatusForDLG(lead.status),
     source: lead.source || "Dental Maps Lead Helper",
+    marketingOptIn: (lead as any).marketingOptIn === "true" || (lead as any).marketingOptIn === true,
   };
 }
 

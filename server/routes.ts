@@ -369,6 +369,92 @@ export async function registerRoutes(
     }
   });
 
+  // Reset sync and send fresh test leads
+  app.post("/api/sync/reset-and-test", async (req, res) => {
+    try {
+      const { count = 5 } = req.body;
+      const testLeadCount = Math.min(Math.max(1, count), 20); // 1-20 leads
+
+      // Generate fresh test leads with marketingOptIn = true
+      const testLeads = [];
+      const cities = ["Calgary", "Edmonton", "Vancouver", "Toronto", "Montreal"];
+      const states = ["AB", "AB", "BC", "ON", "QC"];
+
+      for (let i = 0; i < testLeadCount; i++) {
+        const cityIndex = i % cities.length;
+        const timestamp = Date.now();
+        const uniqueId = `test-${timestamp}-${i}`;
+        
+        const leadData = {
+          clinicName: `Test Dental Clinic ${uniqueId}`,
+          contactPerson: `Dr. Test ${i + 1}`,
+          phone: `(555) 000-${String(i + 1).padStart(4, "0")}`,
+          email: `test${i + 1}@testdental-${timestamp}.com`,
+          website: `https://testdental-${uniqueId}.com`,
+          address: `${100 + i} Test Street`,
+          city: cities[cityIndex],
+          state: states[cityIndex],
+          country: "Canada",
+          googleMapsUrl: `https://www.google.com/maps/place/?q=place_id:test_${uniqueId}`,
+          rating: 4.5 + (i % 5) * 0.1,
+          notes: `Fresh test lead #${i + 1} - marketingOptIn=true`,
+          source: "Test-Sync",
+          status: "new",
+          marketingOptIn: "true",
+          syncStatus: "pending",
+        };
+
+        const lead = await storage.createLead(leadData);
+        testLeads.push(lead);
+      }
+
+      console.log(`[SYNC-TEST] Created ${testLeads.length} fresh test leads`);
+
+      // Sync the test leads to DentalLeadGenius
+      const syncResults = [];
+      for (const lead of testLeads) {
+        const result = await syncLeadToDLG(lead, true);
+        syncResults.push({
+          id: lead.id,
+          clinicName: lead.clinicName,
+          success: result.success,
+          syncStatus: result.success ? "synced" : "failed",
+          marketingOptIn: true,
+          status: "new",
+          error: result.error,
+        });
+      }
+
+      const syncedCount = syncResults.filter(r => r.success).length;
+      const failedCount = syncResults.filter(r => !r.success).length;
+
+      // Test clinic endpoints
+      const clinicTest = await testClinicEndpoints();
+
+      res.json({
+        timestamp: new Date().toISOString(),
+        success: failedCount === 0,
+        message: `${syncedCount} leads synced`,
+        summary: {
+          totalCreated: testLeads.length,
+          syncedCount,
+          failedCount,
+          clinicMappingActive: clinicTest.available,
+        },
+        leads: syncResults.map(r => ({
+          id: r.id,
+          clinicName: r.clinicName,
+          syncStatus: r.syncStatus,
+          marketingOptIn: r.marketingOptIn,
+          status: r.status,
+        })),
+      });
+    } catch (error: any) {
+      console.error("Error in reset-and-test:", error);
+      res.status(500).json({ error: error.message || "Failed to reset and test sync" });
+    }
+  });
+
   app.get("/api/leads", async (req, res) => {
     try {
       const city = req.query.city as string | undefined;

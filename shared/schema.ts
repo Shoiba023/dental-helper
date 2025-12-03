@@ -45,6 +45,7 @@ export const leads = pgTable("leads", {
   notes: text("notes"),
   source: text("source").notNull().default("Google Maps"),
   status: text("status").notNull().default("new"),
+  marketingOptIn: text("marketing_opt_in").notNull().default("true"), // Marketing consent
   // Sync tracking fields
   syncStatus: text("sync_status").notNull().default("pending"),
   syncedAt: timestamp("synced_at"),
@@ -67,6 +68,7 @@ export const insertLeadSchema = z.object({
   notes: z.string().optional().nullable(),
   source: z.string().optional().default("Google Maps"),
   status: z.enum(leadStatuses).default("new"),
+  marketingOptIn: z.string().optional().default("true"),
   syncStatus: z.enum(syncStatuses).optional().default("pending"),
   syncError: z.string().optional().nullable(),
 });
