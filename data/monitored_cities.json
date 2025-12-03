@@ -438,5 +438,82 @@
     "nextRunAt": "2025-12-04T08:34:10.994Z",
     "leadsFound": 22,
     "createdAt": "2025-12-02T21:57:17.865Z"
+  },
+  {
+    "id": 42,
+    "cityName": "Sab Bernardino",
+    "country": "USA",
+    "searchQuery": "dental clinic",
+    "isActive": "true",
+    "lastRunAt": "2025-12-03T11:01:38.725Z",
+    "nextRunAt": "2025-12-04T11:01:38.725Z",
+    "leadsFound": 18,
+    "createdAt": "2025-12-03T11:01:34.744Z"
+  },
+  {
+    "id": 43,
+    "cityName": "Modesto",
+    "country": "USA",
+    "searchQuery": "dental clinic",
+    "isActive": "true",
+    "lastRunAt": "2025-12-03T11:02:22.066Z",
+    "nextRunAt": "2025-12-04T11:02:22.066Z",
+    "leadsFound": 20,
+    "createdAt": "2025-12-03T11:02:16.599Z"
+  },
+  {
+    "id": 44,
+    "cityName": "Moreno Valley",
+    "country": "USA",
+    "searchQuery": "dental clinic",
+    "isActive": "true",
+    "lastRunAt": "2025-12-03T11:03:46.811Z",
+    "nextRunAt": "2025-12-04T11:03:46.811Z",
+    "leadsFound": 18,
+    "createdAt": "2025-12-03T11:03:41.257Z"
+  },
+  {
+    "id": 45,
+    "cityName": "Fontana",
+    "country": "USA",
+    "searchQuery": "dental clinic",
+    "isActive": "true",
+    "lastRunAt": "2025-12-03T11:04:55.637Z",
+    "nextRunAt": "2025-12-04T11:04:55.637Z",
+    "leadsFound": 18,
+    "createdAt": "2025-12-03T11:04:50.086Z"
+  },
+  {
+    "id": 46,
+    "cityName": "Glendale",
+    "country": "USA",
+    "searchQuery": "dental clinic",
+    "isActive": "true",
+    "lastRunAt": "2025-12-03T11:05:33.497Z",
+    "nextRunAt": "2025-12-04T11:05:33.497Z",
+    "leadsFound": 20,
+    "createdAt": "2025-12-03T11:05:29.116Z"
+  },
+  {
+    "id": 47,
+    "cityName": "Yonkers",
+    "country": "USA",
+    "searchQuery": "dental clinic",
+    "isActive": "true",
+    "lastRunAt": "2025-12-03T11:06:53.704Z",
+    "nextRunAt": "2025-12-04T11:06:53.704Z",
+    "leadsFound": 20,
+    "createdAt": "2025-12-03T11:06:46.121Z"
+  },
+  {
+    "id": 48,
+    "cityName": "Irving",
+    "country": "USA",
+    "searchQuery": "dental clinic",
+    "isActive": "true",
+    "lastRunAt": "2025-12-03T11:07:31.471Z",
+    "nextRunAt": "2025-12-04T11:07:31.471Z",
+    "leadsFound": 18,
+    "createdAt": "2025-12-03T11:07:24.699Z"
   }
 ]
