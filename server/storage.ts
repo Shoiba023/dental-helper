@@ -172,6 +172,8 @@ function loadCitiesFromFile(): MonitoredCity[] {
       const parsed = JSON.parse(data);
       return parsed.map((city: any) => ({
         ...city,
+        state: city.state || null,
+        priority: city.priority || "false",
         createdAt: city.createdAt ? new Date(city.createdAt) : new Date(),
         lastRunAt: city.lastRunAt ? new Date(city.lastRunAt) : null,
         nextRunAt: city.nextRunAt ? new Date(city.nextRunAt) : null,
@@ -562,6 +564,12 @@ export class MemStorage implements IStorage {
 
   async getMonitoredCities(): Promise<MonitoredCity[]> {
     return [...this.monitoredCities].sort((a, b) => {
+      // Priority cities first
+      const priorityA = a.priority === "true" ? 1 : 0;
+      const priorityB = b.priority === "true" ? 1 : 0;
+      if (priorityB !== priorityA) return priorityB - priorityA;
+      
+      // Then by creation date (newest first)
       const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
       const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
       return dateB - dateA;
@@ -579,9 +587,11 @@ export class MemStorage implements IStorage {
     const city: MonitoredCity = {
       id: this.nextCityId++,
       cityName: insertCity.cityName,
+      state: insertCity.state ?? null,
       country: insertCity.country ?? null,
       searchQuery: insertCity.searchQuery ?? "dental clinic",
       isActive: insertCity.isActive ?? "true",
+      priority: insertCity.priority ?? "false",
       lastRunAt: null,
       nextRunAt: nextRun,
       leadsFound: 0,

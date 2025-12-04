@@ -5,7 +5,7 @@
       "name": "Auto Campaign - 12/4/2025",
       "createdAt": "2025-12-04T07:03:19.295Z",
       "isActive": true,
-      "totalSent": 150,
+      "totalSent": 160,
       "totalFailed": 0
     }
   ],
@@ -1359,9 +1359,99 @@
       "campaignId": "campaign_1764831799295_kipqzetql",
       "templateType": "personalized",
       "status": "sent"
+    },
+    {
+      "leadId": 1033,
+      "clinicName": "Fresh Dental",
+      "email": "hellop@ient.tab32.com",
+      "sentAt": "2025-12-04T19:25:59.875Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1030,
+      "clinicName": "Wicker Park Dental Group",
+      "email": "info@wickerparkdentalgroup.com",
+      "sentAt": "2025-12-04T19:26:00.441Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1028,
+      "clinicName": "Bridgeport Family Dental Center",
+      "email": "info@bridgeportfamilydental.com",
+      "sentAt": "2025-12-04T19:26:00.983Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 871,
+      "clinicName": "El Paso Dentist",
+      "email": "hello@businessname.com",
+      "sentAt": "2025-12-04T19:26:01.554Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 869,
+      "clinicName": "Dyer Dental Care",
+      "email": "hello@businessname.com",
+      "sentAt": "2025-12-04T19:26:02.082Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 865,
+      "clinicName": "Turning Leaf Dental",
+      "email": "frontdesk@turningleafdental.com",
+      "sentAt": "2025-12-04T19:26:02.602Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 863,
+      "clinicName": "Boston Dental - Seaport",
+      "email": "code.cre@ejs.com",
+      "sentAt": "2025-12-04T19:26:03.122Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 862,
+      "clinicName": "Roots Dental & Dental Implant Center- Broadway",
+      "email": "info@rootsdental.com",
+      "sentAt": "2025-12-04T19:26:03.643Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 860,
+      "clinicName": "Dr Azimi DDS",
+      "email": "info@drazimi.com",
+      "sentAt": "2025-12-04T19:26:04.209Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 854,
+      "clinicName": "WOW Dental",
+      "email": "info@wowdentalmi.com",
+      "sentAt": "2025-12-04T19:26:04.729Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
     }
   ],
-  "lastRunAt": "2025-12-04T19:15:54.397Z",
-  "nextRunAt": "2025-12-04T19:25:59.825Z",
+  "lastRunAt": "2025-12-04T19:25:59.826Z",
+  "nextRunAt": "2025-12-04T19:36:05.229Z",
   "isRunning": false
 }

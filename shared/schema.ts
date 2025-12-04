@@ -226,9 +226,11 @@ export type Lead = typeof leads.$inferSelect;
 export const monitoredCities = pgTable("monitored_cities", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
   cityName: text("city_name").notNull(),
+  state: text("state"), // State abbreviation (FL, CA, TX, etc.)
   country: text("country"),
   searchQuery: text("search_query").notNull().default("dental clinic"),
   isActive: text("is_active").notNull().default("true"),
+  priority: text("priority").notNull().default("false"), // Priority cities get processed first
   lastRunAt: timestamp("last_run_at"),
   nextRunAt: timestamp("next_run_at"),
   leadsFound: integer("leads_found").notNull().default(0),
@@ -237,9 +239,11 @@ export const monitoredCities = pgTable("monitored_cities", {
 
 export const insertMonitoredCitySchema = z.object({
   cityName: z.string().min(1, "City name is required"),
+  state: z.string().optional().nullable(),
   country: z.string().optional().nullable(),
   searchQuery: z.string().default("dental clinic"),
   isActive: z.string().default("true"),
+  priority: z.string().default("false"),
 });
 
 export type InsertMonitoredCity = z.infer<typeof insertMonitoredCitySchema>;

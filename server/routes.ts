@@ -924,6 +924,63 @@ export async function registerRoutes(
     }
   });
 
+  // Bulk add priority cities (only adds if not already present)
+  app.post("/api/automation/cities/bulk-add", async (req, res) => {
+    try {
+      const { cities } = req.body as { cities: Array<{ cityName: string; state: string; country: string; priority: string }> };
+      
+      if (!cities || !Array.isArray(cities)) {
+        return res.status(400).json({ error: "cities array is required" });
+      }
+      
+      const existingCities = await storage.getMonitoredCities();
+      const existingCityNames = new Set(existingCities.map(c => c.cityName.toLowerCase()));
+      
+      let added = 0;
+      let skipped = 0;
+      const addedCities: string[] = [];
+      
+      for (const city of cities) {
+        const fullCityName = `${city.cityName}, ${city.state}`;
+        
+        // Check if already exists (by full name or partial match)
+        const alreadyExists = existingCityNames.has(fullCityName.toLowerCase()) ||
+          existingCityNames.has(city.cityName.toLowerCase());
+        
+        if (alreadyExists) {
+          skipped++;
+          continue;
+        }
+        
+        await storage.addMonitoredCity({
+          cityName: fullCityName,
+          state: city.state,
+          country: city.country,
+          priority: city.priority,
+          searchQuery: "dental clinic",
+          isActive: "true",
+        });
+        
+        existingCityNames.add(fullCityName.toLowerCase());
+        added++;
+        addedCities.push(fullCityName);
+      }
+      
+      console.log(`Bulk added ${added} priority cities, skipped ${skipped} duplicates`);
+      
+      res.json({
+        success: true,
+        added,
+        skipped,
+        addedCities,
+        message: `Added ${added} new priority cities, skipped ${skipped} already existing`,
+      });
+    } catch (error: any) {
+      console.error("Error bulk adding cities:", error);
+      res.status(500).json({ error: error.message || "Failed to bulk add cities" });
+    }
+  });
+
   app.post("/api/automation/cities/:id/run", async (req, res) => {
     try {
       const id = parseInt(req.params.id, 10);
