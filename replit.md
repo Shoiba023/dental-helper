@@ -1,7 +1,25 @@
-# DentalLeadGenius - Million-Dollar SaaS Platform
+# DentalMapsHelper - Lead Collection & Enrichment Pipeline
 
 ## Overview
-DentalLeadGenius is an investor-ready SaaS platform designed for dental practices. Its core purpose is to combine AI-powered lead discovery and enrichment with a complete sales engine, including analytics, automated nurture campaigns, and demo booking. The platform supports a multi-tenant architecture and Stripe billing, targeting a subscription price range of $300-$1500/month. Key capabilities include a 24/7 AI Receptionist, automated lead collection from Google Maps, a 6-phase AI enrichment pipeline for lead scoring, and a full sales engine to drive conversions. The project's ambition is to provide a robust, scalable solution for dental practices to optimize lead generation and sales.
+DentalMapsHelper is a **lead pipeline tool** that collects, cleans, enriches, and syncs dental practice leads to DentalLeadGenius. 
+
+**Core Purpose:** Collect → Clean → Enrich → Sync leads to DentalLeadGenius
+
+**What DentalMapsHelper DOES:**
+- Automated lead collection from Google Maps
+- Website discovery and extraction
+- Email extraction and validation
+- Lead scoring and quality assessment
+- Duplicate detection
+- Sync leads to DentalLeadGenius API
+
+**What DentalMapsHelper does NOT do (these are DentalLeadGenius features):**
+- Patient communication / AI Receptionist
+- Marketing campaigns or email sequences
+- Clinic pricing, billing, or demos
+- Any customer-facing features
+
+This tool is a backend data pipeline - it feeds clean, enriched leads into DentalLeadGenius where the actual sales and patient engagement happens.
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
