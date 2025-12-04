@@ -1035,6 +1035,146 @@ export function clearFailedWebsites(): void {
   log("Cleared failed websites cache");
 }
 
+/**
+ * Run 14-day re-extraction cycle for leads with existing emails
+ * 
+ * This refreshes emails for leads that:
+ * - Already have valid email (hasValidEmail=true)
+ * - Haven't been re-extracted in the last 14 days
+ * 
+ * Purpose: Keep email data fresh, catch changed emails, verify still active
+ */
+export async function runReExtractionCycle(limit: number = 10): Promise<{
+  success: boolean;
+  processed: number;
+  emailsRefreshed: number;
+  emailsChanged: number;
+  errors: number;
+  details: Array<{
+    leadId: number;
+    clinicName: string;
+    oldEmail: string;
+    newEmail: string | null;
+    changed: boolean;
+    error?: string;
+  }>;
+}> {
+  log(`=== Starting 14-Day Re-Extraction Cycle (limit: ${limit}) ===`);
+  
+  const result = {
+    success: true,
+    processed: 0,
+    emailsRefreshed: 0,
+    emailsChanged: 0,
+    errors: 0,
+    details: [] as any[],
+  };
+  
+  try {
+    // Get leads due for re-extraction
+    const leadsForReExtraction = await storage.getLeadsForProcessing({
+      needsReExtraction: true,
+      limit,
+    });
+    
+    log(`Found ${leadsForReExtraction.length} leads due for re-extraction`);
+    
+    for (const lead of leadsForReExtraction) {
+      result.processed++;
+      const oldEmail = lead.email || '';
+      
+      const detailEntry = {
+        leadId: lead.id,
+        clinicName: lead.clinicName,
+        oldEmail,
+        newEmail: null as string | null,
+        changed: false,
+        error: undefined as string | undefined,
+      };
+      
+      try {
+        if (!lead.website) {
+          detailEntry.error = "No website";
+          result.details.push(detailEntry);
+          continue;
+        }
+        
+        // Extract email from website
+        const extraction = await extractEmailFromWebsite(lead.website);
+        
+        if (extraction.error) {
+          detailEntry.error = extraction.error;
+          result.errors++;
+          result.details.push(detailEntry);
+          continue;
+        }
+        
+        if (!extraction.email) {
+          detailEntry.error = "No email found";
+          result.details.push(detailEntry);
+          continue;
+        }
+        
+        detailEntry.newEmail = extraction.email;
+        result.emailsRefreshed++;
+        
+        // Check if email changed
+        if (extraction.email.toLowerCase() !== oldEmail.toLowerCase()) {
+          detailEntry.changed = true;
+          result.emailsChanged++;
+          log(`  Email changed: ${lead.clinicName} (${oldEmail} → ${extraction.email})`);
+        }
+        
+        // Update lead with refreshed email info
+        await storage.updateLead({
+          id: lead.id,
+          email: extraction.email,
+          lastEmailExtractionTime: new Date(),
+          emailExtractionSource: extraction.source || 'homepage',
+          hasValidEmail: 'true',
+        });
+        
+        result.details.push(detailEntry);
+        
+        await sleep(PIPELINE_CONFIG.delayBetweenRequestsMs);
+        
+      } catch (error: any) {
+        detailEntry.error = error.message;
+        result.errors++;
+        result.details.push(detailEntry);
+        log(`  Error re-extracting ${lead.clinicName}: ${error.message}`, "error");
+      }
+    }
+    
+    log(`=== RE-EXTRACTION COMPLETE ===`);
+    log(`  Processed: ${result.processed}, Refreshed: ${result.emailsRefreshed}, Changed: ${result.emailsChanged}, Errors: ${result.errors}`);
+    
+  } catch (error: any) {
+    log(`Re-extraction cycle failed: ${error.message}`, "error");
+    result.success = false;
+  }
+  
+  return result;
+}
+
+/**
+ * Get count of leads due for 14-day re-extraction
+ */
+export async function getReExtractionStats(): Promise<{
+  leadsDueForReExtraction: number;
+  lastReExtractionRun: string | null;
+}> {
+  const leads = await storage.getLeadsForProcessing({
+    needsReExtraction: true,
+    limit: 10000,
+  });
+  
+  return {
+    leadsDueForReExtraction: leads.length,
+    lastReExtractionRun: null, // Could track this in state
+  };
+}
+
 // ============================================
 // Scheduler
 // ============================================

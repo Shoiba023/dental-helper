@@ -55,6 +55,7 @@ export interface IStorage {
   getLeadsForProcessing(options: {
     needsEmail?: boolean;
     needsScoring?: boolean;
+    needsReExtraction?: boolean;  // 14-day re-extraction cycle
     maxRetries?: number;
     limit?: number;
     country?: string;  // Filter by country (e.g., "US" for USA leads)
@@ -116,6 +117,40 @@ function loadLeadsFromFile(): Lead[] {
         syncedAt: lead.syncedAt ? new Date(lead.syncedAt) : null,
         syncError: lead.syncError || null,
         createdAt: lead.createdAt ? new Date(lead.createdAt) : new Date(),
+        // Email automation fields (Genius Engine)
+        hasValidEmail: lead.hasValidEmail || "false",
+        lastEmailExtractionTime: lead.lastEmailExtractionTime ? new Date(lead.lastEmailExtractionTime) : null,
+        emailExtractionSource: lead.emailExtractionSource || null,
+        lastEmailedAt: lead.lastEmailedAt ? new Date(lead.lastEmailedAt) : null,
+        emailSequenceNumber: lead.emailSequenceNumber || 0,
+        emailOptOut: lead.emailOptOut || "false",
+        // Phone formatting and country fields
+        countryCode: lead.countryCode || null,
+        phoneFormatted: lead.phoneFormatted || null,
+        country: lead.country || null,
+        // AI Email Classification fields
+        aiEmailAuthScore: lead.aiEmailAuthScore || 0,
+        aiEmailDeliverabilityScore: lead.aiEmailDeliverabilityScore || 0,
+        aiEmailFraudRisk: lead.aiEmailFraudRisk || 0,
+        aiEmailType: lead.aiEmailType || null,
+        aiEmailDomain: lead.aiEmailDomain || null,
+        aiEmailPersonal: lead.aiEmailPersonal || "false",
+        aiEmailDisposable: lead.aiEmailDisposable || "false",
+        aiEmailCatchAll: lead.aiEmailCatchAll || "false",
+        // Duplicate detection v2 fields
+        duplicateClusterId: lead.duplicateClusterId || null,
+        duplicateConfidence: lead.duplicateConfidence || 0,
+        duplicateMergedFrom: lead.duplicateMergedFrom || null,
+        // AI Enrichment fields
+        enrichmentStatus: lead.enrichmentStatus || "pending",
+        enrichmentPhase: lead.enrichmentPhase || null,
+        enrichmentScore: lead.enrichmentScore || 0,
+        enrichmentLastRun: lead.enrichmentLastRun ? new Date(lead.enrichmentLastRun) : null,
+        // Lead tier and campaign fields
+        tier: lead.tier || null,
+        fraudAlertType: lead.fraudAlertType || null,
+        fraudAlertSeverity: lead.fraudAlertSeverity || null,
+        tags: lead.tags || null,
       }));
     }
   } catch (error) {
@@ -338,6 +373,39 @@ export class MemStorage implements IStorage {
       syncedAt: null,
       syncError: insertLead.syncError ?? null,
       createdAt: new Date(),
+      // Email automation fields (Genius Engine)
+      hasValidEmail: insertLead.hasValidEmail ?? "false",
+      lastEmailExtractionTime: null,
+      emailExtractionSource: insertLead.emailExtractionSource ?? null,
+      lastEmailedAt: null,
+      emailSequenceNumber: insertLead.emailSequenceNumber ?? 0,
+      emailOptOut: insertLead.emailOptOut ?? "false",
+      // Phone formatting and country fields
+      countryCode: insertLead.countryCode ?? null,
+      phoneFormatted: insertLead.phoneFormatted ?? null,
+      // AI Email Classification fields
+      aiEmailAuthScore: insertLead.aiEmailAuthScore ?? 0,
+      aiEmailDeliverabilityScore: insertLead.aiEmailDeliverabilityScore ?? 0,
+      aiEmailFraudRisk: insertLead.aiEmailFraudRisk ?? 0,
+      aiEmailType: insertLead.aiEmailType ?? null,
+      aiEmailDomain: insertLead.aiEmailDomain ?? null,
+      aiEmailPersonal: insertLead.aiEmailPersonal ?? "false",
+      aiEmailDisposable: insertLead.aiEmailDisposable ?? "false",
+      aiEmailCatchAll: insertLead.aiEmailCatchAll ?? "false",
+      // Duplicate detection v2 fields
+      duplicateClusterId: insertLead.duplicateClusterId ?? null,
+      duplicateConfidence: insertLead.duplicateConfidence ?? 0,
+      duplicateMergedFrom: insertLead.duplicateMergedFrom ?? null,
+      // AI Enrichment fields
+      enrichmentStatus: insertLead.enrichmentStatus ?? "pending",
+      enrichmentPhase: insertLead.enrichmentPhase ?? null,
+      enrichmentScore: insertLead.enrichmentScore ?? 0,
+      enrichmentLastRun: null,
+      // Lead tier and campaign fields
+      tier: insertLead.tier ?? null,
+      fraudAlertType: insertLead.fraudAlertType ?? null,
+      fraudAlertSeverity: insertLead.fraudAlertSeverity ?? null,
+      tags: insertLead.tags ?? null,
     };
     
     this.leads.push(lead);
@@ -469,6 +537,39 @@ export class MemStorage implements IStorage {
       syncedAt: null,
       syncError: insertLead.syncError ?? null,
       createdAt: new Date(),
+      // Email automation fields (Genius Engine)
+      hasValidEmail: insertLead.hasValidEmail ?? "false",
+      lastEmailExtractionTime: null,
+      emailExtractionSource: insertLead.emailExtractionSource ?? null,
+      lastEmailedAt: null,
+      emailSequenceNumber: insertLead.emailSequenceNumber ?? 0,
+      emailOptOut: insertLead.emailOptOut ?? "false",
+      // Phone formatting and country fields
+      countryCode: insertLead.countryCode ?? null,
+      phoneFormatted: insertLead.phoneFormatted ?? null,
+      // AI Email Classification fields
+      aiEmailAuthScore: insertLead.aiEmailAuthScore ?? 0,
+      aiEmailDeliverabilityScore: insertLead.aiEmailDeliverabilityScore ?? 0,
+      aiEmailFraudRisk: insertLead.aiEmailFraudRisk ?? 0,
+      aiEmailType: insertLead.aiEmailType ?? null,
+      aiEmailDomain: insertLead.aiEmailDomain ?? null,
+      aiEmailPersonal: insertLead.aiEmailPersonal ?? "false",
+      aiEmailDisposable: insertLead.aiEmailDisposable ?? "false",
+      aiEmailCatchAll: insertLead.aiEmailCatchAll ?? "false",
+      // Duplicate detection v2 fields
+      duplicateClusterId: insertLead.duplicateClusterId ?? null,
+      duplicateConfidence: insertLead.duplicateConfidence ?? 0,
+      duplicateMergedFrom: insertLead.duplicateMergedFrom ?? null,
+      // AI Enrichment fields
+      enrichmentStatus: insertLead.enrichmentStatus ?? "pending",
+      enrichmentPhase: insertLead.enrichmentPhase ?? null,
+      enrichmentScore: insertLead.enrichmentScore ?? 0,
+      enrichmentLastRun: null,
+      // Lead tier and campaign fields
+      tier: insertLead.tier ?? null,
+      fraudAlertType: insertLead.fraudAlertType ?? null,
+      fraudAlertSeverity: insertLead.fraudAlertSeverity ?? null,
+      tags: insertLead.tags ?? null,
     }));
     
     this.leads.push(...newLeads);
@@ -647,6 +748,7 @@ export class MemStorage implements IStorage {
   async getLeadsForProcessing(options: {
     needsEmail?: boolean;
     needsScoring?: boolean;
+    needsReExtraction?: boolean;  // 14-day re-extraction cycle
     maxRetries?: number;
     limit?: number;
     country?: string;  // Filter by country (default: US for USA Lead Radar)
@@ -665,13 +767,27 @@ export class MemStorage implements IStorage {
       return leadCountry === targetCountry || leadCountry === '' || !leadCountry;
     });
     
-    // Filter by email extraction needs
+    // Filter by email extraction needs (leads without email)
     if (options.needsEmail) {
       filtered = filtered.filter(l => 
         (!l.email || l.email.trim() === '') && 
         l.website && l.website.trim() !== '' &&
         (l.emailRetryCount || 0) < (options.maxRetries || 3)
       );
+    }
+    
+    // Filter for 14-day re-extraction cycle (leads with email but need refresh)
+    if (options.needsReExtraction) {
+      const fourteenDaysAgo = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000);
+      filtered = filtered.filter(l => {
+        // Must have email and website
+        if (!l.email || l.email.trim() === '' || !l.website) return false;
+        // Must have hasValidEmail=true (previously extracted successfully)
+        if (l.hasValidEmail !== 'true') return false;
+        // Must not have been re-extracted in last 14 days
+        const lastExtraction = l.lastEmailExtractionTime ? new Date(l.lastEmailExtractionTime) : null;
+        return !lastExtraction || lastExtraction < fourteenDaysAgo;
+      });
     }
     
     // Filter by scoring needs

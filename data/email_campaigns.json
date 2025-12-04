@@ -5,7 +5,7 @@
       "name": "Auto Campaign - 12/4/2025",
       "createdAt": "2025-12-04T07:03:19.295Z",
       "isActive": true,
-      "totalSent": 180,
+      "totalSent": 190,
       "totalFailed": 0
     }
   ],
@@ -1629,9 +1629,109 @@
       "campaignId": "campaign_1764831799295_kipqzetql",
       "templateType": "personalized",
       "status": "sent"
+    },
+    {
+      "leadId": 82,
+      "clinicName": "Miswak Dentistry",
+      "email": "www.find@opdoc.com",
+      "sentAt": "2025-12-04T19:48:59.781Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_question",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 83,
+      "clinicName": "Dentist On The Park",
+      "email": "info@dentistonthepark.com",
+      "sentAt": "2025-12-04T19:49:00.325Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_question",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 84,
+      "clinicName": "Chatham Dental Care",
+      "email": "chathamdentalcare@gmail.com",
+      "sentAt": "2025-12-04T19:49:00.889Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_question",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 86,
+      "clinicName": "Patuxent Dental",
+      "email": "billing@patuxentdental.com",
+      "sentAt": "2025-12-04T19:49:01.459Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_intro",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 87,
+      "clinicName": "Great Hollywood Smiles - Dr David Peretz",
+      "email": "smilenow4801@gmail.com",
+      "sentAt": "2025-12-04T19:49:02.002Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_intro",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 92,
+      "clinicName": "Canterra Dental",
+      "email": "www.cre@ivepixelmedia.com",
+      "sentAt": "2025-12-04T19:49:02.540Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_intro",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 96,
+      "clinicName": "Happy Smiles Dental",
+      "email": "info.alfaro1@gmail.com",
+      "sentAt": "2025-12-04T19:49:03.089Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_intro",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 98,
+      "clinicName": "Smile L.A. Downtown Modern Dentistry",
+      "email": "info@smilela.com",
+      "sentAt": "2025-12-04T19:49:03.654Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_question",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 102,
+      "clinicName": "Hoover Dental Center",
+      "email": "dentisthooverdc@gmail.com",
+      "sentAt": "2025-12-04T19:49:04.205Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_question",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 106,
+      "clinicName": "Healing Dental Care - Los Angeles",
+      "email": "info@healingdentalcarela.com",
+      "sentAt": "2025-12-04T19:49:04.766Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_intro",
+      "sequenceNumber": 1,
+      "status": "sent"
     }
   ],
-  "lastRunAt": "2025-12-04T19:38:52.540Z",
-  "nextRunAt": "2025-12-04T19:48:57.990Z",
+  "lastRunAt": "2025-12-04T19:48:58.743Z",
+  "nextRunAt": "2025-12-04T19:59:05.287Z",
   "isRunning": false
 }
