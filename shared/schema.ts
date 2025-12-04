@@ -85,6 +85,11 @@ export const leads = pgTable("leads", {
   aiEmailDeliverabilityScore: integer("ai_email_deliverability_score").default(0), // 0-100 deliverability
   aiEmailType: text("ai_email_type").default("unknown"), // front_desk, info, billing, etc.
   aiEmailConfidence: integer("ai_email_confidence").default(0), // 0-100 classification confidence
+  aiEmailFraudRisk: integer("ai_email_fraud_risk").default(0), // 0-100 email fraud risk
+  aiEmailDomain: text("ai_email_domain"), // Extracted domain from email
+  aiEmailPersonal: text("ai_email_personal").default("false"), // "true" if personal email
+  aiEmailDisposable: text("ai_email_disposable").default("false"), // "true" if disposable
+  aiEmailCatchAll: text("ai_email_catch_all").default("false"), // "true" if catch-all domain
   
   // AI Lead Scoring fields
   score: integer("score").default(0),
@@ -98,6 +103,8 @@ export const leads = pgTable("leads", {
   duplicateOf: integer("duplicate_of"),
   duplicateClusterId: text("duplicate_cluster_id"), // Cluster for related duplicates
   duplicateRootLeadId: integer("duplicate_root_lead_id"), // Primary lead in cluster
+  duplicateConfidence: integer("duplicate_confidence").default(0), // 0-100 confidence score
+  duplicateMergedFrom: text("duplicate_merged_from"), // JSON array of merged lead IDs
   
   // Website Discovery fields (enhanced)
   websiteConfidence: integer("website_confidence").default(0),
@@ -116,8 +123,19 @@ export const leads = pgTable("leads", {
   
   // Enrichment Pipeline fields
   enrichmentPhase: text("enrichment_phase").default("pending"), // Current phase
+  enrichmentStatus: text("enrichment_status").default("pending"), // Overall status
+  enrichmentScore: integer("enrichment_score").default(0), // 0-100 enrichment completeness
+  enrichmentLastRun: timestamp("enrichment_last_run"), // Last enrichment run time
   lastEnrichedAt: timestamp("last_enriched_at"),
   lastEnrichmentDuration: integer("last_enrichment_duration"), // Milliseconds
+  
+  // Lead Tier and Campaign fields
+  tier: text("tier"), // A, B, C lead tier for campaigns
+  tags: text("tags"), // JSON array of tags for categorization
+  
+  // Fraud Alert fields
+  fraudAlertType: text("fraud_alert_type"), // Type of fraud alert
+  fraudAlertSeverity: text("fraud_alert_severity"), // low, medium, high, critical
   
   // Retry Tracking fields
   emailRetryCount: integer("email_retry_count").default(0),
@@ -179,6 +197,11 @@ export const insertLeadSchema = baseLeadSchema.extend({
   aiEmailDeliverabilityScore: z.number().min(0).max(100).optional(),
   aiEmailType: z.enum(aiEmailTypes).optional(),
   aiEmailConfidence: z.number().min(0).max(100).optional(),
+  aiEmailFraudRisk: z.number().min(0).max(100).optional(),
+  aiEmailDomain: z.string().optional().nullable(),
+  aiEmailPersonal: z.string().optional(),
+  aiEmailDisposable: z.string().optional(),
+  aiEmailCatchAll: z.string().optional(),
   
   // AI Lead Scoring (optional - populated by enrichment)
   score: z.number().min(0).max(100).optional(),
@@ -192,6 +215,8 @@ export const insertLeadSchema = baseLeadSchema.extend({
   duplicateOf: z.number().optional().nullable(),
   duplicateClusterId: z.string().optional().nullable(),
   duplicateRootLeadId: z.number().optional().nullable(),
+  duplicateConfidence: z.number().min(0).max(100).optional(),
+  duplicateMergedFrom: z.string().optional().nullable(),
   
   // Website Discovery (optional - populated by enrichment)
   websiteConfidence: z.number().min(0).max(100).optional(),
@@ -210,8 +235,19 @@ export const insertLeadSchema = baseLeadSchema.extend({
   
   // Enrichment Pipeline (optional)
   enrichmentPhase: z.enum(enrichmentPhases).optional(),
+  enrichmentStatus: z.string().optional(),
+  enrichmentScore: z.number().min(0).max(100).optional(),
+  enrichmentLastRun: z.date().optional().nullable(),
   lastEnrichedAt: z.date().optional().nullable(),
   lastEnrichmentDuration: z.number().optional().nullable(),
+  
+  // Lead Tier and Campaign fields (optional)
+  tier: z.string().optional().nullable(),
+  tags: z.string().optional().nullable(),
+  
+  // Fraud Alert fields (optional)
+  fraudAlertType: z.string().optional().nullable(),
+  fraudAlertSeverity: z.string().optional().nullable(),
   
   // Retry Tracking (optional)
   emailRetryCount: z.number().optional(),

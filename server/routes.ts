@@ -38,6 +38,8 @@ import {
   startEmailExtractorScheduler,
   stopEmailExtractorScheduler,
   isExtractorSchedulerRunning,
+  runReExtractionCycle,
+  getReExtractionStats,
 } from "./email-extractor-service";
 
 // Initialize configuration at startup
@@ -1398,6 +1400,47 @@ export async function registerRoutes(
     } catch (error: any) {
       console.error("Error clearing failed websites:", error);
       res.status(500).json({ error: error.message || "Failed to clear cache" });
+    }
+  });
+
+  // ============================================
+  // 14-Day Email Re-Extraction Endpoints
+  // ============================================
+
+  // Get stats on leads due for 14-day re-extraction
+  app.get("/api/email-extractor/re-extraction/stats", async (_req, res) => {
+    try {
+      const stats = await getReExtractionStats();
+      res.json({
+        timestamp: new Date().toISOString(),
+        ...stats,
+        description: "Leads with valid email that haven't been re-extracted in 14+ days",
+      });
+    } catch (error: any) {
+      console.error("Error getting re-extraction stats:", error);
+      res.status(500).json({ error: error.message || "Failed to get re-extraction stats" });
+    }
+  });
+
+  // Run 14-day re-extraction cycle manually
+  app.post("/api/email-extractor/re-extraction/run", async (req, res) => {
+    try {
+      const limit = req.body.limit || 10;
+      
+      // Validate limit
+      if (typeof limit !== "number" || limit < 1 || limit > 50) {
+        return res.status(400).json({ error: "Limit must be between 1 and 50" });
+      }
+      
+      const result = await runReExtractionCycle(limit);
+      res.json({
+        timestamp: new Date().toISOString(),
+        ...result,
+        description: "Refreshed emails for leads that were last extracted 14+ days ago",
+      });
+    } catch (error: any) {
+      console.error("Error running re-extraction cycle:", error);
+      res.status(500).json({ error: error.message || "Failed to run re-extraction cycle" });
     }
   });
 
