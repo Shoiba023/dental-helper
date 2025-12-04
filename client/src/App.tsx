@@ -12,6 +12,9 @@ import Landing from "@/pages/landing";
 import Pricing from "@/pages/pricing";
 import Demo from "@/pages/demo";
 import Admin from "@/pages/admin";
+import Features from "@/pages/features";
+import About from "@/pages/about";
+import Contact from "@/pages/contact";
 
 function Router() {
   return (
@@ -22,6 +25,9 @@ function Router() {
       <Route path="/pricing" component={Pricing} />
       <Route path="/demo" component={Demo} />
       <Route path="/admin" component={Admin} />
+      <Route path="/features" component={Features} />
+      <Route path="/about" component={About} />
+      <Route path="/contact" component={Contact} />
       <Route component={NotFound} />
     </Switch>
   );

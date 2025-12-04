@@ -1,11 +1,11 @@
 {
   "isRunning": true,
-  "lastRunAt": "2025-12-04T18:44:14.847Z",
+  "lastRunAt": "2025-12-04T19:02:02.545Z",
   "lastRunProcessed": 20,
   "lastRunEmailsFound": 13,
   "lastRunSynced": 13,
   "lastRunErrors": 0,
-  "totalEmailsExtracted": 178,
+  "totalEmailsExtracted": 209,
   "failedWebsites": {
     "http://www.myfamilydentistirving.com/": {
       "failedAt": "2025-12-04T16:14:42.071Z",
@@ -70,6 +70,10 @@
     "http://nashvillesmilesup.com/": {
       "failedAt": "2025-12-04T18:43:21.913Z",
       "reason": "Timeout"
+    },
+    "https://www.southbostondental.com/": {
+      "failedAt": "2025-12-04T18:54:23.245Z",
+      "reason": "HTTP 403"
     }
   }
 }

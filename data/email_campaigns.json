@@ -5,7 +5,7 @@
       "name": "Auto Campaign - 12/4/2025",
       "createdAt": "2025-12-04T07:03:19.295Z",
       "isActive": true,
-      "totalSent": 110,
+      "totalSent": 120,
       "totalFailed": 0
     }
   ],
@@ -999,9 +999,99 @@
       "campaignId": "campaign_1764831799295_kipqzetql",
       "templateType": "personalized",
       "status": "sent"
+    },
+    {
+      "leadId": 904,
+      "clinicName": "4th & Seneca Dental",
+      "email": "www.elev@edds.com",
+      "sentAt": "2025-12-04T18:52:38.555Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 902,
+      "clinicName": "Summit Dental Care",
+      "email": "info@sdcseattle.com",
+      "sentAt": "2025-12-04T18:52:39.110Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 882,
+      "clinicName": "12 South Dental Studio",
+      "email": "fl@pickr.js.org",
+      "sentAt": "2025-12-04T18:52:39.679Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 858,
+      "clinicName": "Iowa Central Dental Clinic",
+      "email": "piper@iowacentral.edu",
+      "sentAt": "2025-12-04T18:52:40.214Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 849,
+      "clinicName": "Emergеncy Dеntist Sacramеnto",
+      "email": "cookied@abase.org",
+      "sentAt": "2025-12-04T18:52:40.740Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 831,
+      "clinicName": "Stockton Family Dental",
+      "email": "info@stocktonfamilydental.us",
+      "sentAt": "2025-12-04T18:52:41.295Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 829,
+      "clinicName": "Magnolia Modern Dental",
+      "email": "info@magnoliamoderndental.com",
+      "sentAt": "2025-12-04T18:52:41.829Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 828,
+      "clinicName": "1800 Emergency Dentist Riverside 24 Hour",
+      "email": "cookied@abase.org",
+      "sentAt": "2025-12-04T18:52:42.365Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 826,
+      "clinicName": "Dental House",
+      "email": "info@dentalhouseoc.com",
+      "sentAt": "2025-12-04T18:52:42.894Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 825,
+      "clinicName": "Premium Dental",
+      "email": "johndoe@aol.com",
+      "sentAt": "2025-12-04T18:52:43.413Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
     }
   ],
-  "lastRunAt": "2025-12-04T18:43:58.538Z",
-  "nextRunAt": "2025-12-04T18:54:03.912Z",
+  "lastRunAt": "2025-12-04T18:52:38.474Z",
+  "nextRunAt": "2025-12-04T19:02:43.915Z",
   "isRunning": false
 }
