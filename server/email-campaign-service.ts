@@ -1,17 +1,26 @@
 /**
- * Email Campaign Automation Service
+ * GENIUS EMAIL ENGINE - Full Automation Email Campaign Service
  * 
- * Handles automated email campaigns to dental clinics:
- * - Runs every 10 minutes
- * - Picks next 10 clinics with valid emails
- * - Enforces 72-hour cooldown between emails to same clinic
- * - Personalizes emails with clinicName/doctorName
- * - Always includes demo link
- * - Syncs email events to DentalLeadGenius
+ * Part of DENTAL FULL-AUTOMATION SYSTEM (Helper + Extractor + Genius)
+ * 
+ * Features:
+ * - Runs every 10 minutes, 24/7 autonomous operation
+ * - Picks next 10 clinics with hasValidEmail=true
+ * - Enforces 72-hour cooldown between emails
+ * - 3-email sequence: Initial → Follow-up #1 (72h) → Follow-up #2 (72h)
+ * - Personalizes with clinicName/doctorName
+ * - Auto-includes demo link
+ * - Full collaboration with Helper for lead validation
+ * - Legal compliance: no spam, respects opt-out
+ * 
+ * Email Sequence:
+ * - Email #1 (sequence=1): Initial outreach
+ * - Follow-up #1 (sequence=2): 72 hours after email #1
+ * - Follow-up #2 (sequence=3): 72 hours after follow-up #1
  * 
  * Architecture:
- * - Uses file-based JSON storage with atomic writes
- * - Persists nextRunAt for restart-safe scheduling
+ * - File-based JSON storage with atomic writes
+ * - Persists state for restart-safe scheduling
  * - Integrates with sync-service for DLG communication
  */
 
@@ -22,9 +31,10 @@ import { isSyncConfigured, getSyncUrl, getSyncApiKey } from './config';
 import type { Lead } from '@shared/schema';
 
 const DEMO_LINK = 'https://dental-lead-genius-1-shoibaali10.replit.app/demo';
-const COOLDOWN_HOURS = 72;
-const BATCH_SIZE = 10;
-const INTERVAL_MINUTES = 10;
+const COOLDOWN_HOURS = 72; // 72 hours between emails
+const BATCH_SIZE = 10; // 10 emails per cycle
+const INTERVAL_MINUTES = 10; // Run every 10 minutes
+const MAX_SEQUENCE = 3; // Maximum 3 emails per lead (initial + 2 follow-ups)
 
 interface EmailRecord {
   leadId: number;
@@ -33,6 +43,7 @@ interface EmailRecord {
   sentAt: string;
   campaignId: string;
   templateType: string;
+  sequenceNumber: number; // 1=initial, 2=followup1, 3=followup2
   status: 'sent' | 'failed' | 'pending';
   error?: string;
 }
@@ -145,80 +156,101 @@ function getLastEmailTime(leadId: number, state: CampaignState): Date | null {
 }
 
 /**
- * Generate personalized email content for a clinic
+ * Generate personalized email content for a clinic based on sequence
+ * 
+ * Sequence 1: Initial outreach (first contact)
+ * Sequence 2: Follow-up #1 (checking back after 72 hours)
+ * Sequence 3: Follow-up #2 (final follow-up after another 72 hours)
  */
-function generateEmailContent(lead: Lead): { subject: string; body: string } {
+function generateEmailContent(lead: Lead, sequenceNumber: number): { subject: string; body: string; templateType: string } {
   const name = lead.contactPerson || lead.clinicName;
   const city = lead.city || 'your area';
   
-  const templates = [
-    {
-      subject: `${name} - Transform Your Patient Acquisition Strategy`,
-      body: `Hi ${name},
+  // SEQUENCE 1: Initial Outreach Templates
+  if (sequenceNumber === 1) {
+    const templates = [
+      {
+        templateType: 'initial_intro',
+        subject: `${name} - AI Patient Acquisition for ${lead.clinicName}`,
+        body: `Hi ${name},
 
-I noticed ${lead.clinicName} in ${city} and wanted to reach out personally.
+I noticed ${lead.clinicName} in ${city} and wanted to reach out.
 
-We've been helping dental practices like yours attract more qualified patients using AI-powered marketing. Our platform automates patient outreach while maintaining that personal touch your patients expect.
+We help dental practices attract qualified patients using AI-powered marketing. The platform automates outreach while keeping that personal touch patients expect.
 
-Here's what we can do for ${lead.clinicName}:
-• Automated patient engagement campaigns
+What we can do for ${lead.clinicName}:
+• Automated patient engagement
 • AI-driven lead qualification  
-• Real-time analytics dashboard
-• Seamless integration with your existing systems
-
-I'd love to show you a quick demo of how this works in practice.
+• Real-time analytics
 
 See it in action: ${DEMO_LINK}
 
-Looking forward to helping ${lead.clinicName} grow!
-
-Best regards,
-DentalLeadGenius Team`
-    },
-    {
-      subject: `Quick question for ${lead.clinicName}`,
-      body: `Hello ${name},
-
-Are you spending too much time on marketing when you could be focused on patient care?
-
-Many dental practices in ${city} are switching to automated patient acquisition. Our AI handles the outreach so you can focus on what matters - your patients.
-
-${lead.clinicName} could benefit from:
-• 3x more qualified leads
-• 50% less time on marketing
-• Higher patient lifetime value
-
-Want to see how? I've prepared a personalized demo for you.
-
-Check it out here: ${DEMO_LINK}
+Looking forward to connecting!
 
 Best,
 DentalLeadGenius Team`
-    },
-    {
-      subject: `${city} Dental Practices Are Growing with AI`,
+      },
+      {
+        templateType: 'initial_question',
+        subject: `Quick question for ${lead.clinicName}`,
+        body: `Hello ${name},
+
+Spending too much time on marketing when you could focus on patient care?
+
+Practices in ${city} are switching to automated patient acquisition. Our AI handles outreach so you focus on patients.
+
+${lead.clinicName} could see:
+• 3x more qualified leads
+• 50% less marketing time
+• Higher patient lifetime value
+
+Check it out: ${DEMO_LINK}
+
+Best,
+DentalLeadGenius Team`
+      }
+    ];
+    const selected = templates[Math.floor(Math.random() * templates.length)];
+    return { subject: selected.subject, body: selected.body, templateType: selected.templateType };
+  }
+  
+  // SEQUENCE 2: Follow-up #1 (72 hours after initial)
+  if (sequenceNumber === 2) {
+    return {
+      templateType: 'followup_1',
+      subject: `Following up - ${lead.clinicName}`,
       body: `Hi ${name},
 
-Dental practices in ${city} are transforming how they attract patients. Is ${lead.clinicName} keeping up?
+Just checking back on my earlier message about helping ${lead.clinicName} grow.
 
-Our AI-powered platform is helping clinics:
-• Fill appointment slots faster
-• Reduce no-shows by 40%
-• Increase new patient inquiries by 200%
+I understand you're busy - but wanted to make sure you saw the demo link. Many practices in ${city} are seeing great results with AI patient acquisition.
 
-I'd love to show you exactly how this works for a practice like ${lead.clinicName}.
+Quick look takes 2 minutes: ${DEMO_LINK}
 
-See the demo: ${DEMO_LINK}
+Happy to answer any questions!
 
-Let me know if you have any questions!
-
-Warm regards,
+Best,
 DentalLeadGenius Team`
-    }
-  ];
+    };
+  }
   
-  const index = Math.floor(Math.random() * templates.length);
-  return templates[index];
+  // SEQUENCE 3: Follow-up #2 (Final, 72 hours after follow-up #1)
+  return {
+    templateType: 'followup_2_final',
+    subject: `Last follow-up - ${lead.clinicName}`,
+    body: `Hi ${name},
+
+Final check-in on ${lead.clinicName} and AI patient acquisition.
+
+If you're not looking to grow right now, no worries at all. But if you'd like to see how practices in ${city} are filling appointment slots faster, the demo is here:
+
+${DEMO_LINK}
+
+Wishing ${lead.clinicName} continued success!
+
+Best,
+DentalLeadGenius Team`
+  };
 }
 
 /**
@@ -297,25 +329,78 @@ async function sendEmailViaDLG(
 }
 
 /**
- * Get leads eligible for email (valid email, not emailed in 72 hours)
+ * Get the next sequence number for a lead
  */
-async function getEligibleLeads(limit: number): Promise<Lead[]> {
-  const allLeads = await storage.getAllLeads();
-  const state = loadCampaignState();
+function getNextSequenceNumber(lead: Lead, state: CampaignState): number {
+  const leadEmails = state.emailHistory
+    .filter(r => r.leadId === lead.id && r.status === 'sent')
+    .sort((a, b) => new Date(b.sentAt).getTime() - new Date(a.sentAt).getTime());
   
-  const eligible = allLeads.filter(lead => {
-    if (!isValidEmail(lead.email)) return false;
-    if (lead.marketingOptIn !== 'true') return false;
-    if (wasEmailedRecently(lead.id, state)) return false;
-    return true;
-  });
+  if (leadEmails.length === 0) return 1; // First email
   
-  return eligible.slice(0, limit);
+  const lastSequence = leadEmails[0].sequenceNumber || 1;
+  return Math.min(lastSequence + 1, MAX_SEQUENCE + 1); // Cap at MAX_SEQUENCE
 }
 
 /**
- * Run a single email campaign cycle
- * Picks next BATCH_SIZE clinics and sends personalized emails
+ * Check if lead is eligible for next email in sequence
+ * 
+ * Rules:
+ * - Must have valid email (hasValidEmail=true or valid email format)
+ * - Must have marketingOptIn=true and emailOptOut != true
+ * - Must not have been emailed in last 72 hours
+ * - Must not have completed sequence (max 3 emails)
+ */
+async function getEligibleLeads(limit: number): Promise<{ lead: Lead; nextSequence: number }[]> {
+  const allLeads = await storage.getAllLeads();
+  const state = loadCampaignState();
+  const cooldownMs = COOLDOWN_HOURS * 60 * 60 * 1000;
+  const now = Date.now();
+  
+  const eligibleWithSequence: { lead: Lead; nextSequence: number; priority: number }[] = [];
+  
+  for (const lead of allLeads) {
+    // Check basic eligibility
+    if (!isValidEmail(lead.email)) continue;
+    if (lead.marketingOptIn !== 'true') continue;
+    if (lead.emailOptOut === 'true') continue;
+    
+    // Check sequence completion
+    const nextSequence = getNextSequenceNumber(lead, state);
+    if (nextSequence > MAX_SEQUENCE) continue; // Completed sequence
+    
+    // Check cooldown
+    const lastEmailTime = getLastEmailTime(lead.id, state);
+    if (lastEmailTime) {
+      const timeSinceLastEmail = now - lastEmailTime.getTime();
+      if (timeSinceLastEmail < cooldownMs) continue; // Still in cooldown
+    }
+    
+    // Calculate priority (follow-ups get higher priority than new leads)
+    // This ensures we complete sequences rather than starting new ones
+    const priority = nextSequence > 1 ? 100 - nextSequence : 0;
+    
+    eligibleWithSequence.push({ lead, nextSequence, priority });
+  }
+  
+  // Sort by priority (follow-ups first), then by lead ID for consistency
+  eligibleWithSequence.sort((a, b) => {
+    if (b.priority !== a.priority) return b.priority - a.priority;
+    return a.lead.id - b.lead.id;
+  });
+  
+  return eligibleWithSequence.slice(0, limit).map(e => ({ lead: e.lead, nextSequence: e.nextSequence }));
+}
+
+/**
+ * Run a single email campaign cycle - GENIUS EMAIL ENGINE
+ * 
+ * Picks next BATCH_SIZE clinics and sends personalized emails based on sequence:
+ * - Sequence 1: Initial outreach
+ * - Sequence 2: Follow-up #1 (72 hours after initial)
+ * - Sequence 3: Follow-up #2 (72 hours after follow-up #1)
+ * 
+ * Prioritizes completing sequences over starting new ones
  */
 export async function runEmailCampaignCycle(): Promise<{
   success: boolean;
@@ -324,12 +409,13 @@ export async function runEmailCampaignCycle(): Promise<{
   leadsProcessed: number;
   nextRunAt: string;
   campaignId: string;
-  details: Array<{ leadId: number; clinicName: string; status: string; error?: string }>;
+  sequenceBreakdown: { initial: number; followup1: number; followup2: number };
+  details: Array<{ leadId: number; clinicName: string; sequence: number; status: string; error?: string }>;
 }> {
   const state = loadCampaignState();
   
   if (state.isRunning) {
-    log('warn', 'Campaign already running, skipping this cycle');
+    log('warn', 'Genius Engine already running, skipping this cycle');
     return {
       success: false,
       emailsSent: 0,
@@ -337,6 +423,7 @@ export async function runEmailCampaignCycle(): Promise<{
       leadsProcessed: 0,
       nextRunAt: state.nextRunAt || new Date(Date.now() + INTERVAL_MINUTES * 60 * 1000).toISOString(),
       campaignId: '',
+      sequenceBreakdown: { initial: 0, followup1: 0, followup2: 0 },
       details: [],
     };
   }
@@ -345,19 +432,20 @@ export async function runEmailCampaignCycle(): Promise<{
   state.lastRunAt = new Date().toISOString();
   saveCampaignState(state);
   
-  log('info', '=== Starting Email Campaign Cycle ===');
+  log('info', '=== GENIUS EMAIL ENGINE - Campaign Cycle Started ===');
   
   const campaignId = ensureCampaignExists(state);
   const eligibleLeads = await getEligibleLeads(BATCH_SIZE);
   
   log('info', `Found ${eligibleLeads.length} eligible leads for email`, { campaignId });
   
-  const details: Array<{ leadId: number; clinicName: string; status: string; error?: string }> = [];
+  const details: Array<{ leadId: number; clinicName: string; sequence: number; status: string; error?: string }> = [];
+  const sequenceBreakdown = { initial: 0, followup1: 0, followup2: 0 };
   let emailsSent = 0;
   let emailsFailed = 0;
   
-  for (const lead of eligibleLeads) {
-    const content = generateEmailContent(lead);
+  for (const { lead, nextSequence } of eligibleLeads) {
+    const content = generateEmailContent(lead, nextSequence);
     const result = await sendEmailViaDLG(lead, content, campaignId);
     
     const record: EmailRecord = {
@@ -366,7 +454,8 @@ export async function runEmailCampaignCycle(): Promise<{
       email: lead.email!,
       sentAt: new Date().toISOString(),
       campaignId,
-      templateType: 'personalized',
+      templateType: content.templateType,
+      sequenceNumber: nextSequence,
       status: result.success ? 'sent' : 'failed',
       error: result.error,
     };
@@ -375,12 +464,26 @@ export async function runEmailCampaignCycle(): Promise<{
     
     if (result.success) {
       emailsSent++;
-      details.push({ leadId: lead.id, clinicName: lead.clinicName, status: 'sent' });
-      log('info', `Email sent to ${lead.clinicName}`, { leadId: lead.id, email: lead.email });
+      
+      // Track sequence breakdown
+      if (nextSequence === 1) sequenceBreakdown.initial++;
+      else if (nextSequence === 2) sequenceBreakdown.followup1++;
+      else if (nextSequence === 3) sequenceBreakdown.followup2++;
+      
+      // Update lead with email tracking
+      await storage.updateLead({
+        id: lead.id,
+        lastEmailedAt: new Date(),
+        emailSequenceNumber: nextSequence,
+      });
+      
+      const sequenceLabel = nextSequence === 1 ? 'initial' : `followup${nextSequence - 1}`;
+      details.push({ leadId: lead.id, clinicName: lead.clinicName, sequence: nextSequence, status: 'sent' });
+      log('info', `Email sent: ${lead.clinicName} (${sequenceLabel})`, { leadId: lead.id, sequence: nextSequence });
     } else {
       emailsFailed++;
-      details.push({ leadId: lead.id, clinicName: lead.clinicName, status: 'failed', error: result.error });
-      log('error', `Failed to send email to ${lead.clinicName}`, { leadId: lead.id, error: result.error });
+      details.push({ leadId: lead.id, clinicName: lead.clinicName, sequence: nextSequence, status: 'failed', error: result.error });
+      log('error', `Failed to send: ${lead.clinicName}`, { leadId: lead.id, error: result.error });
     }
     
     await new Promise(resolve => setTimeout(resolve, 500));
@@ -396,7 +499,9 @@ export async function runEmailCampaignCycle(): Promise<{
   state.nextRunAt = new Date(Date.now() + INTERVAL_MINUTES * 60 * 1000).toISOString();
   saveCampaignState(state);
   
-  log('info', `=== Email Campaign Cycle Complete: ${emailsSent} sent, ${emailsFailed} failed ===`);
+  log('info', `=== GENIUS ENGINE CYCLE COMPLETE ===`);
+  log('info', `Sent: ${emailsSent} | Failed: ${emailsFailed} | Initial: ${sequenceBreakdown.initial} | Follow-up 1: ${sequenceBreakdown.followup1} | Follow-up 2: ${sequenceBreakdown.followup2}`);
+  log('info', `"Genius Campaign Cycle Complete — Next run in ${INTERVAL_MINUTES} minutes."`);
   
   return {
     success: emailsFailed === 0,
@@ -405,6 +510,7 @@ export async function runEmailCampaignCycle(): Promise<{
     leadsProcessed: eligibleLeads.length,
     nextRunAt: state.nextRunAt,
     campaignId,
+    sequenceBreakdown,
     details,
   };
 }
@@ -442,21 +548,27 @@ export function getCampaignStats(): {
 }
 
 /**
- * Get eligible leads count (async version for API)
+ * Get eligible leads count with sequence breakdown
  */
-export async function getEligibleLeadsCount(): Promise<{ withValidEmail: number; eligibleNow: number }> {
+export async function getEligibleLeadsCount(): Promise<{ 
+  withValidEmail: number; 
+  eligibleNow: number;
+  bySequence: { initial: number; followup1: number; followup2: number };
+}> {
   const allLeads = await storage.getAllLeads();
-  const state = loadCampaignState();
+  const eligibleLeads = await getEligibleLeads(1000); // Get all eligible
   
   const withValidEmail = allLeads.filter(lead => isValidEmail(lead.email)).length;
-  const eligibleNow = allLeads.filter(lead => {
-    if (!isValidEmail(lead.email)) return false;
-    if (lead.marketingOptIn !== 'true') return false;
-    if (wasEmailedRecently(lead.id, state)) return false;
-    return true;
-  }).length;
   
-  return { withValidEmail, eligibleNow };
+  // Count by sequence
+  const bySequence = { initial: 0, followup1: 0, followup2: 0 };
+  for (const { nextSequence } of eligibleLeads) {
+    if (nextSequence === 1) bySequence.initial++;
+    else if (nextSequence === 2) bySequence.followup1++;
+    else if (nextSequence === 3) bySequence.followup2++;
+  }
+  
+  return { withValidEmail, eligibleNow: eligibleLeads.length, bySequence };
 }
 
 /**
@@ -584,23 +696,77 @@ export function resetCampaignState(): void {
 }
 
 /**
- * Get next eligible leads preview
+ * Get next eligible leads preview with sequence info
  */
 export async function getNextEligibleLeadsPreview(): Promise<Array<{
   id: number;
   clinicName: string;
   email: string;
   city: string;
+  nextSequence: number;
+  sequenceLabel: string;
   lastEmailed: string | null;
 }>> {
-  const leads = await getEligibleLeads(BATCH_SIZE);
+  const eligibleLeads = await getEligibleLeads(BATCH_SIZE);
   const state = loadCampaignState();
   
-  return leads.map(lead => ({
+  return eligibleLeads.map(({ lead, nextSequence }) => ({
     id: lead.id,
     clinicName: lead.clinicName,
     email: lead.email!,
     city: lead.city,
+    nextSequence,
+    sequenceLabel: nextSequence === 1 ? 'initial' : `followup${nextSequence - 1}`,
     lastEmailed: getLastEmailTime(lead.id, state)?.toISOString() || null,
   }));
+}
+
+/**
+ * Get Genius Engine status summary
+ */
+export async function getGeniusEngineStatus(): Promise<{
+  isActive: boolean;
+  lastCycle: string | null;
+  nextCycle: string | null;
+  totalEmailsSent: number;
+  sequenceStats: {
+    initial: number;
+    followup1: number;
+    followup2: number;
+  };
+  leadsInSequence: number;
+  leadsCompleted: number;
+  leadsEligibleNow: number;
+}> {
+  const state = loadCampaignState();
+  const allLeads = await storage.getAllLeads();
+  
+  // Count emails by sequence
+  const sequenceStats = { initial: 0, followup1: 0, followup2: 0 };
+  const leadsWithEmails = new Set<number>();
+  
+  for (const record of state.emailHistory) {
+    if (record.status !== 'sent') continue;
+    leadsWithEmails.add(record.leadId);
+    
+    const seq = record.sequenceNumber || 1;
+    if (seq === 1) sequenceStats.initial++;
+    else if (seq === 2) sequenceStats.followup1++;
+    else if (seq === 3) sequenceStats.followup2++;
+  }
+  
+  // Count leads in different states
+  const eligibleLeads = await getEligibleLeads(100);
+  const completedLeads = allLeads.filter(l => (l.emailSequenceNumber || 0) >= MAX_SEQUENCE).length;
+  
+  return {
+    isActive: schedulerInterval !== null,
+    lastCycle: state.lastRunAt,
+    nextCycle: state.nextRunAt,
+    totalEmailsSent: state.emailHistory.filter(r => r.status === 'sent').length,
+    sequenceStats,
+    leadsInSequence: leadsWithEmails.size,
+    leadsCompleted: completedLeads,
+    leadsEligibleNow: eligibleLeads.length,
+  };
 }
