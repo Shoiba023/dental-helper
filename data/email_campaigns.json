@@ -5,7 +5,7 @@
       "name": "Auto Campaign - 12/4/2025",
       "createdAt": "2025-12-04T07:03:19.295Z",
       "isActive": true,
-      "totalSent": 10,
+      "totalSent": 30,
       "totalFailed": 0
     }
   ],
@@ -99,9 +99,189 @@
       "campaignId": "campaign_1764831799295_kipqzetql",
       "templateType": "personalized",
       "status": "sent"
+    },
+    {
+      "leadId": 1153,
+      "clinicName": "1800 Emergency Dentist Irving 24 Hour",
+      "email": "m@h.min",
+      "sentAt": "2025-12-04T17:21:44.282Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1152,
+      "clinicName": "Sterling Dental Center - Irving",
+      "email": "frontdesk@sterlingdentalcenter.net",
+      "sentAt": "2025-12-04T17:21:44.807Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1151,
+      "clinicName": "Irving Family Dental",
+      "email": "tre@ment.so",
+      "sentAt": "2025-12-04T17:21:45.354Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1150,
+      "clinicName": "Irving Dental Care",
+      "email": "loc@ion-4.html",
+      "sentAt": "2025-12-04T17:21:45.909Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1149,
+      "clinicName": "Irving Dental",
+      "email": "d@e.now",
+      "sentAt": "2025-12-04T17:21:46.472Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1148,
+      "clinicName": "John D. Constantine, DDS",
+      "email": "pl@form.js",
+      "sentAt": "2025-12-04T17:21:47.007Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1147,
+      "clinicName": "iSmile Orthodontics - Yonkers",
+      "email": "m@h.max",
+      "sentAt": "2025-12-04T17:21:47.527Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1146,
+      "clinicName": "Westchester Family Dentistry",
+      "email": "info@wfdentistry.com",
+      "sentAt": "2025-12-04T17:21:48.067Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1145,
+      "clinicName": "Blue Horizon Dental",
+      "email": "loc@ed.if",
+      "sentAt": "2025-12-04T17:21:48.588Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1144,
+      "clinicName": "Riverside Dental (Yonkers)",
+      "email": "practiceloc@ions.find",
+      "sentAt": "2025-12-04T17:21:49.110Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1143,
+      "clinicName": "Pearl Dental PC",
+      "email": "info@latinotype.com",
+      "sentAt": "2025-12-04T17:31:49.704Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1142,
+      "clinicName": "Westchester Smile Design | Part of the Roligo Network",
+      "email": "d@e.now",
+      "sentAt": "2025-12-04T17:31:50.220Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1141,
+      "clinicName": "Great Expressions Dental Centers - Westchester",
+      "email": "gre@bite.we",
+      "sentAt": "2025-12-04T17:31:50.738Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1140,
+      "clinicName": "Yonkers Dental Implants Center",
+      "email": "inform@ion.in",
+      "sentAt": "2025-12-04T17:31:51.259Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1139,
+      "clinicName": "Westchester Family Dental Implant Center | Dr Babadzhanova DDS, Dr Vero, D.D.S., P.C, Dr Fumo, D.M.D.",
+      "email": "img.oad@b-image.ll",
+      "sentAt": "2025-12-04T17:31:51.799Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1137,
+      "clinicName": "Yonkers Dental Associates PC",
+      "email": "fonts.gst@ic.com",
+      "sentAt": "2025-12-04T17:31:52.315Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1136,
+      "clinicName": "WestDental",
+      "email": "n.@tributes.length",
+      "sentAt": "2025-12-04T17:31:52.835Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1135,
+      "clinicName": "IlustraDent",
+      "email": "outd@edbrowser.com",
+      "sentAt": "2025-12-04T17:31:53.372Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1134,
+      "clinicName": "Yonkers Dental Arts",
+      "email": "a.d@aset.src",
+      "sentAt": "2025-12-04T17:31:54.568Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1133,
+      "clinicName": "Twenty First Century Dental - Yonkers Location",
+      "email": "fonts.gst@ic.com",
+      "sentAt": "2025-12-04T17:31:55.107Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
     }
   ],
-  "lastRunAt": "2025-12-04T17:11:38.593Z",
-  "nextRunAt": "2025-12-04T17:21:44.138Z",
+  "lastRunAt": "2025-12-04T17:31:49.612Z",
+  "nextRunAt": "2025-12-04T17:41:55.607Z",
   "isRunning": false
 }

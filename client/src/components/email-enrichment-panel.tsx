@@ -29,6 +29,10 @@ interface AIStats {
   lowQualityLeads: number;
   duplicateCount: number;
   averageScore: number;
+  tierA?: number;
+  tierB?: number;
+  tierC?: number;
+  fraudRisk?: number;
 }
 
 interface ExtractorStatus {

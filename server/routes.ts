@@ -1399,5 +1399,200 @@ export async function registerRoutes(
     }
   });
 
+  // ============================================
+  // AI Enrichment Pipeline Endpoints
+  // ============================================
+
+  // Get enrichment pipeline status
+  app.get("/api/enrichment/status", async (_req, res) => {
+    try {
+      const { getPipelineStatus } = await import("./enrichment-pipeline");
+      const status = getPipelineStatus();
+      
+      res.json({
+        timestamp: new Date().toISOString(),
+        ...status,
+      });
+    } catch (error: any) {
+      console.error("Error getting enrichment status:", error);
+      res.status(500).json({ error: error.message || "Failed to get enrichment status" });
+    }
+  });
+
+  // Run enrichment pipeline manually
+  app.post("/api/enrichment/run", async (req, res) => {
+    try {
+      const { runEnrichmentPipeline } = await import("./enrichment-pipeline");
+      const limit = req.body.limit || 15;
+      
+      const result = await runEnrichmentPipeline(limit);
+      
+      res.json({
+        timestamp: new Date().toISOString(),
+        ...result,
+      });
+    } catch (error: any) {
+      console.error("Error running enrichment pipeline:", error);
+      res.status(500).json({ error: error.message || "Failed to run enrichment pipeline" });
+    }
+  });
+
+  // Start enrichment scheduler
+  app.post("/api/enrichment/scheduler/start", async (_req, res) => {
+    try {
+      const { startEnrichmentScheduler, getPipelineStatus } = await import("./enrichment-pipeline");
+      startEnrichmentScheduler();
+      
+      const status = getPipelineStatus();
+      
+      res.json({
+        timestamp: new Date().toISOString(),
+        success: true,
+        message: "Enrichment scheduler started - will run every 25 minutes",
+        isRunning: status.schedulerActive,
+        nextScheduledRun: status.nextScheduledRun,
+      });
+    } catch (error: any) {
+      console.error("Error starting enrichment scheduler:", error);
+      res.status(500).json({ error: error.message || "Failed to start scheduler" });
+    }
+  });
+
+  // Stop enrichment scheduler
+  app.post("/api/enrichment/scheduler/stop", async (_req, res) => {
+    try {
+      const { stopEnrichmentScheduler, getPipelineStatus } = await import("./enrichment-pipeline");
+      stopEnrichmentScheduler();
+      
+      const status = getPipelineStatus();
+      
+      res.json({
+        timestamp: new Date().toISOString(),
+        success: true,
+        message: "Enrichment scheduler stopped",
+        isRunning: status.schedulerActive,
+      });
+    } catch (error: any) {
+      console.error("Error stopping enrichment scheduler:", error);
+      res.status(500).json({ error: error.message || "Failed to stop scheduler" });
+    }
+  });
+
+  // Get AI enrichment debug diagnostics
+  app.get("/api/enrichment/debug", async (_req, res) => {
+    try {
+      const leads = await storage.getAllLeads();
+      
+      // Calculate AI enrichment stats
+      const stats = {
+        total: leads.length,
+        withEmail: leads.filter(l => l.email).length,
+        withWebsite: leads.filter(l => l.website).length,
+        withPhone: leads.filter(l => l.phone).length,
+        
+        // AI Email Classification
+        emailVerified: leads.filter(l => l.emailVerified === "true").length,
+        avgEmailConfidence: Math.round(
+          leads.reduce((sum, l) => sum + (l.emailConfidence || 0), 0) / 
+          Math.max(1, leads.filter(l => l.email).length)
+        ),
+        
+        // AI Lead Scoring Tiers
+        tierA: leads.filter(l => l.aiLeadTier === "A").length,
+        tierB: leads.filter(l => l.aiLeadTier === "B").length,
+        tierC: leads.filter(l => l.aiLeadTier === "C" || !l.aiLeadTier).length,
+        avgLeadScore: Math.round(
+          leads.reduce((sum, l) => sum + (l.aiLeadScore || l.score || 0), 0) / 
+          Math.max(1, leads.length)
+        ),
+        
+        // Fraud Detection
+        highFraudRisk: leads.filter(l => (l.aiFraudRiskScore || 0) >= 50).length,
+        mediumFraudRisk: leads.filter(l => (l.aiFraudRiskScore || 0) >= 25 && (l.aiFraudRiskScore || 0) < 50).length,
+        lowFraudRisk: leads.filter(l => (l.aiFraudRiskScore || 0) < 25).length,
+        
+        // Duplicate Detection
+        duplicates: leads.filter(l => l.isDuplicate === "true").length,
+        uniqueLeads: leads.filter(l => l.isDuplicate !== "true").length,
+        
+        // Website Discovery
+        websiteDiscovered: leads.filter(l => l.websiteDiscoveryStatus === "discovered").length,
+        websiteFailed: leads.filter(l => l.websiteDiscoveryStatus === "failed").length,
+        websitePending: leads.filter(l => !l.websiteDiscoveryStatus || l.websiteDiscoveryStatus === "pending").length,
+        
+        // Enrichment Phases
+        phaseComplete: leads.filter(l => l.enrichmentPhase === "complete").length,
+        phaseInProgress: leads.filter(l => l.enrichmentPhase && l.enrichmentPhase !== "complete" && l.enrichmentPhase !== "pending").length,
+        phasePending: leads.filter(l => !l.enrichmentPhase || l.enrichmentPhase === "pending").length,
+        
+        // Multi-country
+        countryUS: leads.filter(l => l.countryCode === "US").length,
+        countryCA: leads.filter(l => l.countryCode === "CA").length,
+        countryUK: leads.filter(l => l.countryCode === "UK").length,
+        countryAU: leads.filter(l => l.countryCode === "AU").length,
+        countryUnknown: leads.filter(l => !l.countryCode).length,
+        
+        // Sync Status
+        synced: leads.filter(l => l.syncStatus === "synced").length,
+        syncPending: leads.filter(l => l.syncStatus === "pending").length,
+        syncFailed: leads.filter(l => l.syncStatus === "failed").length,
+      };
+      
+      const { getPipelineStatus } = await import("./enrichment-pipeline");
+      const pipelineStatus = getPipelineStatus();
+      
+      res.json({
+        timestamp: new Date().toISOString(),
+        stats,
+        pipeline: pipelineStatus,
+        recommendations: generateEnrichmentRecommendations(stats),
+      });
+    } catch (error: any) {
+      console.error("Error getting enrichment debug info:", error);
+      res.status(500).json({ error: error.message || "Failed to get debug info" });
+    }
+  });
+
   return httpServer;
+}
+
+// Helper function to generate enrichment recommendations
+function generateEnrichmentRecommendations(stats: any): string[] {
+  const recommendations: string[] = [];
+  
+  // Email recommendations
+  if (stats.emailVerified < stats.withEmail * 0.5) {
+    recommendations.push("Low email verification rate. Consider running the enrichment pipeline to verify more emails.");
+  }
+  
+  // Lead scoring recommendations
+  if (stats.tierA < stats.total * 0.1) {
+    recommendations.push("Few Tier A leads. Focus on collecting leads with complete contact information and verified emails.");
+  }
+  
+  // Fraud recommendations
+  if (stats.highFraudRisk > stats.total * 0.1) {
+    recommendations.push("High fraud risk rate. Review flagged leads and consider removing suspicious entries.");
+  }
+  
+  // Sync recommendations
+  if (stats.syncPending > 10) {
+    recommendations.push(`${stats.syncPending} leads pending sync. Run the sync pipeline to update DentalLeadGenius.`);
+  }
+  
+  // Website discovery recommendations
+  if (stats.websitePending > stats.total * 0.3) {
+    recommendations.push("Many leads without websites. Run the enrichment pipeline to discover websites.");
+  }
+  
+  // Country code recommendations
+  if (stats.countryUnknown > stats.total * 0.3) {
+    recommendations.push("Many leads without country codes. Run the enrichment pipeline to detect countries.");
+  }
+  
+  if (recommendations.length === 0) {
+    recommendations.push("Enrichment pipeline is running optimally. No immediate actions needed.");
+  }
+  
+  return recommendations;
 }
