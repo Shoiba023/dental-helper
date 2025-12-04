@@ -20,14 +20,15 @@ import type { Lead } from "@shared/schema";
 import * as fs from "fs";
 import * as path from "path";
 
-// Pipeline Configuration
+// Pipeline Configuration - USA Lead Radar
 const PIPELINE_CONFIG = {
-  batchSize: 20,              // Process 20 leads per batch
-  schedulerIntervalMs: 20 * 60 * 1000,  // Run every 20 minutes
+  batchSize: 15,              // Process 15 leads per batch (safe, small batches)
+  schedulerIntervalMs: 10 * 60 * 1000,  // Run every 10 minutes
   maxRetries: 3,              // Skip leads after 3 failures
   retryDelayHours: 24,        // Wait 24 hours before retrying failed extractions
   websiteTimeoutMs: 10000,    // 10 second timeout for website fetches
-  delayBetweenRequestsMs: 1500, // 1.5 second delay between requests
+  delayBetweenRequestsMs: 2000, // 2 second delay between requests (gentle, respectful)
+  targetCountry: "US",        // Focus on USA leads only
 };
 
 // ============================================
@@ -984,10 +985,10 @@ export function clearFailedWebsites(): void {
 // ============================================
 
 /**
- * Start the AI-powered email extraction scheduler
+ * Start the USA Lead Radar scheduler
  * 
- * Runs every 20 minutes processing 20 leads per batch:
- * - Email extraction from websites
+ * Runs every 10 minutes processing 15 US leads per batch:
+ * - Email extraction from clinic websites
  * - AI verification with confidence scoring
  * - Lead scoring and quality tiering
  * - Duplicate detection and merging
@@ -995,12 +996,14 @@ export function clearFailedWebsites(): void {
  */
 export function startEmailExtractorScheduler(): void {
   if (schedulerInterval) {
-    log("Email extractor scheduler already running");
+    log("USA Lead Radar already running");
     return;
   }
   
   const intervalMinutes = PIPELINE_CONFIG.schedulerIntervalMs / 60000;
-  log(`Starting AI-powered email extractor scheduler - runs every ${intervalMinutes} minutes, ${PIPELINE_CONFIG.batchSize} leads per batch`);
+  log(`=== USA LEAD RADAR ACTIVATED ===`);
+  log(`Processing ${PIPELINE_CONFIG.batchSize} US dental leads every ${intervalMinutes} minutes`);
+  log(`Target: Collect → Clean → Enrich → Sync to DentalLeadGenius`);
   
   // Calculate next run
   nextScheduledRun = new Date(Date.now() + PIPELINE_CONFIG.schedulerIntervalMs);

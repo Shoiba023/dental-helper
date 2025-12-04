@@ -100,8 +100,8 @@ app.use((req, res, next) => {
       log("Starting email campaign scheduler...", "email");
       startEmailScheduler();
       
-      // Start email extractor scheduler after server is ready
-      log("Starting email extractor scheduler...", "email");
+      // Start USA Lead Radar - enriches US dental clinic leads every 10 minutes
+      log("Starting USA Lead Radar - collecting, enriching, and syncing US leads...", "usa-radar");
       startEmailExtractorScheduler();
     },
   );

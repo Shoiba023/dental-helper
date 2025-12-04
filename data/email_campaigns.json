@@ -5,7 +5,7 @@
       "name": "Auto Campaign - 12/4/2025",
       "createdAt": "2025-12-04T07:03:19.295Z",
       "isActive": true,
-      "totalSent": 130,
+      "totalSent": 150,
       "totalFailed": 0
     }
   ],
@@ -1179,9 +1179,189 @@
       "campaignId": "campaign_1764831799295_kipqzetql",
       "templateType": "personalized",
       "status": "sent"
+    },
+    {
+      "leadId": 822,
+      "clinicName": "Irvine Spectrum Dental",
+      "email": "irvinespectrumdental@gmail.com",
+      "sentAt": "2025-12-04T19:12:55.675Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 818,
+      "clinicName": "Perfect Smiles California",
+      "email": "perfectsmilescalifornia@gmail.com",
+      "sentAt": "2025-12-04T19:12:56.226Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 816,
+      "clinicName": "StarBrite Dental",
+      "email": "officemanager@eastbaydentist.com",
+      "sentAt": "2025-12-04T19:12:56.746Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 809,
+      "clinicName": "Fremont Family Smiles",
+      "email": "fremontfamilysmiles@gmail.com",
+      "sentAt": "2025-12-04T19:12:57.267Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 800,
+      "clinicName": "McAllister Orthodontics - Fremont",
+      "email": "mymail@mailservice.com",
+      "sentAt": "2025-12-04T19:12:57.837Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 790,
+      "clinicName": "Fremont Dental Group",
+      "email": "info@fremontdentalgroup.com",
+      "sentAt": "2025-12-04T19:12:58.359Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 787,
+      "clinicName": "Alta Dental Group - Chula Vista",
+      "email": "info@altadentalgroup.com",
+      "sentAt": "2025-12-04T19:12:58.879Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 785,
+      "clinicName": "Real Dental Care",
+      "email": "realdentalcare@hotmail.com",
+      "sentAt": "2025-12-04T19:12:59.400Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 782,
+      "clinicName": "Chula Vista Dentistry",
+      "email": "info@chulavistapediatricdentistry.com",
+      "sentAt": "2025-12-04T19:12:59.922Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 764,
+      "clinicName": "Dr. Le Dental Office",
+      "email": "info@drledentaloffice.com",
+      "sentAt": "2025-12-04T19:13:00.443Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 763,
+      "clinicName": "Guru Dentistry -Irvine CA",
+      "email": "drvaniliadds@gmail.com",
+      "sentAt": "2025-12-04T19:15:54.548Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 762,
+      "clinicName": "Blue Brush Dental",
+      "email": "bluebrushdental@gmail.com",
+      "sentAt": "2025-12-04T19:15:55.113Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 760,
+      "clinicName": "Irvine Smiles Dental",
+      "email": "info@irvinesmilesdental.com",
+      "sentAt": "2025-12-04T19:15:55.660Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 758,
+      "clinicName": "Irvine Modern Dentistry",
+      "email": "st@ic1.squarespace.com",
+      "sentAt": "2025-12-04T19:15:56.180Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 757,
+      "clinicName": "Irvine Smile Dentistry",
+      "email": "info@irvinesmiledentistry.com",
+      "sentAt": "2025-12-04T19:15:56.703Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 756,
+      "clinicName": "Sand Canyon Dental",
+      "email": "sandcanyondental16100@gmail.com",
+      "sentAt": "2025-12-04T19:15:57.222Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 755,
+      "clinicName": "Irvine Dental Center",
+      "email": "irvinedentalcenterinc@gmail.com",
+      "sentAt": "2025-12-04T19:15:57.762Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 753,
+      "clinicName": "Serene Dental Center",
+      "email": "office@serenedentalcenter.com",
+      "sentAt": "2025-12-04T19:15:58.281Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 751,
+      "clinicName": "Aava Dental - Top Dentist in Santa Ana",
+      "email": "info@aavadental.com",
+      "sentAt": "2025-12-04T19:15:58.808Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 748,
+      "clinicName": "IVY DENTAL",
+      "email": "st@ic1.squarespace.com",
+      "sentAt": "2025-12-04T19:15:59.326Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
     }
   ],
-  "lastRunAt": "2025-12-04T19:12:55.550Z",
-  "nextRunAt": "2025-12-04T19:12:55.548Z",
-  "isRunning": true
+  "lastRunAt": "2025-12-04T19:15:54.397Z",
+  "nextRunAt": "2025-12-04T19:25:59.825Z",
+  "isRunning": false
 }

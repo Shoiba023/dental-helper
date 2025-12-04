@@ -1304,7 +1304,7 @@ export async function registerRoutes(
       res.json({
         timestamp: new Date().toISOString(),
         success: true,
-        message: "Email extractor scheduler started - will run every 30 minutes",
+        message: "USA Lead Radar started - enriching US dental clinic leads every 10 minutes",
         isRunning: isExtractorSchedulerRunning(),
       });
     } catch (error: any) {
@@ -1396,6 +1396,73 @@ export async function registerRoutes(
     } catch (error: any) {
       console.error("Error cleaning up test data:", error);
       res.status(500).json({ error: error.message || "Failed to clean up test data" });
+    }
+  });
+
+  // ============================================
+  // USA Lead Radar Status Endpoint
+  // ============================================
+  
+  // Get comprehensive USA lead enrichment stats
+  app.get("/api/usa-radar/status", async (_req, res) => {
+    try {
+      const allLeads = await storage.getAllLeads();
+      const status = await getExtractorStatus();
+      
+      // USA-specific stats
+      const usLeads = allLeads.filter(l => {
+        const country = (l.country || l.countryCode || '').toUpperCase();
+        return country === 'US' || country === '' || !country;
+      });
+      
+      const usLeadsWithEmail = usLeads.filter(l => l.email && l.email.trim() !== '').length;
+      const usLeadsWithoutEmail = usLeads.length - usLeadsWithEmail;
+      const usLeadsWithWebsite = usLeads.filter(l => l.website && l.website.trim() !== '').length;
+      const usLeadsSynced = usLeads.filter(l => l.syncStatus === 'synced').length;
+      const usLeadsPending = usLeads.filter(l => l.syncStatus === 'pending').length;
+      const usLeadsFailed = usLeads.filter(l => l.syncStatus === 'failed').length;
+      
+      // Enrichment eligibility
+      const eligibleForEnrichment = usLeads.filter(l => 
+        (!l.email || l.email.trim() === '') &&
+        l.website && l.website.trim() !== '' &&
+        (l.emailRetryCount || 0) < 3 &&
+        l.isDuplicate !== 'true'
+      ).length;
+      
+      res.json({
+        timestamp: new Date().toISOString(),
+        status: "active",
+        message: "USA Lead Radar is active. Collecting, enriching, and syncing US dental clinic leads every 10 minutes.",
+        
+        // Core USA stats
+        totalLeadsUS: usLeads.length,
+        leadsWithEmailUS: usLeadsWithEmail,
+        leadsWithoutEmailUS: usLeadsWithoutEmail,
+        leadsWithWebsiteUS: usLeadsWithWebsite,
+        leadsEligibleForEnrichment: eligibleForEnrichment,
+        
+        // Sync stats
+        leadsSynced: usLeadsSynced,
+        leadsPendingSync: usLeadsPending,
+        leadsFailedSync: usLeadsFailed,
+        
+        // Last run stats
+        lastRunAt: status.lastRunAt,
+        lastRunProcessed: status.lastRunProcessed,
+        lastRunEmailsFound: status.lastRunEmailsFound,
+        
+        // Scheduler info
+        schedulerActive: status.schedulerActive,
+        nextScheduledRun: status.nextScheduledRun,
+        isCurrentlyRunning: status.isRunning,
+        
+        // AI enhancement stats
+        aiStats: status.aiStats,
+      });
+    } catch (error: any) {
+      console.error("Error getting USA radar status:", error);
+      res.status(500).json({ error: error.message || "Failed to get USA radar status" });
     }
   });
 

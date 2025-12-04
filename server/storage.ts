@@ -51,12 +51,13 @@ export interface IStorage {
   checkDuplicate(phone?: string | null, website?: string | null, googleMapsUrl?: string, clinicName?: string): Promise<Lead | undefined>;
   cleanInvalidLeads(): Promise<number>;
   
-  // AI Enhancement methods
+  // AI Enhancement methods - USA Lead Radar
   getLeadsForProcessing(options: {
     needsEmail?: boolean;
     needsScoring?: boolean;
     maxRetries?: number;
     limit?: number;
+    country?: string;  // Filter by country (e.g., "US" for USA leads)
   }): Promise<Lead[]>;
   getAIEnhancementStats(): Promise<AIEnhancementStats>;
   getNonDuplicateLeads(): Promise<Lead[]>;
@@ -632,17 +633,27 @@ export class MemStorage implements IStorage {
     return { ...this.automationSettings };
   }
 
-  // AI Enhancement methods
+  // AI Enhancement methods - USA Lead Radar
   async getLeadsForProcessing(options: {
     needsEmail?: boolean;
     needsScoring?: boolean;
     maxRetries?: number;
     limit?: number;
+    country?: string;  // Filter by country (default: US for USA Lead Radar)
   }): Promise<Lead[]> {
     let filtered = [...this.leads];
     
     // Filter non-duplicates only
     filtered = filtered.filter(l => l.isDuplicate !== 'true');
+    
+    // USA Lead Radar: Filter by country (default to US)
+    const targetCountry = options.country || 'US';
+    filtered = filtered.filter(l => {
+      // Match country or countryCode (case-insensitive)
+      const leadCountry = (l.country || l.countryCode || '').toUpperCase();
+      // Also accept leads without country set (they may be US leads not yet tagged)
+      return leadCountry === targetCountry || leadCountry === '' || !leadCountry;
+    });
     
     // Filter by email extraction needs
     if (options.needsEmail) {

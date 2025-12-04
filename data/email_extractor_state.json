@@ -1,11 +1,11 @@
 {
   "isRunning": true,
-  "lastRunAt": "2025-12-04T19:07:22.748Z",
+  "lastRunAt": "2025-12-04T19:18:18.237Z",
   "lastRunProcessed": 20,
-  "lastRunEmailsFound": 14,
-  "lastRunSynced": 13,
+  "lastRunEmailsFound": 16,
+  "lastRunSynced": 14,
   "lastRunErrors": 0,
-  "totalEmailsExtracted": 225,
+  "totalEmailsExtracted": 241,
   "failedWebsites": {
     "http://www.myfamilydentistirving.com/": {
       "failedAt": "2025-12-04T16:14:42.071Z",
@@ -76,8 +76,12 @@
       "reason": "HTTP 403"
     },
     "https://aavadental.com/riverside-county/": {
-      "failedAt": "2025-12-04T19:05:19.588Z",
+      "failedAt": "2025-12-04T19:21:08.183Z",
       "reason": "HTTP 404"
+    },
+    "https://www.smileboston.com/": {
+      "failedAt": "2025-12-04T19:18:01.139Z",
+      "reason": "HTTP 403"
     }
   }
 }
