@@ -1875,6 +1875,233 @@ export async function registerRoutes(
     }
   });
 
+  // ============================================
+  // Admin Panel Endpoints
+  // ============================================
+  
+  app.get("/api/admin/metrics", async (_req, res) => {
+    try {
+      const { tenantService } = await import("./tenant-service");
+      const metrics = await tenantService.getGlobalMetrics();
+      res.json(metrics);
+    } catch (error: any) {
+      console.error("Error getting admin metrics:", error);
+      res.status(500).json({ error: error.message || "Failed to get admin metrics" });
+    }
+  });
+  
+  app.get("/api/admin/tenants", async (req, res) => {
+    try {
+      const { tenantService } = await import("./tenant-service");
+      const status = req.query.status as string | undefined;
+      const plan = req.query.plan as string | undefined;
+      const tenants = await tenantService.listTenants({ status, plan });
+      res.json({ tenants, count: tenants.length });
+    } catch (error: any) {
+      console.error("Error listing tenants:", error);
+      res.status(500).json({ error: error.message || "Failed to list tenants" });
+    }
+  });
+  
+  app.post("/api/admin/tenants", async (req, res) => {
+    try {
+      const { tenantService } = await import("./tenant-service");
+      const tenant = await tenantService.createTenant(req.body);
+      res.status(201).json(tenant);
+    } catch (error: any) {
+      console.error("Error creating tenant:", error);
+      res.status(400).json({ error: error.message || "Failed to create tenant" });
+    }
+  });
+  
+  app.get("/api/admin/tenants/:tenantId", async (req, res) => {
+    try {
+      const { tenantService } = await import("./tenant-service");
+      const tenant = await tenantService.getTenant(req.params.tenantId);
+      if (!tenant) {
+        return res.status(404).json({ error: "Tenant not found" });
+      }
+      res.json(tenant);
+    } catch (error: any) {
+      console.error("Error getting tenant:", error);
+      res.status(500).json({ error: error.message || "Failed to get tenant" });
+    }
+  });
+  
+  app.patch("/api/admin/tenants/:tenantId", async (req, res) => {
+    try {
+      const { tenantService } = await import("./tenant-service");
+      const tenant = await tenantService.updateTenant(req.params.tenantId, req.body);
+      if (!tenant) {
+        return res.status(404).json({ error: "Tenant not found" });
+      }
+      res.json(tenant);
+    } catch (error: any) {
+      console.error("Error updating tenant:", error);
+      res.status(500).json({ error: error.message || "Failed to update tenant" });
+    }
+  });
+  
+  app.get("/api/admin/tenants/:tenantId/users", async (req, res) => {
+    try {
+      const { tenantService } = await import("./tenant-service");
+      const users = await tenantService.getTenantUsers(req.params.tenantId);
+      res.json({ users, count: users.length });
+    } catch (error: any) {
+      console.error("Error getting tenant users:", error);
+      res.status(500).json({ error: error.message || "Failed to get tenant users" });
+    }
+  });
+  
+  app.post("/api/admin/tenants/:tenantId/users", async (req, res) => {
+    try {
+      const { tenantService } = await import("./tenant-service");
+      const user = await tenantService.addUserToTenant({
+        ...req.body,
+        tenantId: req.params.tenantId,
+      });
+      res.status(201).json(user);
+    } catch (error: any) {
+      console.error("Error adding user to tenant:", error);
+      res.status(400).json({ error: error.message || "Failed to add user" });
+    }
+  });
+  
+  app.get("/api/admin/tenants/:tenantId/locations", async (req, res) => {
+    try {
+      const { tenantService } = await import("./tenant-service");
+      const locations = await tenantService.getTenantLocations(req.params.tenantId);
+      res.json({ locations, count: locations.length });
+    } catch (error: any) {
+      console.error("Error getting tenant locations:", error);
+      res.status(500).json({ error: error.message || "Failed to get tenant locations" });
+    }
+  });
+  
+  app.post("/api/admin/tenants/:tenantId/upgrade", async (req, res) => {
+    try {
+      const { tenantService } = await import("./tenant-service");
+      const { plan } = req.body;
+      const tenant = await tenantService.upgradePlan(req.params.tenantId, plan);
+      if (!tenant) {
+        return res.status(404).json({ error: "Tenant not found" });
+      }
+      res.json(tenant);
+    } catch (error: any) {
+      console.error("Error upgrading tenant plan:", error);
+      res.status(500).json({ error: error.message || "Failed to upgrade plan" });
+    }
+  });
+  
+  // Rate limit stats endpoint
+  app.get("/api/admin/rate-limits", async (_req, res) => {
+    try {
+      const { rateLimiter } = await import("./rate-limiter");
+      const stats = rateLimiter.getStats();
+      res.json(stats);
+    } catch (error: any) {
+      console.error("Error getting rate limit stats:", error);
+      res.status(500).json({ error: error.message || "Failed to get rate limit stats" });
+    }
+  });
+
+  // ============================================
+  // Lead Rules Engine Endpoints
+  // ============================================
+  
+  app.get("/api/rules", async (_req, res) => {
+    try {
+      const { leadRulesEngine } = await import("./lead-rules-engine");
+      const rules = leadRulesEngine.getRules();
+      res.json({ rules, count: rules.length });
+    } catch (error: any) {
+      console.error("Error getting rules:", error);
+      res.status(500).json({ error: error.message || "Failed to get rules" });
+    }
+  });
+  
+  app.post("/api/rules", async (req, res) => {
+    try {
+      const { leadRulesEngine } = await import("./lead-rules-engine");
+      const rule = leadRulesEngine.createRule(req.body);
+      res.status(201).json(rule);
+    } catch (error: any) {
+      console.error("Error creating rule:", error);
+      res.status(400).json({ error: error.message || "Failed to create rule" });
+    }
+  });
+  
+  app.patch("/api/rules/:ruleId", async (req, res) => {
+    try {
+      const { leadRulesEngine } = await import("./lead-rules-engine");
+      const rule = leadRulesEngine.updateRule(req.params.ruleId, req.body);
+      if (!rule) {
+        return res.status(404).json({ error: "Rule not found" });
+      }
+      res.json(rule);
+    } catch (error: any) {
+      console.error("Error updating rule:", error);
+      res.status(500).json({ error: error.message || "Failed to update rule" });
+    }
+  });
+  
+  app.delete("/api/rules/:ruleId", async (req, res) => {
+    try {
+      const { leadRulesEngine } = await import("./lead-rules-engine");
+      const success = leadRulesEngine.deleteRule(req.params.ruleId);
+      if (!success) {
+        return res.status(404).json({ error: "Rule not found" });
+      }
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error("Error deleting rule:", error);
+      res.status(500).json({ error: error.message || "Failed to delete rule" });
+    }
+  });
+  
+  app.get("/api/rules/stats", async (_req, res) => {
+    try {
+      const { leadRulesEngine } = await import("./lead-rules-engine");
+      const stats = leadRulesEngine.getStats();
+      res.json(stats);
+    } catch (error: any) {
+      console.error("Error getting rules stats:", error);
+      res.status(500).json({ error: error.message || "Failed to get rules stats" });
+    }
+  });
+  
+  // Fraud Alerts Endpoints
+  app.get("/api/alerts", async (req, res) => {
+    try {
+      const { leadRulesEngine } = await import("./lead-rules-engine");
+      const isResolved = req.query.resolved === "true" ? true : 
+                         req.query.resolved === "false" ? false : undefined;
+      const severity = req.query.severity as string | undefined;
+      const alertType = req.query.type as string | undefined;
+      
+      const alerts = leadRulesEngine.getAlerts({ isResolved, severity, alertType });
+      res.json({ alerts, count: alerts.length });
+    } catch (error: any) {
+      console.error("Error getting alerts:", error);
+      res.status(500).json({ error: error.message || "Failed to get alerts" });
+    }
+  });
+  
+  app.post("/api/alerts/:alertId/resolve", async (req, res) => {
+    try {
+      const { leadRulesEngine } = await import("./lead-rules-engine");
+      const { resolvedBy } = req.body;
+      const alert = leadRulesEngine.resolveAlert(req.params.alertId, resolvedBy || "system");
+      if (!alert) {
+        return res.status(404).json({ error: "Alert not found" });
+      }
+      res.json(alert);
+    } catch (error: any) {
+      console.error("Error resolving alert:", error);
+      res.status(500).json({ error: error.message || "Failed to resolve alert" });
+    }
+  });
+
   return httpServer;
 }
 

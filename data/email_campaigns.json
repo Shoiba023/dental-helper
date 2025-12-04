@@ -5,7 +5,7 @@
       "name": "Auto Campaign - 12/4/2025",
       "createdAt": "2025-12-04T07:03:19.295Z",
       "isActive": true,
-      "totalSent": 70,
+      "totalSent": 100,
       "totalFailed": 0
     }
   ],
@@ -639,9 +639,279 @@
       "campaignId": "campaign_1764831799295_kipqzetql",
       "templateType": "personalized",
       "status": "sent"
+    },
+    {
+      "leadId": 1081,
+      "clinicName": "Sunnymead Village Dental Group",
+      "email": "fe@ure.flag.mappy.kml",
+      "sentAt": "2025-12-04T18:19:30.177Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1080,
+      "clinicName": "Moreno Valley Modern Dentistry",
+      "email": "pdsd@alayer.currentpage.web",
+      "sentAt": "2025-12-04T18:19:30.750Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1078,
+      "clinicName": "Sunnymead Ranch Dental Center",
+      "email": "sunnymeadranchdental@gmail.com",
+      "sentAt": "2025-12-04T18:19:31.300Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1077,
+      "clinicName": "Moreno Valley Dentist",
+      "email": "admin@morenavalleydentist.com",
+      "sentAt": "2025-12-04T18:19:31.820Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1076,
+      "clinicName": "Sunnymead Dental Group",
+      "email": "sunnymeaddentalgroup@gmail.com",
+      "sentAt": "2025-12-04T18:19:32.373Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1075,
+      "clinicName": "Moreno Valley Dental Care",
+      "email": "th@persists.please",
+      "sentAt": "2025-12-04T18:19:32.909Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1074,
+      "clinicName": "1800 Emergency Dentist Moreno Valley 24 Hour",
+      "email": "cookied@abase.org",
+      "sentAt": "2025-12-04T18:19:33.438Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1072,
+      "clinicName": "Precision Family Dentistry of Modesto - Spencer Weed DDS",
+      "email": "your@email.com",
+      "sentAt": "2025-12-04T18:19:33.966Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1070,
+      "clinicName": "Golden Valley Health Centers—Dental Clinic",
+      "email": "web_careers@gvhc.org",
+      "sentAt": "2025-12-04T18:19:34.485Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1069,
+      "clinicName": "Great Smiles Dental",
+      "email": "gre@smilesdental.com",
+      "sentAt": "2025-12-04T18:19:35.003Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1068,
+      "clinicName": "Greater Modesto Dental Implant & Oral Surgery Center",
+      "email": "gre@ermodestooralsurgery.com",
+      "sentAt": "2025-12-04T18:23:47.240Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1067,
+      "clinicName": "Bright Now! Dental & Orthodontics - Modesto, CA",
+      "email": "next-api.p@ientprism.com",
+      "sentAt": "2025-12-04T18:23:47.815Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1066,
+      "clinicName": "Modesto Lux Dental",
+      "email": "smile@modestoluxdental.com",
+      "sentAt": "2025-12-04T18:23:48.365Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1065,
+      "clinicName": "Modesto Dental Studio",
+      "email": "info@dentalstudioca.com",
+      "sentAt": "2025-12-04T18:23:48.899Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1064,
+      "clinicName": "Gleam Dentistry",
+      "email": "info@gleamdds.com",
+      "sentAt": "2025-12-04T18:23:49.434Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1062,
+      "clinicName": "ProSmile Family Dental Care Modesto",
+      "email": "info@prosmilefamilydental.com",
+      "sentAt": "2025-12-04T18:23:49.951Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1061,
+      "clinicName": "City Family Dental & Implant Centre",
+      "email": "u0022manager@cityfamdental.com",
+      "sentAt": "2025-12-04T18:23:50.473Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1059,
+      "clinicName": "Wayne T. Yee, DDS",
+      "email": "appointments@drwayneyee.com",
+      "sentAt": "2025-12-04T18:23:51.013Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1058,
+      "clinicName": "Downey Park Family Dentistry",
+      "email": "office@downeyparkfamilydental.com",
+      "sentAt": "2025-12-04T18:23:51.530Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1054,
+      "clinicName": "Comfort Dental Care",
+      "email": "info@themodestodentist.com",
+      "sentAt": "2025-12-04T18:23:52.068Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1050,
+      "clinicName": "Gill Family Dentistry",
+      "email": "support@masclientes.com",
+      "sentAt": "2025-12-04T18:33:53.235Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1049,
+      "clinicName": "Smiles West Dental & Orthodontics - San Bernardino",
+      "email": "itemd@aobject.name",
+      "sentAt": "2025-12-04T18:33:53.789Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1045,
+      "clinicName": "Southland Dental Group: Antoine Sourialle, DDS, Inc",
+      "email": "southlanddental@aol.com",
+      "sentAt": "2025-12-04T18:33:54.308Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1032,
+      "clinicName": "Always There Dental Care",
+      "email": "info@alwaystheredentalcare.com",
+      "sentAt": "2025-12-04T18:33:54.829Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1025,
+      "clinicName": "EaDo Family Dental",
+      "email": "api.wh@sapp.com",
+      "sentAt": "2025-12-04T18:33:55.355Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1022,
+      "clinicName": "Austin City Dental, Steven D. Cook DDS",
+      "email": "info@austincitydental.com",
+      "sentAt": "2025-12-04T18:33:55.911Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1003,
+      "clinicName": "Teeth Whitening Lab Long Beach",
+      "email": "teethwhiteninglablongbeach@gmail.com",
+      "sentAt": "2025-12-04T18:33:56.456Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1002,
+      "clinicName": "Dr. Will Grella DDS",
+      "email": "hellop@ient.tab32.com",
+      "sentAt": "2025-12-04T18:33:56.982Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 997,
+      "clinicName": "El Dorado Dental Center",
+      "email": "eldoradodentalcenter@gmail.com",
+      "sentAt": "2025-12-04T18:33:57.507Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 991,
+      "clinicName": "Smile Pathway Dental",
+      "email": "smilepathwaydental@gmail.com",
+      "sentAt": "2025-12-04T18:33:58.036Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
     }
   ],
-  "lastRunAt": "2025-12-04T18:09:24.478Z",
-  "nextRunAt": "2025-12-04T18:19:30.061Z",
+  "lastRunAt": "2025-12-04T18:33:52.720Z",
+  "nextRunAt": "2025-12-04T18:43:58.537Z",
   "isRunning": false
 }
