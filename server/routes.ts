@@ -1553,6 +1553,328 @@ export async function registerRoutes(
     }
   });
 
+  // ============================================
+  // Analytics Endpoints
+  // ============================================
+  
+  app.get("/api/analytics/summary", async (_req, res) => {
+    try {
+      const { getAnalyticsSummary } = await import("./analytics");
+      const summary = await getAnalyticsSummary();
+      res.json(summary);
+    } catch (error: any) {
+      console.error("Error getting analytics summary:", error);
+      res.status(500).json({ error: error.message || "Failed to get analytics summary" });
+    }
+  });
+  
+  app.get("/api/analytics/timeseries", async (req, res) => {
+    try {
+      const { getAnalyticsTimeseries } = await import("./analytics");
+      const period = (req.query.period as "daily" | "weekly" | "monthly") || "daily";
+      const days = parseInt(req.query.days as string) || 30;
+      const timeseries = await getAnalyticsTimeseries(period, days);
+      res.json(timeseries);
+    } catch (error: any) {
+      console.error("Error getting analytics timeseries:", error);
+      res.status(500).json({ error: error.message || "Failed to get analytics timeseries" });
+    }
+  });
+  
+  app.get("/api/analytics/funnel", async (_req, res) => {
+    try {
+      const { getConversionFunnel } = await import("./analytics");
+      const funnel = await getConversionFunnel();
+      res.json({ timestamp: new Date().toISOString(), stages: funnel });
+    } catch (error: any) {
+      console.error("Error getting conversion funnel:", error);
+      res.status(500).json({ error: error.message || "Failed to get conversion funnel" });
+    }
+  });
+  
+  app.get("/api/analytics/cities", async (_req, res) => {
+    try {
+      const { getLeadsByCity } = await import("./analytics");
+      const cities = await getLeadsByCity();
+      res.json({ timestamp: new Date().toISOString(), cities });
+    } catch (error: any) {
+      console.error("Error getting city analytics:", error);
+      res.status(500).json({ error: error.message || "Failed to get city analytics" });
+    }
+  });
+
+  // ============================================
+  // Demo Booking Endpoints
+  // ============================================
+  
+  app.post("/api/demo/book", async (req, res) => {
+    try {
+      const { practiceName, contactName, email, phone, practiceType, preferredDate, preferredTime, notes } = req.body;
+      
+      if (!practiceName || !contactName || !email || !practiceType || !preferredDate || !preferredTime) {
+        return res.status(400).json({ error: "Missing required fields" });
+      }
+      
+      const demoRequest = {
+        id: `demo_${Date.now()}`,
+        practiceName,
+        contactName,
+        email,
+        phone,
+        practiceType,
+        preferredDate,
+        preferredTime,
+        notes,
+        createdAt: new Date().toISOString(),
+        status: "pending",
+      };
+      
+      console.log("[DEMO] New demo booking request:", JSON.stringify(demoRequest, null, 2));
+      
+      res.json({
+        success: true,
+        message: "Demo booked successfully",
+        demoId: demoRequest.id,
+        scheduledFor: `${preferredDate} at ${preferredTime}`,
+      });
+    } catch (error: any) {
+      console.error("Error booking demo:", error);
+      res.status(500).json({ error: error.message || "Failed to book demo" });
+    }
+  });
+
+  // ============================================
+  // Nurture Campaign Endpoints
+  // ============================================
+  
+  app.get("/api/campaigns", async (_req, res) => {
+    try {
+      const { getAvailableCampaigns, getAllNurtureStates } = await import("./nurture-campaign");
+      const campaigns = getAvailableCampaigns();
+      const states = getAllNurtureStates();
+      
+      res.json({
+        timestamp: new Date().toISOString(),
+        campaigns,
+        activeNurtures: states.filter(s => !s.stopped && !s.completed).length,
+        completedNurtures: states.filter(s => s.completed).length,
+      });
+    } catch (error: any) {
+      console.error("Error getting campaigns:", error);
+      res.status(500).json({ error: error.message || "Failed to get campaigns" });
+    }
+  });
+  
+  app.post("/api/campaigns/start", async (req, res) => {
+    try {
+      const { leadId, campaignId } = req.body;
+      
+      if (!leadId) {
+        return res.status(400).json({ error: "leadId is required" });
+      }
+      
+      const { startNurtureCampaign } = await import("./nurture-campaign");
+      const state = startNurtureCampaign(leadId, campaignId);
+      
+      res.json({
+        success: true,
+        message: "Nurture campaign started",
+        state,
+      });
+    } catch (error: any) {
+      console.error("Error starting campaign:", error);
+      res.status(500).json({ error: error.message || "Failed to start campaign" });
+    }
+  });
+  
+  app.post("/api/campaigns/stop", async (req, res) => {
+    try {
+      const { leadId } = req.body;
+      
+      if (!leadId) {
+        return res.status(400).json({ error: "leadId is required" });
+      }
+      
+      const { stopNurtureCampaign } = await import("./nurture-campaign");
+      const stopped = stopNurtureCampaign(leadId);
+      
+      res.json({
+        success: stopped,
+        message: stopped ? "Campaign stopped" : "No active campaign found",
+      });
+    } catch (error: any) {
+      console.error("Error stopping campaign:", error);
+      res.status(500).json({ error: error.message || "Failed to stop campaign" });
+    }
+  });
+  
+  app.post("/api/campaigns/process", async (_req, res) => {
+    try {
+      const { processNurtureCampaigns } = await import("./nurture-campaign");
+      const result = await processNurtureCampaigns();
+      
+      res.json({
+        timestamp: new Date().toISOString(),
+        ...result,
+      });
+    } catch (error: any) {
+      console.error("Error processing campaigns:", error);
+      res.status(500).json({ error: error.message || "Failed to process campaigns" });
+    }
+  });
+
+  // ============================================
+  // SMS Templates Endpoints
+  // ============================================
+  
+  app.get("/api/sms/templates", async (_req, res) => {
+    try {
+      const { SMS_TEMPLATES, MESSENGER_TEMPLATES } = await import("./sms-templates");
+      res.json({
+        sms: SMS_TEMPLATES,
+        messenger: MESSENGER_TEMPLATES,
+      });
+    } catch (error: any) {
+      console.error("Error getting SMS templates:", error);
+      res.status(500).json({ error: error.message || "Failed to get templates" });
+    }
+  });
+
+  // ============================================
+  // Billing Endpoints
+  // ============================================
+  
+  app.get("/api/billing/plans", async (_req, res) => {
+    try {
+      const { getAllPlans } = await import("./billing");
+      const plans = getAllPlans();
+      res.json({ plans });
+    } catch (error: any) {
+      console.error("Error getting plans:", error);
+      res.status(500).json({ error: error.message || "Failed to get plans" });
+    }
+  });
+  
+  app.post("/api/billing/checkout", async (req, res) => {
+    try {
+      const { planId, tenantId } = req.body;
+      
+      if (!planId || !tenantId) {
+        return res.status(400).json({ error: "planId and tenantId are required" });
+      }
+      
+      const { createCheckoutSession } = await import("./billing");
+      const successUrl = `${req.protocol}://${req.get("host")}/billing/success`;
+      const cancelUrl = `${req.protocol}://${req.get("host")}/pricing`;
+      
+      const session = await createCheckoutSession(planId, tenantId, successUrl, cancelUrl);
+      
+      res.json({
+        success: true,
+        checkoutUrl: session.url,
+        sessionId: session.id,
+      });
+    } catch (error: any) {
+      console.error("Error creating checkout session:", error);
+      res.status(500).json({ error: error.message || "Failed to create checkout session" });
+    }
+  });
+  
+  app.get("/api/billing/subscription/:tenantId", async (req, res) => {
+    try {
+      const { getSubscription } = await import("./billing");
+      const subscription = await getSubscription(req.params.tenantId);
+      
+      if (!subscription) {
+        return res.status(404).json({ error: "No subscription found" });
+      }
+      
+      res.json({ subscription });
+    } catch (error: any) {
+      console.error("Error getting subscription:", error);
+      res.status(500).json({ error: error.message || "Failed to get subscription" });
+    }
+  });
+  
+  app.post("/api/billing/subscription/create", async (req, res) => {
+    try {
+      const { tenantId, planId, trialDays } = req.body;
+      
+      if (!tenantId || !planId) {
+        return res.status(400).json({ error: "tenantId and planId are required" });
+      }
+      
+      const { createSubscription } = await import("./billing");
+      const subscription = await createSubscription(tenantId, planId, trialDays);
+      
+      res.json({
+        success: true,
+        subscription,
+      });
+    } catch (error: any) {
+      console.error("Error creating subscription:", error);
+      res.status(500).json({ error: error.message || "Failed to create subscription" });
+    }
+  });
+  
+  app.post("/api/billing/subscription/cancel", async (req, res) => {
+    try {
+      const { tenantId, atPeriodEnd } = req.body;
+      
+      if (!tenantId) {
+        return res.status(400).json({ error: "tenantId is required" });
+      }
+      
+      const { cancelSubscription } = await import("./billing");
+      const subscription = await cancelSubscription(tenantId, atPeriodEnd);
+      
+      if (!subscription) {
+        return res.status(404).json({ error: "No subscription found" });
+      }
+      
+      res.json({
+        success: true,
+        subscription,
+      });
+    } catch (error: any) {
+      console.error("Error canceling subscription:", error);
+      res.status(500).json({ error: error.message || "Failed to cancel subscription" });
+    }
+  });
+  
+  app.post("/api/billing/portal", async (req, res) => {
+    try {
+      const { tenantId } = req.body;
+      
+      if (!tenantId) {
+        return res.status(400).json({ error: "tenantId is required" });
+      }
+      
+      const { createBillingPortalSession } = await import("./billing");
+      const returnUrl = `${req.protocol}://${req.get("host")}/dashboard`;
+      const session = await createBillingPortalSession(tenantId, returnUrl);
+      
+      res.json({
+        success: true,
+        portalUrl: session.url,
+      });
+    } catch (error: any) {
+      console.error("Error creating billing portal session:", error);
+      res.status(500).json({ error: error.message || "Failed to create portal session" });
+    }
+  });
+  
+  app.post("/api/billing/webhook", async (req, res) => {
+    try {
+      const { handleWebhookEvent } = await import("./billing");
+      await handleWebhookEvent(req.body);
+      res.json({ received: true });
+    } catch (error: any) {
+      console.error("Error handling webhook:", error);
+      res.status(400).json({ error: error.message || "Webhook handling failed" });
+    }
+  });
+
   return httpServer;
 }
 

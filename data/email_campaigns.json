@@ -5,7 +5,7 @@
       "name": "Auto Campaign - 12/4/2025",
       "createdAt": "2025-12-04T07:03:19.295Z",
       "isActive": true,
-      "totalSent": 30,
+      "totalSent": 70,
       "totalFailed": 0
     }
   ],
@@ -279,9 +279,369 @@
       "campaignId": "campaign_1764831799295_kipqzetql",
       "templateType": "personalized",
       "status": "sent"
+    },
+    {
+      "leadId": 1132,
+      "clinicName": "Saw Mill Dental of Yonkers",
+      "email": "immedi@ely.made",
+      "sentAt": "2025-12-04T17:41:55.686Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1131,
+      "clinicName": "Yonkers Avenue Dental Affiliated with The Smilist Dental",
+      "email": "formcraft-d@epicker.ui",
+      "sentAt": "2025-12-04T17:41:56.205Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1130,
+      "clinicName": "Park Avenue Smiles",
+      "email": "cre@ivecommons.org",
+      "sentAt": "2025-12-04T17:41:56.770Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1129,
+      "clinicName": "Central Park Dental",
+      "email": "fonts.gst@ic.com",
+      "sentAt": "2025-12-04T17:41:57.294Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1128,
+      "clinicName": "Comprehensive Community Health Centers - CCHC Glendale",
+      "email": "__g@racker.apply",
+      "sentAt": "2025-12-04T17:41:57.817Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1127,
+      "clinicName": "Russel Jacinto, DMD, Inc.",
+      "email": "user@domain.com",
+      "sentAt": "2025-12-04T17:41:58.357Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1126,
+      "clinicName": "Glendale Family Dentistry",
+      "email": "support@glendalefamilydentistry.com",
+      "sentAt": "2025-12-04T17:41:58.890Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1125,
+      "clinicName": "DNA Dental Studio",
+      "email": "dnadentalstudio@gmail.com",
+      "sentAt": "2025-12-04T17:41:59.413Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1124,
+      "clinicName": "AZ Family Dental - Glendale",
+      "email": "info@azfd.com",
+      "sentAt": "2025-12-04T17:41:59.947Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1123,
+      "clinicName": "California Dental Group",
+      "email": "form@-gallery.et",
+      "sentAt": "2025-12-04T17:42:00.485Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1122,
+      "clinicName": "Helping Hand Dental Clinic",
+      "email": "office@helpinghanddentalclinic.com",
+      "sentAt": "2025-12-04T17:49:13.500Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1121,
+      "clinicName": "Glendale Dental Wellness",
+      "email": "info@glendalecosmeticdentist.com",
+      "sentAt": "2025-12-04T17:49:14.028Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1120,
+      "clinicName": "Ryan Candelora, DDS & Charles Kim, DDS - Glendale Dentist",
+      "email": "navbar-st@ic-top.navbar",
+      "sentAt": "2025-12-04T17:49:14.590Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1119,
+      "clinicName": "Glendale Dental Arts",
+      "email": "glendaledentalarts@yahoo.com",
+      "sentAt": "2025-12-04T17:49:15.145Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1118,
+      "clinicName": "Pacific Dental Care",
+      "email": "info@pacificdentalcare.org",
+      "sentAt": "2025-12-04T17:49:15.877Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1116,
+      "clinicName": "Dental Care Studios",
+      "email": "website@dentalcarestudios.com",
+      "sentAt": "2025-12-04T17:49:16.405Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1114,
+      "clinicName": "North Brand Dental",
+      "email": "wp-block-l@est-posts.is",
+      "sentAt": "2025-12-04T17:49:16.946Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1113,
+      "clinicName": "Dentists of Glendale",
+      "email": "adobed@alayer.push",
+      "sentAt": "2025-12-04T17:49:17.465Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1112,
+      "clinicName": "Glendale Family Dental Care, Dr. Simon Wong, Dr. Lloyd Turner",
+      "email": "calstatedental@yahoo.com",
+      "sentAt": "2025-12-04T17:49:18.006Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1111,
+      "clinicName": "Lakeshore Family Dentistry - Glendale",
+      "email": "wh@soever.by",
+      "sentAt": "2025-12-04T17:49:18.567Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1109,
+      "clinicName": "Glendale Dental",
+      "email": "itemd@aobject.url",
+      "sentAt": "2025-12-04T17:59:19.214Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1107,
+      "clinicName": "WinningSmiles Custom Dentistry & Implant Center",
+      "email": "info@winningsmiles.net",
+      "sentAt": "2025-12-04T17:59:19.735Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1105,
+      "clinicName": "Dental World",
+      "email": "dentalworld11@gmail.com",
+      "sentAt": "2025-12-04T17:59:20.298Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1104,
+      "clinicName": "Bright Now! Dental & Orthodontics - Fontana, CA",
+      "email": "office-r@ings.rating",
+      "sentAt": "2025-12-04T17:59:20.819Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1102,
+      "clinicName": "Sierra Parkway Dental Care",
+      "email": "tep@waktu.ini",
+      "sentAt": "2025-12-04T17:59:21.360Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1101,
+      "clinicName": "Sierra Lakes Dental Group and Orthodontics",
+      "email": "adobed@alayer.push",
+      "sentAt": "2025-12-04T17:59:21.894Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1100,
+      "clinicName": "Gurz Family Dental",
+      "email": "btn-flo@ing.btn",
+      "sentAt": "2025-12-04T17:59:22.414Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1099,
+      "clinicName": "Smile Studio Fontana | Dentist in Fontana",
+      "email": "navig@or.useragent.match",
+      "sentAt": "2025-12-04T17:59:22.935Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1098,
+      "clinicName": "Dentists of Fontana",
+      "email": "feel@ease.shout",
+      "sentAt": "2025-12-04T17:59:23.455Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1097,
+      "clinicName": "Smile Care Family Dental",
+      "email": "scdentalfontana@gmail.com",
+      "sentAt": "2025-12-04T17:59:23.976Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1096,
+      "clinicName": "Southridge Dental Group",
+      "email": "dentistfontana@gmail.com",
+      "sentAt": "2025-12-04T18:09:24.657Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1094,
+      "clinicName": "New image dental",
+      "email": "newimagedentalgroup@yahoo.com",
+      "sentAt": "2025-12-04T18:09:25.255Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1093,
+      "clinicName": "Trio Dental Care",
+      "email": "uabb-cre@ive-menu.sub",
+      "sentAt": "2025-12-04T18:09:25.778Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1092,
+      "clinicName": "Fontana Dental Care - Young Kwun Kim, DDS",
+      "email": "info@fontanadentalcareca.com",
+      "sentAt": "2025-12-04T18:09:26.308Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1091,
+      "clinicName": "Fontana Dental Clinic",
+      "email": "and@ease.my",
+      "sentAt": "2025-12-04T18:09:26.836Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1089,
+      "clinicName": "West Coast Dental of Moreno Valley",
+      "email": "icp@ronchat.init",
+      "sentAt": "2025-12-04T18:09:27.357Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1087,
+      "clinicName": "Stoneridge Dental Group",
+      "email": "adobed@alayer.push",
+      "sentAt": "2025-12-04T18:09:27.950Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1086,
+      "clinicName": "Moreno Beach Dental",
+      "email": "hjhawar1@gmail.com",
+      "sentAt": "2025-12-04T18:09:28.495Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1083,
+      "clinicName": "Bright Now! Dental & Orthodontics - Moreno Valley, CA",
+      "email": "office-r@ings.rating",
+      "sentAt": "2025-12-04T18:09:29.017Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1082,
+      "clinicName": "Smile Dental",
+      "email": "gre@work.great",
+      "sentAt": "2025-12-04T18:09:29.561Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
     }
   ],
-  "lastRunAt": "2025-12-04T17:31:49.612Z",
-  "nextRunAt": "2025-12-04T17:41:55.607Z",
+  "lastRunAt": "2025-12-04T18:09:24.478Z",
+  "nextRunAt": "2025-12-04T18:19:30.061Z",
   "isRunning": false
 }

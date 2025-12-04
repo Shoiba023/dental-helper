@@ -1,11 +1,11 @@
 {
   "isRunning": true,
-  "lastRunAt": "2025-12-04T17:37:13.731Z",
+  "lastRunAt": "2025-12-04T18:08:13.407Z",
   "lastRunProcessed": 20,
-  "lastRunEmailsFound": 0,
-  "lastRunSynced": 0,
+  "lastRunEmailsFound": 6,
+  "lastRunSynced": 4,
   "lastRunErrors": 0,
-  "totalEmailsExtracted": 118,
+  "totalEmailsExtracted": 122,
   "failedWebsites": {
     "http://www.myfamilydentistirving.com/": {
       "failedAt": "2025-12-04T16:14:42.071Z",
@@ -16,7 +16,7 @@
       "reason": "HTTP 403"
     },
     "https://www.wburgdental.com/": {
-      "failedAt": "2025-12-04T17:35:27.757Z",
+      "failedAt": "2025-12-04T18:07:22.206Z",
       "reason": "fetch failed"
     },
     "http://www.ivydental.com/": {
@@ -44,19 +44,19 @@
       "reason": "Timeout"
     },
     "https://www.nuviasmiles.com/locations/dental-implants-austin-texas?o_source=Organic&o_medium=Website&o_campaign=GMB&o_term=Austin": {
-      "failedAt": "2025-12-04T17:36:06.169Z",
+      "failedAt": "2025-12-04T17:57:44.865Z",
       "reason": "HTTP 403"
     },
     "https://www.uptowncharlottesmiles.com/": {
-      "failedAt": "2025-12-04T17:36:40.273Z",
+      "failedAt": "2025-12-04T17:58:18.353Z",
       "reason": "HTTP 403"
     },
     "https://www.mydentalctr.com/": {
-      "failedAt": "2025-12-04T17:38:41.995Z",
+      "failedAt": "2025-12-04T17:59:43.107Z",
       "reason": "HTTP 403"
     },
     "https://www.dentalcenterofnorthiowa.com/": {
-      "failedAt": "2025-12-04T17:31:29.294Z",
+      "failedAt": "2025-12-04T18:00:55.585Z",
       "reason": "HTTP 403"
     }
   }
