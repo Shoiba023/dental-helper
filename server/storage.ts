@@ -450,6 +450,45 @@ export class MemStorage implements IStorage {
       // Sync fields
       syncStatus: data.syncStatus !== undefined ? data.syncStatus : existingLead.syncStatus,
       syncError: data.syncError !== undefined ? data.syncError : existingLead.syncError,
+      // Email Extraction Tracking (Genius Engine)
+      hasValidEmail: data.hasValidEmail !== undefined ? data.hasValidEmail : existingLead.hasValidEmail,
+      lastEmailExtractionTime: data.lastEmailExtractionTime !== undefined ? data.lastEmailExtractionTime : existingLead.lastEmailExtractionTime,
+      emailExtractionSource: data.emailExtractionSource !== undefined ? data.emailExtractionSource : existingLead.emailExtractionSource,
+      // Email Campaign Tracking (Genius Engine)
+      lastEmailedAt: data.lastEmailedAt !== undefined ? data.lastEmailedAt : existingLead.lastEmailedAt,
+      emailSequenceNumber: data.emailSequenceNumber !== undefined ? data.emailSequenceNumber : existingLead.emailSequenceNumber,
+      emailOptOut: data.emailOptOut !== undefined ? data.emailOptOut : existingLead.emailOptOut,
+      // Phone formatting and country fields
+      countryCode: data.countryCode !== undefined ? data.countryCode : existingLead.countryCode,
+      phoneFormatted: data.phoneFormatted !== undefined ? data.phoneFormatted : existingLead.phoneFormatted,
+      // AI Email Classification fields
+      aiEmailAuthScore: data.aiEmailAuthScore !== undefined ? data.aiEmailAuthScore : existingLead.aiEmailAuthScore,
+      aiEmailDeliverabilityScore: data.aiEmailDeliverabilityScore !== undefined ? data.aiEmailDeliverabilityScore : existingLead.aiEmailDeliverabilityScore,
+      aiEmailFraudRisk: data.aiEmailFraudRisk !== undefined ? data.aiEmailFraudRisk : existingLead.aiEmailFraudRisk,
+      aiEmailType: data.aiEmailType !== undefined ? data.aiEmailType : existingLead.aiEmailType,
+      aiEmailDomain: data.aiEmailDomain !== undefined ? data.aiEmailDomain : existingLead.aiEmailDomain,
+      aiEmailConfidence: data.aiEmailConfidence !== undefined ? data.aiEmailConfidence : existingLead.aiEmailConfidence,
+      aiEmailPersonal: data.aiEmailPersonal !== undefined ? data.aiEmailPersonal : existingLead.aiEmailPersonal,
+      aiEmailDisposable: data.aiEmailDisposable !== undefined ? data.aiEmailDisposable : existingLead.aiEmailDisposable,
+      aiEmailCatchAll: data.aiEmailCatchAll !== undefined ? data.aiEmailCatchAll : existingLead.aiEmailCatchAll,
+      // AI Lead Scoring fields
+      aiLeadScore: data.aiLeadScore !== undefined ? data.aiLeadScore : existingLead.aiLeadScore,
+      aiLeadTier: data.aiLeadTier !== undefined ? data.aiLeadTier : existingLead.aiLeadTier,
+      aiLeadNotes: data.aiLeadNotes !== undefined ? data.aiLeadNotes : existingLead.aiLeadNotes,
+      // Duplicate detection v2 fields
+      duplicateClusterId: data.duplicateClusterId !== undefined ? data.duplicateClusterId : existingLead.duplicateClusterId,
+      duplicateConfidence: data.duplicateConfidence !== undefined ? data.duplicateConfidence : existingLead.duplicateConfidence,
+      duplicateMergedFrom: data.duplicateMergedFrom !== undefined ? data.duplicateMergedFrom : existingLead.duplicateMergedFrom,
+      // AI Enrichment fields
+      enrichmentStatus: data.enrichmentStatus !== undefined ? data.enrichmentStatus : existingLead.enrichmentStatus,
+      enrichmentPhase: data.enrichmentPhase !== undefined ? data.enrichmentPhase : existingLead.enrichmentPhase,
+      enrichmentScore: data.enrichmentScore !== undefined ? data.enrichmentScore : existingLead.enrichmentScore,
+      enrichmentLastRun: data.enrichmentLastRun !== undefined ? data.enrichmentLastRun : existingLead.enrichmentLastRun,
+      // Lead tier and campaign fields
+      tier: data.tier !== undefined ? data.tier : existingLead.tier,
+      fraudAlertType: data.fraudAlertType !== undefined ? data.fraudAlertType : existingLead.fraudAlertType,
+      fraudAlertSeverity: data.fraudAlertSeverity !== undefined ? data.fraudAlertSeverity : existingLead.fraudAlertSeverity,
+      tags: data.tags !== undefined ? data.tags : existingLead.tags,
     };
 
     this.leads[index] = updatedLead;
