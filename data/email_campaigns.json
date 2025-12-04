@@ -5,7 +5,7 @@
       "name": "Auto Campaign - 12/4/2025",
       "createdAt": "2025-12-04T07:03:19.295Z",
       "isActive": true,
-      "totalSent": 160,
+      "totalSent": 180,
       "totalFailed": 0
     }
   ],
@@ -1449,9 +1449,189 @@
       "campaignId": "campaign_1764831799295_kipqzetql",
       "templateType": "personalized",
       "status": "sent"
+    },
+    {
+      "leadId": 1034,
+      "clinicName": "Sheldon M. Chumir Health Centre",
+      "email": "feedback@myhealth.alberta.ca",
+      "sentAt": "2025-12-04T19:36:05.390Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 852,
+      "clinicName": "Confident Smiles",
+      "email": "hieuvoquang87@gmail.com",
+      "sentAt": "2025-12-04T19:36:05.954Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 847,
+      "clinicName": "My Family Dentist",
+      "email": "mallakdds@gmail.com",
+      "sentAt": "2025-12-04T19:36:06.524Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 846,
+      "clinicName": "Listiyo Family Dental",
+      "email": "itemd@aobject.name",
+      "sentAt": "2025-12-04T19:36:07.060Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 843,
+      "clinicName": "Downtown Oakland Dental",
+      "email": "info@dtoakdental.com",
+      "sentAt": "2025-12-04T19:36:07.599Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 837,
+      "clinicName": "My Kids Happy Teeth",
+      "email": "office@mykidshappyteeth.com",
+      "sentAt": "2025-12-04T19:36:08.169Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 835,
+      "clinicName": "California Dental Group of North Anaheim",
+      "email": "dentalmattar@gmail.com",
+      "sentAt": "2025-12-04T19:36:08.712Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 834,
+      "clinicName": "Beach Dental Care Anaheim",
+      "email": "st@counter.com",
+      "sentAt": "2025-12-04T19:36:09.234Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 832,
+      "clinicName": "Donna Peterson DDS",
+      "email": "webreporting@gargle.com",
+      "sentAt": "2025-12-04T19:36:09.776Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 830,
+      "clinicName": "Signature Smiles Dental",
+      "email": "info.signaturesmiles102@gmail.com",
+      "sentAt": "2025-12-04T19:36:10.328Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 746,
+      "clinicName": "City Dental Centers - Santa Ana",
+      "email": "www.us@oday.com",
+      "sentAt": "2025-12-04T19:38:52.658Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 732,
+      "clinicName": "Dental Experts of Riverside",
+      "email": "st@ic1.squarespace.com",
+      "sentAt": "2025-12-04T19:38:53.214Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 731,
+      "clinicName": "Dentist Near Me Riverside",
+      "email": "dentistnearme951@gmail.com",
+      "sentAt": "2025-12-04T19:38:53.776Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 729,
+      "clinicName": "University Dental Clinic",
+      "email": "support@masclientes.com",
+      "sentAt": "2025-12-04T19:38:54.330Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 727,
+      "clinicName": "Hashimi Dental",
+      "email": "support@schedulista.com",
+      "sentAt": "2025-12-04T19:38:54.855Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 726,
+      "clinicName": "Riverside Tooth Co.",
+      "email": "info@riversidetoothco.com",
+      "sentAt": "2025-12-04T19:38:55.379Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 725,
+      "clinicName": "Sierraview Dental Care",
+      "email": "info@dentalviews.com",
+      "sentAt": "2025-12-04T19:38:55.897Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 720,
+      "clinicName": "Riverside Dental Care",
+      "email": "info@fontanadentalcareca.com",
+      "sentAt": "2025-12-04T19:38:56.438Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 716,
+      "clinicName": "Dental Care of Riverside",
+      "email": "info.drsheth@gmail.com",
+      "sentAt": "2025-12-04T19:38:56.961Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 715,
+      "clinicName": "Martin Dentistry",
+      "email": "ch@.gocloudgain.com",
+      "sentAt": "2025-12-04T19:38:57.490Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
     }
   ],
-  "lastRunAt": "2025-12-04T19:25:59.826Z",
-  "nextRunAt": "2025-12-04T19:36:05.229Z",
+  "lastRunAt": "2025-12-04T19:38:52.540Z",
+  "nextRunAt": "2025-12-04T19:48:57.990Z",
   "isRunning": false
 }

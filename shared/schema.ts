@@ -126,6 +126,16 @@ export const leads = pgTable("leads", {
   lastEmailRetryAt: timestamp("last_email_retry_at"),
   lastWebsiteRetryAt: timestamp("last_website_retry_at"),
   
+  // Email Extraction Tracking (Genius collaboration)
+  hasValidEmail: text("has_valid_email").default("false"), // "true" if email is validated
+  lastEmailExtractionTime: timestamp("last_email_extraction_time"), // When email was last extracted
+  emailExtractionSource: text("email_extraction_source"), // footer, contact, staff, appointment
+  
+  // Email Campaign Tracking (Genius Engine)
+  lastEmailedAt: timestamp("last_emailed_at"), // When clinic was last emailed
+  emailSequenceNumber: integer("email_sequence_number").default(0), // 0=never, 1=first, 2=followup1, 3=followup2
+  emailOptOut: text("email_opt_out").default("false"), // "true" if opted out
+  
   // Sync tracking fields
   syncStatus: text("sync_status").notNull().default("pending"),
   syncedAt: timestamp("synced_at"),
@@ -209,6 +219,16 @@ export const insertLeadSchema = baseLeadSchema.extend({
   syncRetryCount: z.number().optional(),
   lastEmailRetryAt: z.date().optional().nullable(),
   lastWebsiteRetryAt: z.date().optional().nullable(),
+  
+  // Email Extraction Tracking (Genius collaboration)
+  hasValidEmail: z.string().optional(),
+  lastEmailExtractionTime: z.date().optional().nullable(),
+  emailExtractionSource: z.string().optional().nullable(),
+  
+  // Email Campaign Tracking (Genius Engine)
+  lastEmailedAt: z.date().optional().nullable(),
+  emailSequenceNumber: z.number().optional(),
+  emailOptOut: z.string().optional(),
   
   // Sync fields (optional)
   syncStatus: z.enum(syncStatuses).optional(),

@@ -489,47 +489,97 @@ async function fetchWebsiteHtml(url: string, timeoutMs: number = 10000): Promise
 }
 
 /**
- * Try to extract email from a clinic website
+ * Multi-page discovery sources for email extraction
  */
-async function extractEmailFromWebsite(website: string): Promise<{ email: string | null; error?: string }> {
-  // Fetch main page
-  const result = await fetchWebsiteHtml(website);
-  
-  if (!result.html) {
-    return { email: null, error: result.error };
+type EmailSource = "homepage" | "footer" | "contact" | "staff" | "appointment" | "about";
+
+interface MultiPageExtractionResult {
+  email: string | null;
+  source: EmailSource | null;
+  pagesScanned: number;
+  error?: string;
+}
+
+/**
+ * Try to extract email from a clinic website using multi-page discovery
+ * 
+ * Scans multiple pages in priority order:
+ * 1. Homepage (including footer)
+ * 2. Contact page (/contact, /contact-us)
+ * 3. Staff/Team page (/staff, /team, /our-team)
+ * 4. Appointment page (/appointment, /appointments, /book)
+ * 5. About page (/about, /about-us)
+ */
+async function extractEmailFromWebsite(website: string): Promise<MultiPageExtractionResult> {
+  let baseUrl = website.trim();
+  if (!baseUrl.startsWith("http")) {
+    baseUrl = "https://" + baseUrl;
   }
+  baseUrl = baseUrl.replace(/\/+$/, "");
   
-  // Extract emails from main page
-  let emails = extractEmailsFromHtml(result.html);
+  let pagesScanned = 0;
   
-  // If no emails found, try common contact page URLs
-  if (emails.length === 0) {
-    const contactPages = ["/contact", "/contact-us", "/about", "/about-us", "/contacto"];
-    
-    for (const contactPath of contactPages) {
-      // Add small delay between requests
-      await sleep(500);
+  // Page discovery configuration - ordered by priority
+  const pageConfig: { paths: string[]; source: EmailSource }[] = [
+    { paths: [""], source: "homepage" },
+    { paths: ["/contact", "/contact-us", "/contacto"], source: "contact" },
+    { paths: ["/staff", "/team", "/our-team", "/doctors", "/dentists", "/our-doctors"], source: "staff" },
+    { paths: ["/appointment", "/appointments", "/book", "/booking", "/schedule"], source: "appointment" },
+    { paths: ["/about", "/about-us"], source: "about" },
+  ];
+  
+  let allEmails: { email: string; source: EmailSource }[] = [];
+  
+  for (const config of pageConfig) {
+    for (const path of config.paths) {
+      await sleep(300); // Respectful delay between requests
       
-      let baseUrl = website.trim();
-      if (!baseUrl.startsWith("http")) {
-        baseUrl = "https://" + baseUrl;
-      }
-      baseUrl = baseUrl.replace(/\/+$/, "");
+      const url = baseUrl + path;
+      const result = await fetchWebsiteHtml(url);
+      pagesScanned++;
       
-      const contactResult = await fetchWebsiteHtml(baseUrl + contactPath);
-      if (contactResult.html) {
-        const contactEmails = extractEmailsFromHtml(contactResult.html);
-        emails = [...emails, ...contactEmails];
+      if (result.html) {
+        const emails = extractEmailsFromHtml(result.html);
+        for (const email of emails) {
+          allEmails.push({ email, source: config.source });
+        }
         
-        if (emails.length > 0) break; // Found emails, stop searching
+        // If we found emails on contact or staff page, prioritize those
+        if (emails.length > 0 && (config.source === "contact" || config.source === "staff")) {
+          break; // Found good source, stop searching this category
+        }
       }
+      
+      // If we found emails on homepage, check contact page but then stop
+      if (config.source === "homepage" && allEmails.length > 0) {
+        break;
+      }
+    }
+    
+    // If we have enough emails from good sources, stop
+    if (allEmails.length >= 3 && allEmails.some(e => e.source === "contact" || e.source === "staff")) {
+      break;
     }
   }
   
-  // Select best email
-  const bestEmail = selectBestEmail(emails);
+  if (allEmails.length === 0) {
+    return { email: null, source: null, pagesScanned, error: "No email found" };
+  }
   
-  return { email: bestEmail };
+  // Prioritize emails by source quality
+  const sourcePriority: EmailSource[] = ["contact", "staff", "appointment", "homepage", "about", "footer"];
+  allEmails.sort((a, b) => {
+    const priorityA = sourcePriority.indexOf(a.source);
+    const priorityB = sourcePriority.indexOf(b.source);
+    return priorityA - priorityB;
+  });
+  
+  // Select best email from the best source
+  const bestSourceEmails = allEmails.filter(e => e.source === allEmails[0].source);
+  const bestEmail = selectBestEmail(bestSourceEmails.map(e => e.email));
+  const bestSource = allEmails[0].source;
+  
+  return { email: bestEmail, source: bestSource, pagesScanned };
 }
 
 // ============================================
@@ -763,7 +813,7 @@ export async function runEmailExtraction(limit: number = PIPELINE_CONFIG.batchSi
           continue;
         }
         
-        log(`  Found email: ${extraction.email}`);
+        log(`  Found email: ${extraction.email} (source: ${extraction.source}, pages: ${extraction.pagesScanned})`);
         detailEntry.emailFound = extraction.email;
         result.emailsFound++;
         
@@ -775,7 +825,8 @@ export async function runEmailExtraction(limit: number = PIPELINE_CONFIG.batchSi
         
         if (verification.isVerified) verified++;
         
-        // STEP 5: Update lead with email and verification data
+        // STEP 5: Update lead with email, verification data, and extraction tracking
+        const hasValidEmailStr = verification.isVerified && emailConfidenceVal >= 40 ? "true" : "false";
         let updatedLead = await storage.updateLead({
           id: lead.id,
           email: extraction.email,
@@ -784,6 +835,10 @@ export async function runEmailExtraction(limit: number = PIPELINE_CONFIG.batchSi
           emailVerificationReason: verification.reasons.join("; "),
           emailRetryCount: 0, // Reset on success
           syncStatus: emailConfidenceVal >= 40 ? "pending" : lead.syncStatus,
+          // New Genius collaboration fields
+          hasValidEmail: hasValidEmailStr,
+          lastEmailExtractionTime: new Date(),
+          emailExtractionSource: extraction.source || "unknown",
         });
         
         if (!updatedLead) {
