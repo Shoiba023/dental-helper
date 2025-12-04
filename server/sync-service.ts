@@ -813,6 +813,7 @@ export async function syncLeadToDLG(lead: Lead, updateStatus: boolean = true): P
     }
   }
   
+  // DLG API expects leads wrapped in a 'leads' array
   const { response, error, retriesUsed } = await fetchWithRetry(
     syncUrl,
     {
@@ -821,7 +822,7 @@ export async function syncLeadToDLG(lead: Lead, updateStatus: boolean = true): P
         "Content-Type": "application/json",
         "Authorization": `Bearer ${apiKey}`,
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ leads: [payload] }),
     },
     `sync-lead-${lead.id}`
   );

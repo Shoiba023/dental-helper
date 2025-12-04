@@ -100,6 +100,34 @@ The sync service includes an in-memory clinic cache to reduce API calls during b
 *   `POST /api/sync/run-once` - Trigger manual batch sync of all pending leads
 *   `POST /api/leads/cleanup-test-data` - Remove test/dummy leads (keeps only REAL clinic data)
 
+### Email Extraction Service
+
+The email extractor service (server/email-extractor-service.ts) automatically extracts contact emails from clinic websites:
+
+*   **Website Scraping:** Fetches website HTML and parses for mailto: links and email patterns
+*   **Email Validation:** Validates emails against RFC 5322 regex pattern
+*   **Smart Prioritization:** Prefers generic contact emails (info@, contact@, office@, reception@) over personal emails
+*   **Blacklist Filtering:** Filters out non-contact emails (noreply@, support@, etc.)
+*   **Rate Limiting:** 10-second timeout per website, 1.5-second delay between requests
+*   **Scheduler:** Runs every 30 minutes, processing 15 leads per batch (~3 minutes per batch)
+*   **Auto-sync:** Extracted emails are automatically synced to DentalLeadGenius
+
+**Email Extractor Endpoints:**
+*   `GET /api/email-extractor/status` - Current extraction status (total leads, leads with/without emails, scheduler status)
+*   `POST /api/email-extractor/run` - Trigger manual email extraction
+
+**UI Component:**
+*   EmailEnrichmentPanel (client/src/components/email-enrichment-panel.tsx) - Dashboard for monitoring and triggering extraction
+
+### Email Campaign Service
+
+Automated email campaigns (server/email-campaign-service.ts):
+
+*   **Scheduler:** Runs every 10 minutes to check for leads eligible for outreach
+*   **72-hour Cooldown:** Enforces a 72-hour cooldown between emails to the same clinic
+*   **Personalized Messages:** Generates clinic-specific email content with their name and city
+*   **Tracking:** Logs all email sends with timestamps
+
 ### System Design Choices
 
 *   **UI/UX:** Modern, clean interface with smooth animations, professional loading indicators, and improved accessibility. Mobile-first design principles ensure usability across devices.

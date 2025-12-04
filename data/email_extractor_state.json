@@ -1,15 +1,43 @@
 {
   "isRunning": true,
-  "lastRunAt": null,
-  "lastRunProcessed": 0,
-  "lastRunEmailsFound": 0,
-  "lastRunSynced": 0,
+  "lastRunAt": "2025-12-04T16:39:32.363Z",
+  "lastRunProcessed": 15,
+  "lastRunEmailsFound": 2,
+  "lastRunSynced": 2,
   "lastRunErrors": 0,
-  "totalEmailsExtracted": 0,
+  "totalEmailsExtracted": 51,
   "failedWebsites": {
     "http://www.myfamilydentistirving.com/": {
       "failedAt": "2025-12-04T16:14:42.071Z",
       "reason": "fetch failed"
+    },
+    "https://concerneddentalcare.com/locations/westchester/?y_source=1_MTE3NzYxMzEtNzE1LWxvY2F0aW9uLndlYnNpdGU%3D": {
+      "failedAt": "2025-12-04T16:25:01.764Z",
+      "reason": "HTTP 403"
+    },
+    "https://www.wburgdental.com/": {
+      "failedAt": "2025-12-04T16:26:56.288Z",
+      "reason": "fetch failed"
+    },
+    "http://www.ivydental.com/": {
+      "failedAt": "2025-12-04T16:28:08.513Z",
+      "reason": "Timeout"
+    },
+    "https://www.dentaldreams.com/location/canam-dental-fontana-ca/": {
+      "failedAt": "2025-12-04T16:30:57.937Z",
+      "reason": "Timeout"
+    },
+    "http://morenovalleydentalcenter.com/": {
+      "failedAt": "2025-12-04T16:31:10.228Z",
+      "reason": "HTTP 404"
+    },
+    "https://www.aspendental.com/dentist/ca/modesto/3900-sisk-road-suite-o?utm_source=googleplaces&utm_medium=lociqgoogleplaces&utm_campaign=Modesto,CA-Modesto_CA-4062&utm_content=listing": {
+      "failedAt": "2025-12-04T16:32:26.952Z",
+      "reason": "HTTP 403"
+    },
+    "https://www.towncenterdentaloffice.com/": {
+      "failedAt": "2025-12-04T16:39:30.862Z",
+      "reason": "HTTP 503"
     }
   }
 }

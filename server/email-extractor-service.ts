@@ -101,13 +101,25 @@ const REJECTED_EMAIL_PATTERNS = [
   /analytics/i,
 ];
 
-// Valid TLDs for email validation
-const VALID_TLDS = [
-  "com", "net", "org", "edu", "gov", "co", "io", "ca", "us", "uk", 
-  "au", "nz", "de", "fr", "es", "it", "nl", "be", "ch", "at",
-  "dental", "health", "clinic", "care", "medical", "dentist",
-  "biz", "info", "pro", "me", "tv", "cc", "in", "mx", "br",
-];
+// Strict TLD whitelist - only well-known, legitimate TLDs
+// This prevents JavaScript/CSS code patterns from being accepted
+const VALID_TLDS = new Set([
+  // Generic TLDs
+  "com", "net", "org", "edu", "gov", "mil", "int",
+  // Business/Professional
+  "biz", "info", "pro", "name", "mobi", "coop", "aero", "museum", "jobs",
+  // Tech
+  "io", "co", "me", "tv", "cc", "ws", "fm", "am",
+  // Dental/Health specific new TLDs
+  "dental", "dentist", "health", "clinic", "doctor", "hospital", "care", "medical",
+  // Country codes (major ones only - these are real emails)
+  "us", "uk", "ca", "au", "nz", "ie",  // English-speaking
+  "de", "fr", "es", "it", "nl", "be", "ch", "at", "se", "no", "dk", "fi", "pt", "pl", "cz", "hu", "gr",  // Europe
+  "jp", "cn", "hk", "tw", "sg", "kr", "ph", "th", "my", "id", "vn", "in",  // Asia
+  "mx", "br", "ar", "cl", "co", "pe", "ve",  // Latin America
+  "za", "ng", "ke", "eg",  // Africa
+  "ae", "il", "sa", "tr", "ru",  // Middle East/Others
+]);
 
 // ============================================
 // State Management
@@ -133,6 +145,8 @@ function loadState(): void {
       const data = fs.readFileSync(STATE_FILE, "utf-8");
       const parsed = JSON.parse(data);
       extractorState = { ...extractorState, ...parsed };
+      // Reset isRunning on startup - prevents stuck state from crashed runs
+      extractorState.isRunning = false;
       log(`Loaded extractor state: ${extractorState.totalEmailsExtracted} emails extracted previously`);
     }
   } catch (error) {
@@ -183,27 +197,30 @@ function extractEmailsFromHtml(html: string): string[] {
   const mailtoRegex = /mailto:([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/gi;
   let match;
   while ((match = mailtoRegex.exec(html)) !== null) {
-    const email = match[1].toLowerCase().trim();
-    if (isValidEmail(email)) {
-      emails.add(email);
+    const rawEmail = match[1];
+    const cleanEmail = sanitizeEmail(rawEmail);
+    if (isValidEmail(cleanEmail)) {
+      emails.add(cleanEmail);
     }
   }
   
   // Pattern 2: href="mailto:..." with potential query params
   const mailtoHrefRegex = /href=["']mailto:([^"'?]+)/gi;
   while ((match = mailtoHrefRegex.exec(html)) !== null) {
-    const email = match[1].toLowerCase().trim();
-    if (isValidEmail(email)) {
-      emails.add(email);
+    const rawEmail = match[1];
+    const cleanEmail = sanitizeEmail(rawEmail);
+    if (isValidEmail(cleanEmail)) {
+      emails.add(cleanEmail);
     }
   }
   
   // Pattern 3: Email pattern in visible text
   const emailRegex = /\b([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\b/g;
   while ((match = emailRegex.exec(html)) !== null) {
-    const email = match[1].toLowerCase().trim();
-    if (isValidEmail(email)) {
-      emails.add(email);
+    const rawEmail = match[1];
+    const cleanEmail = sanitizeEmail(rawEmail);
+    if (isValidEmail(cleanEmail)) {
+      emails.add(cleanEmail);
     }
   }
   
@@ -211,9 +228,10 @@ function extractEmailsFromHtml(html: string): string[] {
   // e.g., "info [at] clinic [dot] com" or "info(at)clinic(dot)com"
   const obfuscatedRegex = /\b([a-zA-Z0-9._%+-]+)\s*[\[\(]?\s*(?:at|@)\s*[\]\)]?\s*([a-zA-Z0-9.-]+)\s*[\[\(]?\s*(?:dot|\.)\s*[\]\)]?\s*([a-zA-Z]{2,})\b/gi;
   while ((match = obfuscatedRegex.exec(html)) !== null) {
-    const email = `${match[1]}@${match[2]}.${match[3]}`.toLowerCase().trim();
-    if (isValidEmail(email)) {
-      emails.add(email);
+    const rawEmail = `${match[1]}@${match[2]}.${match[3]}`;
+    const cleanEmail = sanitizeEmail(rawEmail);
+    if (isValidEmail(cleanEmail)) {
+      emails.add(cleanEmail);
     }
   }
   
@@ -221,10 +239,40 @@ function extractEmailsFromHtml(html: string): string[] {
 }
 
 /**
+ * Sanitize email by decoding HTML entities and cleaning up artifacts
+ */
+function sanitizeEmail(email: string): string {
+  if (!email) return "";
+  
+  // Decode common HTML entities
+  let cleaned = email
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/&#x27;/gi, "'")
+    .replace(/&#34;/gi, '"')
+    .replace(/&#x22;/gi, '"');
+    
+  // Remove Unicode escape sequences like u0022 (quote)
+  cleaned = cleaned.replace(/u00[0-9a-f]{2}/gi, "");
+  
+  // Remove leading/trailing quotes and whitespace
+  cleaned = cleaned.replace(/^["'\s]+|["'\s]+$/g, "");
+  
+  return cleaned.toLowerCase().trim();
+}
+
+/**
  * Validate an email address
  */
 function isValidEmail(email: string): boolean {
   if (!email || typeof email !== "string") return false;
+  
+  // Sanitize first
+  email = sanitizeEmail(email);
+  if (!email) return false;
   
   // Basic format check
   const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
@@ -235,16 +283,98 @@ function isValidEmail(email: string): boolean {
     if (pattern.test(email)) return false;
   }
   
-  // Check TLD
-  const parts = email.split(".");
-  const tld = parts[parts.length - 1].toLowerCase();
-  if (!VALID_TLDS.includes(tld)) {
-    // Allow any 2-3 character TLD (country codes)
-    if (tld.length < 2 || tld.length > 6) return false;
+  // Split email parts for validation
+  const [localPart, domain] = email.split("@");
+  
+  // Local part must be at least 2 characters (reject m@, d@, etc.)
+  if (!localPart || localPart.length < 2) return false;
+  
+  // Domain must have at least 2 characters before TLD
+  const domainParts = domain?.split(".") || [];
+  if (domainParts.length < 2) return false;
+  
+  const domainName = domainParts.slice(0, -1).join(".");
+  const tld = domainParts[domainParts.length - 1].toLowerCase();
+  
+  // Domain name (before TLD) must be at least 2 characters
+  if (!domainName || domainName.length < 2) return false;
+  
+  // STRICT TLD VALIDATION: Only allow known legitimate TLDs
+  // This is the primary defense against JavaScript/CSS code fragments being accepted as emails
+  if (!VALID_TLDS.has(tld)) {
+    return false;
   }
+  
+  // Reject if domain looks like a file path or code pattern
+  const codePatterns = [
+    /^[a-z]@[a-z]\./i,  // Single char @ single char (e.g., m@h.min)
+    /^[a-z]{1,2}@[a-z]{1,2}\./i,  // Very short patterns that are likely code
+    /@(form|ment|ion|tion|orm|gst|oad)/i,  // Code-like domain patterns
+    /@platform\./i,
+    /@location/i,
+    /@treatment/i,
+    /@(racker|tributes|aset|epicker)/i,  // JS code patterns
+    /@(ic|edbrowser|ivecommons)\./i,  // More JS code patterns
+    /fonts\.gst/i,  // Google fonts pattern
+    /__g@/i,  // JS variable pattern
+    /formcraft/i,  // Form library pattern
+    /outd@edbrowser/i,  // Outdated browser pattern
+    /cre@ivecommons/i,  // Creative Commons pattern (invalid format)
+    /immedi@ely/i,  // "immediately" typo pattern
+    /@(ive-menu|or\.useragent|ease\.)/i,  // More code patterns
+    /uabb-/i,  // UI library prefixes
+    /navig@or/i,  // navigator pattern
+    /feel@ease/i,  // CSS pattern
+    /@[a-z]+-[a-z]+\.[a-z]{2,4}$/i,  // Pattern like @foo-bar.ext
+  ];
+  for (const pattern of codePatterns) {
+    if (pattern.test(email)) return false;
+  }
+  
+  // Reject specific JavaScript API patterns (targeted, not broad)
+  const jsApiPatterns = [
+    /next-api\.[a-z]@/i,  // next-api.p@
+    /\.p@/i,              // .p@ (common in minified JS)
+    /api\.[a-z]@/i,       // api.x@
+  ];
+  for (const pattern of jsApiPatterns) {
+    if (pattern.test(email)) return false;
+  }
+  
+  // Reject placeholder/example emails
+  if (/your@email|email@domain|user@domain|example@|sample@/i.test(email)) return false;
+  
+  // Reject emails where local part looks like truncated JS (ends with weird characters)
+  if (/[._-]$/.test(localPart)) return false;
+  
+  // Reject emails where local part starts with hyphen or has consecutive special chars
+  if (/^-/.test(localPart) || /[._-]{2,}/.test(localPart)) return false;
+  
+  // Reject emails where domain starts with hyphen or number
+  if (/^[-0-9]/.test(domainName)) return false;
+  
+  // Reject emails where domain starts with a single letter followed by non-letter
+  if (/^[a-z][^a-z]/i.test(domainName)) return false;
+  
+  // Require domain to look like a real name (at least 3 alphabetic chars in a row)
+  if (!/[a-z]{3,}/i.test(domainName)) return false;
+  
+  // Reject CSS class-like patterns
+  const cssPatterns = [
+    /navbar/i, /header/i, /footer/i, /sidebar/i, /modal/i, /button/i,
+    /container/i, /wrapper/i, /widget/i, /slider/i, /gallery/i,
+    /static/i, /dynamic/i, /active/i, /hidden/i,
+  ];
+  for (const pattern of cssPatterns) {
+    if (pattern.test(email)) return false;
+  }
+  
+  // Reject if email contains typical code variable patterns
+  if (/@-/.test(email) || /-@/.test(email)) return false;
   
   // Check for reasonable length
   if (email.length > 100) return false;
+  if (email.length < 6) return false; // a@b.co minimum
   
   return true;
 }
