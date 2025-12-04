@@ -1,11 +1,11 @@
 {
   "isRunning": true,
-  "lastRunAt": "2025-12-04T16:39:32.363Z",
+  "lastRunAt": "2025-12-04T17:12:44.212Z",
   "lastRunProcessed": 15,
-  "lastRunEmailsFound": 2,
-  "lastRunSynced": 2,
+  "lastRunEmailsFound": 9,
+  "lastRunSynced": 9,
   "lastRunErrors": 0,
-  "totalEmailsExtracted": 51,
+  "totalEmailsExtracted": 68,
   "failedWebsites": {
     "http://www.myfamilydentistirving.com/": {
       "failedAt": "2025-12-04T16:14:42.071Z",
@@ -38,6 +38,18 @@
     "https://www.towncenterdentaloffice.com/": {
       "failedAt": "2025-12-04T16:39:30.862Z",
       "reason": "HTTP 503"
+    },
+    "https://gilldentalandimplants.com/": {
+      "failedAt": "2025-12-04T17:09:15.697Z",
+      "reason": "Timeout"
+    },
+    "https://www.nuviasmiles.com/locations/dental-implants-austin-texas?o_source=Organic&o_medium=Website&o_campaign=GMB&o_term=Austin": {
+      "failedAt": "2025-12-04T17:13:42.600Z",
+      "reason": "HTTP 403"
+    },
+    "https://www.uptowncharlottesmiles.com/": {
+      "failedAt": "2025-12-04T17:14:44.533Z",
+      "reason": "HTTP 403"
     }
   }
 }

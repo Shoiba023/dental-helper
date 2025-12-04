@@ -100,24 +100,51 @@ The sync service includes an in-memory clinic cache to reduce API calls during b
 *   `POST /api/sync/run-once` - Trigger manual batch sync of all pending leads
 *   `POST /api/leads/cleanup-test-data` - Remove test/dummy leads (keeps only REAL clinic data)
 
-### Email Extraction Service
+### AI-Powered Email Enrichment Pipeline
 
-The email extractor service (server/email-extractor-service.ts) automatically extracts contact emails from clinic websites:
+The email enrichment system (server/email-extractor-service.ts) is an AI-powered pipeline that extracts, verifies, scores, and syncs contact emails:
 
-*   **Website Scraping:** Fetches website HTML and parses for mailto: links and email patterns
-*   **Email Validation:** Validates emails against RFC 5322 regex pattern
-*   **Smart Prioritization:** Prefers generic contact emails (info@, contact@, office@, reception@) over personal emails
-*   **Blacklist Filtering:** Filters out non-contact emails (noreply@, support@, etc.)
-*   **Rate Limiting:** 10-second timeout per website, 1.5-second delay between requests
-*   **Scheduler:** Runs every 30 minutes, processing 15 leads per batch (~3 minutes per batch)
-*   **Auto-sync:** Extracted emails are automatically synced to DentalLeadGenius
+**Pipeline Steps (in order):**
+1. **Smart Lead Selection:** Uses `storage.getLeadsForProcessing()` with retry filtering
+2. **Website Discovery:** Attempts to find websites for leads without one
+3. **Email Extraction:** Scrapes website HTML for mailto: links and email patterns
+4. **AI Verification:** Runs domain matching, pattern checking, and confidence scoring
+5. **Lead Scoring:** Calculates 0-100 score based on completeness and quality
+6. **Duplicate Detection:** Fuzzy matching on name, domain, email, phone, address
+7. **Conditional Sync:** Only syncs leads with confidence >= 40% to DentalLeadGenius
+
+**AI Enhancement Services:**
+*   **Email AI Verifier (server/email-ai-verifier.ts):** Three-tier verification (domain match > pattern check > confidence scoring)
+*   **Lead Scoring Service (server/lead-scoring-service.ts):** Dynamic 0-100 scoring with quality tiers (high: 70+, medium: 40-69, low: <40)
+*   **Duplicate Detector (server/duplicate-detector.ts):** Fuzzy matching with merge strategy for keeping best data
+
+**Configuration (PIPELINE_CONFIG):**
+*   Batch size: 20 leads per run
+*   Scheduler: 20-minute intervals
+*   Max retries: 3 attempts before skipping
+*   Retry delay: 24 hours
+*   Timeout: 10 seconds per website
+*   Rate limit: 1.5 seconds between requests
+
+**New Schema Fields:**
+*   `emailVerified`: "true" | "false"
+*   `emailConfidence`: 0-100 confidence score
+*   `emailVerificationReason`: Reason for verification result
+*   `score`: 0-100 lead quality score
+*   `quality`: "high" | "medium" | "low"
+*   `isDuplicate`: "true" | "false"
+*   `duplicateOf`: Master lead ID if duplicate
+*   `websiteConfidence`: 0-100 confidence in discovered website
+*   `websiteDiscoveredUrl`: URL found via discovery
+*   `emailRetryCount`, `websiteRetryCount`, `syncRetryCount`: Retry tracking
+*   `lastEmailRetryAt`, `lastWebsiteRetryAt`: Timestamp tracking
 
 **Email Extractor Endpoints:**
-*   `GET /api/email-extractor/status` - Current extraction status (total leads, leads with/without emails, scheduler status)
-*   `POST /api/email-extractor/run` - Trigger manual email extraction
+*   `GET /api/email-extractor/status` - Returns status with AI enhancement stats
+*   `POST /api/email-extractor/run` - Trigger AI-powered email extraction
 
 **UI Component:**
-*   EmailEnrichmentPanel (client/src/components/email-enrichment-panel.tsx) - Dashboard for monitoring and triggering extraction
+*   EmailEnrichmentPanel (client/src/components/email-enrichment-panel.tsx) - Dashboard with AI stats (verified emails, quality tiers, duplicates, avg score)
 
 ### Email Campaign Service
 

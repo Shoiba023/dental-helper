@@ -25,6 +25,18 @@ export interface SyncStats {
   lastSyncError: string | null;
 }
 
+// AI Enhancement stats
+export interface AIEnhancementStats {
+  totalLeads: number;
+  leadsWithVerifiedEmail: number;
+  leadsWithEmail: number;
+  highQualityLeads: number;
+  mediumQualityLeads: number;
+  lowQualityLeads: number;
+  duplicateCount: number;
+  averageScore: number;
+}
+
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
@@ -38,6 +50,16 @@ export interface IStorage {
   createManyLeads(leads: InsertLead[]): Promise<Lead[]>;
   checkDuplicate(phone?: string | null, website?: string | null, googleMapsUrl?: string, clinicName?: string): Promise<Lead | undefined>;
   cleanInvalidLeads(): Promise<number>;
+  
+  // AI Enhancement methods
+  getLeadsForProcessing(options: {
+    needsEmail?: boolean;
+    needsScoring?: boolean;
+    maxRetries?: number;
+    limit?: number;
+  }): Promise<Lead[]>;
+  getAIEnhancementStats(): Promise<AIEnhancementStats>;
+  getNonDuplicateLeads(): Promise<Lead[]>;
   
   // Sync tracking methods
   getUnsyncedLeads(limit?: number): Promise<Lead[]>;
@@ -72,6 +94,23 @@ function loadLeadsFromFile(): Lead[] {
         ...lead,
         // Ensure new fields have defaults for existing data
         state: lead.state || null,
+        marketingOptIn: lead.marketingOptIn || "true",
+        // AI Enhancement fields with defaults for legacy data
+        emailVerified: lead.emailVerified || "false",
+        emailConfidence: lead.emailConfidence || 0,
+        emailVerificationReason: lead.emailVerificationReason || null,
+        score: lead.score || 0,
+        quality: lead.quality || "low",
+        isDuplicate: lead.isDuplicate || "false",
+        duplicateOf: lead.duplicateOf || null,
+        websiteConfidence: lead.websiteConfidence || 0,
+        websiteDiscoveredUrl: lead.websiteDiscoveredUrl || null,
+        emailRetryCount: lead.emailRetryCount || 0,
+        websiteRetryCount: lead.websiteRetryCount || 0,
+        syncRetryCount: lead.syncRetryCount || 0,
+        lastEmailRetryAt: lead.lastEmailRetryAt ? new Date(lead.lastEmailRetryAt) : null,
+        lastWebsiteRetryAt: lead.lastWebsiteRetryAt ? new Date(lead.lastWebsiteRetryAt) : null,
+        // Sync fields
         syncStatus: lead.syncStatus || "pending",
         syncedAt: lead.syncedAt ? new Date(lead.syncedAt) : null,
         syncError: lead.syncError || null,
@@ -275,6 +314,23 @@ export class MemStorage implements IStorage {
       notes: insertLead.notes ?? null,
       source: insertLead.source ?? "Google Maps",
       status: insertLead.status ?? "new",
+      marketingOptIn: insertLead.marketingOptIn ?? "true",
+      // AI Enhancement fields
+      emailVerified: insertLead.emailVerified ?? "false",
+      emailConfidence: insertLead.emailConfidence ?? 0,
+      emailVerificationReason: insertLead.emailVerificationReason ?? null,
+      score: insertLead.score ?? 0,
+      quality: insertLead.quality ?? "low",
+      isDuplicate: insertLead.isDuplicate ?? "false",
+      duplicateOf: insertLead.duplicateOf ?? null,
+      websiteConfidence: insertLead.websiteConfidence ?? 0,
+      websiteDiscoveredUrl: insertLead.websiteDiscoveredUrl ?? null,
+      emailRetryCount: insertLead.emailRetryCount ?? 0,
+      websiteRetryCount: insertLead.websiteRetryCount ?? 0,
+      syncRetryCount: insertLead.syncRetryCount ?? 0,
+      lastEmailRetryAt: null,
+      lastWebsiteRetryAt: null,
+      // Sync fields
       syncStatus: insertLead.syncStatus ?? "pending",
       syncedAt: null,
       syncError: insertLead.syncError ?? null,
@@ -307,6 +363,20 @@ export class MemStorage implements IStorage {
       notes: data.notes !== undefined ? data.notes : existingLead.notes,
       source: data.source ?? existingLead.source,
       status: data.status ?? existingLead.status,
+      // AI Enhancement fields
+      emailVerified: data.emailVerified !== undefined ? data.emailVerified : existingLead.emailVerified,
+      emailConfidence: data.emailConfidence !== undefined ? data.emailConfidence : existingLead.emailConfidence,
+      emailVerificationReason: data.emailVerificationReason !== undefined ? data.emailVerificationReason : existingLead.emailVerificationReason,
+      score: data.score !== undefined ? data.score : existingLead.score,
+      quality: data.quality !== undefined ? data.quality : existingLead.quality,
+      isDuplicate: data.isDuplicate !== undefined ? data.isDuplicate : existingLead.isDuplicate,
+      duplicateOf: data.duplicateOf !== undefined ? data.duplicateOf : existingLead.duplicateOf,
+      websiteConfidence: data.websiteConfidence !== undefined ? data.websiteConfidence : existingLead.websiteConfidence,
+      websiteDiscoveredUrl: data.websiteDiscoveredUrl !== undefined ? data.websiteDiscoveredUrl : existingLead.websiteDiscoveredUrl,
+      emailRetryCount: data.emailRetryCount !== undefined ? data.emailRetryCount : existingLead.emailRetryCount,
+      websiteRetryCount: data.websiteRetryCount !== undefined ? data.websiteRetryCount : existingLead.websiteRetryCount,
+      syncRetryCount: data.syncRetryCount !== undefined ? data.syncRetryCount : existingLead.syncRetryCount,
+      // Sync fields
       syncStatus: data.syncStatus !== undefined ? data.syncStatus : existingLead.syncStatus,
       syncError: data.syncError !== undefined ? data.syncError : existingLead.syncError,
     };
@@ -375,6 +445,23 @@ export class MemStorage implements IStorage {
       notes: insertLead.notes ?? null,
       source: insertLead.source ?? "Google Places API",
       status: insertLead.status ?? "new",
+      marketingOptIn: insertLead.marketingOptIn ?? "true",
+      // AI Enhancement fields
+      emailVerified: insertLead.emailVerified ?? "false",
+      emailConfidence: insertLead.emailConfidence ?? 0,
+      emailVerificationReason: insertLead.emailVerificationReason ?? null,
+      score: insertLead.score ?? 0,
+      quality: insertLead.quality ?? "low",
+      isDuplicate: insertLead.isDuplicate ?? "false",
+      duplicateOf: insertLead.duplicateOf ?? null,
+      websiteConfidence: insertLead.websiteConfidence ?? 0,
+      websiteDiscoveredUrl: insertLead.websiteDiscoveredUrl ?? null,
+      emailRetryCount: insertLead.emailRetryCount ?? 0,
+      websiteRetryCount: insertLead.websiteRetryCount ?? 0,
+      syncRetryCount: insertLead.syncRetryCount ?? 0,
+      lastEmailRetryAt: null,
+      lastWebsiteRetryAt: null,
+      // Sync fields
       syncStatus: insertLead.syncStatus ?? "pending",
       syncedAt: null,
       syncError: insertLead.syncError ?? null,
@@ -543,6 +630,84 @@ export class MemStorage implements IStorage {
     };
     saveSettingsToFile(this.automationSettings);
     return { ...this.automationSettings };
+  }
+
+  // AI Enhancement methods
+  async getLeadsForProcessing(options: {
+    needsEmail?: boolean;
+    needsScoring?: boolean;
+    maxRetries?: number;
+    limit?: number;
+  }): Promise<Lead[]> {
+    let filtered = [...this.leads];
+    
+    // Filter non-duplicates only
+    filtered = filtered.filter(l => l.isDuplicate !== 'true');
+    
+    // Filter by email extraction needs
+    if (options.needsEmail) {
+      filtered = filtered.filter(l => 
+        (!l.email || l.email.trim() === '') && 
+        l.website && l.website.trim() !== '' &&
+        (l.emailRetryCount || 0) < (options.maxRetries || 3)
+      );
+    }
+    
+    // Filter by scoring needs
+    if (options.needsScoring) {
+      filtered = filtered.filter(l => 
+        l.score === 0 || l.score === undefined || l.score === null
+      );
+    }
+    
+    // Prioritize: leads with websites, then by rating
+    filtered.sort((a, b) => {
+      // Leads with websites first
+      const hasWebsiteA = a.website && a.website.trim() !== '' ? 1 : 0;
+      const hasWebsiteB = b.website && b.website.trim() !== '' ? 1 : 0;
+      if (hasWebsiteA !== hasWebsiteB) return hasWebsiteB - hasWebsiteA;
+      
+      // Then by rating
+      const ratingA = a.rating || 0;
+      const ratingB = b.rating || 0;
+      if (ratingA !== ratingB) return ratingB - ratingA;
+      
+      // Then by retry count (fewer retries first)
+      const retryA = a.emailRetryCount || 0;
+      const retryB = b.emailRetryCount || 0;
+      return retryA - retryB;
+    });
+    
+    return options.limit ? filtered.slice(0, options.limit) : filtered;
+  }
+
+  async getAIEnhancementStats(): Promise<AIEnhancementStats> {
+    const leads = this.leads;
+    const totalLeads = leads.length;
+    const leadsWithVerifiedEmail = leads.filter(l => l.emailVerified === 'true').length;
+    const leadsWithEmail = leads.filter(l => l.email && l.email.trim() !== '').length;
+    const highQualityLeads = leads.filter(l => l.quality === 'high').length;
+    const mediumQualityLeads = leads.filter(l => l.quality === 'medium').length;
+    const lowQualityLeads = leads.filter(l => l.quality === 'low' || !l.quality).length;
+    const duplicateCount = leads.filter(l => l.isDuplicate === 'true').length;
+    
+    const totalScore = leads.reduce((sum, l) => sum + (l.score || 0), 0);
+    const averageScore = totalLeads > 0 ? Math.round(totalScore / totalLeads) : 0;
+    
+    return {
+      totalLeads,
+      leadsWithVerifiedEmail,
+      leadsWithEmail,
+      highQualityLeads,
+      mediumQualityLeads,
+      lowQualityLeads,
+      duplicateCount,
+      averageScore
+    };
+  }
+
+  async getNonDuplicateLeads(): Promise<Lead[]> {
+    return this.leads.filter(l => l.isDuplicate !== 'true');
   }
 }
 

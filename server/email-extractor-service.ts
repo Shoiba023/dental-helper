@@ -1,14 +1,34 @@
 /**
- * Email Extractor Service for DentalMapsHelper
+ * AI-Powered Email Extractor Service for DentalMapsHelper
  * 
- * Visits clinic websites to extract contact email addresses,
- * updates lead records, and syncs enriched leads to DentalLeadGenius.
+ * Features:
+ * - Website scraping for contact emails
+ * - AI-powered email verification with confidence scoring
+ * - Intelligent lead scoring (0-100)
+ * - Duplicate detection with merge strategy
+ * - Smart retry with exponential backoff
+ * - Automatic website discovery for leads without websites
+ * - Auto-sync verified leads to DentalLeadGenius
  */
 
 import { storage } from "./storage";
 import { syncLeadToDLG } from "./sync-service";
+import { verifyEmail } from "./email-ai-verifier";
+import { scoreLead } from "./lead-scoring-service";
+import { findDuplicateMatch, mergeLeads } from "./duplicate-detector";
+import type { Lead } from "@shared/schema";
 import * as fs from "fs";
 import * as path from "path";
+
+// Pipeline Configuration
+const PIPELINE_CONFIG = {
+  batchSize: 20,              // Process 20 leads per batch
+  schedulerIntervalMs: 20 * 60 * 1000,  // Run every 20 minutes
+  maxRetries: 3,              // Skip leads after 3 failures
+  retryDelayHours: 24,        // Wait 24 hours before retrying failed extractions
+  websiteTimeoutMs: 10000,    // 10 second timeout for website fetches
+  delayBetweenRequestsMs: 1500, // 1.5 second delay between requests
+};
 
 // ============================================
 // Types & Configuration
@@ -554,14 +574,67 @@ function markWebsiteFailed(website: string, reason: string): void {
 }
 
 // ============================================
+// Website Discovery
+// ============================================
+
+/**
+ * Try to discover website URL for a lead without one
+ */
+async function discoverWebsite(lead: Lead): Promise<{ url: string | null; confidence: number }> {
+  const clinicName = lead.clinicName.toLowerCase()
+    .replace(/[^a-z0-9\s]/g, '')
+    .replace(/\s+/g, '')
+    .replace(/(dental|dentistry|clinic|center|centre|office|care|dds|dmd)/g, '');
+  
+  const city = lead.city.toLowerCase()
+    .replace(/[^a-z0-9]/g, '')
+    .split(',')[0];
+  
+  // Generate candidate URLs
+  const candidates = [
+    `${clinicName}dental.com`,
+    `${clinicName}dentistry.com`,
+    `${clinicName}.com`,
+    `${clinicName}${city}.com`,
+    `${clinicName}dental.ca`,
+    `${clinicName}.ca`,
+  ];
+  
+  for (const candidate of candidates) {
+    try {
+      const result = await fetchWebsiteHtml(`https://${candidate}`, 5000);
+      if (result.html && result.html.length > 1000) {
+        log(`  WEBSITE-DISCOVERED: ${candidate}`);
+        return { url: `https://${candidate}`, confidence: 60 };
+      }
+    } catch {
+      // URL doesn't exist, continue
+    }
+    await sleep(500);
+  }
+  
+  return { url: null, confidence: 0 };
+}
+
+// ============================================
 // Main Extraction Functions
 // ============================================
 
 /**
- * Run the email extraction job
+ * Run the AI-powered email extraction pipeline
+ * 
+ * Pipeline order:
+ * 1. Get eligible leads (with smart retry filtering)
+ * 2. Try website discovery for leads without websites
+ * 3. Extract emails from websites
+ * 4. Run AI verification on extracted emails
+ * 5. Score leads with verified emails
+ * 6. Check for duplicates
+ * 7. Sync only verified/medium-confidence leads to DentalLeadGenius
  */
-export async function runEmailExtraction(limit: number = 20): Promise<ExtractionResult> {
+export async function runEmailExtraction(limit: number = PIPELINE_CONFIG.batchSize): Promise<ExtractionResult> {
   if (extractorState.isRunning) {
+    log("Extraction already running, skipping...");
     return {
       success: false,
       processed: 0,
@@ -574,7 +647,7 @@ export async function runEmailExtraction(limit: number = 20): Promise<Extraction
   }
   
   extractorState.isRunning = true;
-  log(`=== Starting Email Extraction (limit: ${limit}) ===`);
+  log(`=== Starting AI-Powered Email Extraction (limit: ${limit}) ===`);
   
   const result: ExtractionResult = {
     success: true,
@@ -586,85 +659,222 @@ export async function runEmailExtraction(limit: number = 20): Promise<Extraction
     details: [],
   };
   
+  let verified = 0, duplicatesFound = 0;
+  
   try {
-    // Get all leads
-    const allLeads = await storage.getAllLeads();
-    
-    // Filter to leads that need email extraction
-    const eligibleLeads = allLeads.filter(lead => {
-      // Must have no email
-      if (lead.email && lead.email.trim() !== "") return false;
-      
-      // Must have a website
-      if (!lead.website || lead.website.trim() === "") return false;
-      
-      // Skip recently failed websites
-      if (hasRecentlyFailed(lead.website)) return false;
-      
-      return true;
+    // STEP 1: Get leads using intelligent prioritization
+    const eligibleLeads = await storage.getLeadsForProcessing({
+      needsEmail: true,
+      maxRetries: PIPELINE_CONFIG.maxRetries,
+      limit: limit,
     });
     
     log(`Found ${eligibleLeads.length} leads eligible for email extraction`);
     
-    // Process up to limit leads
-    const leadsToProcess = eligibleLeads.slice(0, limit);
+    // Also get all leads for duplicate detection
+    const allLeads = await storage.getAllLeads();
     
-    for (const lead of leadsToProcess) {
+    for (const lead of eligibleLeads) {
       result.processed++;
       
       const detailEntry: ExtractionResult["details"][0] = {
         leadId: lead.id,
         clinicName: lead.clinicName,
-        website: lead.website!,
+        website: lead.website || "none",
         emailFound: null,
         synced: false,
       };
       
       try {
-        log(`Processing lead ${lead.id}: ${lead.clinicName} (${lead.website})`);
+        log(`Processing lead ${lead.id}: ${lead.clinicName}`);
         
-        // Extract email from website
-        const extraction = await extractEmailFromWebsite(lead.website!);
+        // STEP 2: Website discovery if needed
+        let websiteUrl = lead.website;
+        if (!websiteUrl || websiteUrl.trim() === "") {
+          log(`  No website, attempting discovery...`);
+          const discovery = await discoverWebsite(lead);
+          if (discovery.url) {
+            websiteUrl = discovery.url;
+            await storage.updateLead({
+              id: lead.id,
+              website: discovery.url,
+              websiteDiscoveredUrl: discovery.url,
+              websiteConfidence: discovery.confidence,
+            });
+            log(`  Website discovered: ${discovery.url} (confidence: ${discovery.confidence}%)`);
+          } else {
+            // Increment retry count for website discovery
+            await storage.updateLead({
+              id: lead.id,
+              websiteRetryCount: (lead.websiteRetryCount || 0) + 1,
+              lastWebsiteRetryAt: new Date(),
+            });
+            log(`  No website discovered, retry ${(lead.websiteRetryCount || 0) + 1}`);
+            result.skipped++;
+            detailEntry.error = "No website available";
+            result.details.push(detailEntry);
+            continue;
+          }
+        }
+        
+        // Check retry limits and timing
+        if ((lead.emailRetryCount || 0) >= PIPELINE_CONFIG.maxRetries) {
+          log(`  Skipping - max retries (${PIPELINE_CONFIG.maxRetries}) reached`);
+          result.skipped++;
+          detailEntry.error = "Max retries exceeded";
+          result.details.push(detailEntry);
+          continue;
+        }
+        
+        // STEP 3: Extract email from website
+        log(`  Fetching ${websiteUrl}...`);
+        const extraction = await extractEmailFromWebsite(websiteUrl!);
         
         if (extraction.error) {
-          log(`  Failed to fetch website: ${extraction.error}`, "warn");
-          markWebsiteFailed(lead.website!, extraction.error);
-          result.skipped++;
-          detailEntry.error = extraction.error;
-        } else if (!extraction.email) {
-          log(`  No email found on website`);
-          result.skipped++;
-          detailEntry.error = "No email found";
-        } else {
-          log(`  Found email: ${extraction.email}`);
-          detailEntry.emailFound = extraction.email;
-          result.emailsFound++;
+          log(`  EXTRACTION-FAILED: ${extraction.error}`, "warn");
           
-          // Update lead with email
-          const updatedLead = await storage.updateLead({
+          // Smart retry: increment counter
+          await storage.updateLead({
             id: lead.id,
-            email: extraction.email,
-            syncStatus: "pending", // Mark for re-sync
+            emailRetryCount: (lead.emailRetryCount || 0) + 1,
+            lastEmailRetryAt: new Date(),
           });
           
-          if (updatedLead) {
-            // Sync to DentalLeadGenius
-            try {
-              const syncResult = await syncLeadToDLG(updatedLead);
-              if (syncResult.success) {
-                log(`  Synced to DentalLeadGenius`);
-                result.syncedToGenius++;
-                detailEntry.synced = true;
-                extractorState.totalEmailsExtracted++;
-              } else {
-                log(`  Sync failed: ${syncResult.error}`, "warn");
-                detailEntry.error = `Sync failed: ${syncResult.error}`;
-              }
-            } catch (syncError: any) {
-              log(`  Sync error: ${syncError.message}`, "error");
-              detailEntry.error = `Sync error: ${syncError.message}`;
-            }
+          markWebsiteFailed(websiteUrl!, extraction.error);
+          result.skipped++;
+          detailEntry.error = extraction.error;
+          result.details.push(detailEntry);
+          await sleep(PIPELINE_CONFIG.delayBetweenRequestsMs);
+          continue;
+        }
+        
+        if (!extraction.email) {
+          log(`  No email found on website`);
+          await storage.updateLead({
+            id: lead.id,
+            emailRetryCount: (lead.emailRetryCount || 0) + 1,
+            lastEmailRetryAt: new Date(),
+          });
+          result.skipped++;
+          detailEntry.error = "No email found";
+          result.details.push(detailEntry);
+          await sleep(PIPELINE_CONFIG.delayBetweenRequestsMs);
+          continue;
+        }
+        
+        log(`  Found email: ${extraction.email}`);
+        detailEntry.emailFound = extraction.email;
+        result.emailsFound++;
+        
+        // STEP 4: AI Verification
+        const verification = verifyEmail(extraction.email, lead);
+        const emailVerifiedStr = verification.isVerified ? "true" : "false";
+        const emailConfidenceVal = verification.confidence;
+        log(`  EMAIL-${verification.isVerified ? 'VERIFIED' : 'REJECTED'}: confidence ${emailConfidenceVal}%, category: ${verification.category}`);
+        
+        if (verification.isVerified) verified++;
+        
+        // STEP 5: Update lead with email and verification data
+        let updatedLead = await storage.updateLead({
+          id: lead.id,
+          email: extraction.email,
+          emailVerified: emailVerifiedStr,
+          emailConfidence: emailConfidenceVal,
+          emailVerificationReason: verification.reasons.join("; "),
+          emailRetryCount: 0, // Reset on success
+          syncStatus: emailConfidenceVal >= 40 ? "pending" : lead.syncStatus,
+        });
+        
+        if (!updatedLead) {
+          log(`  Failed to update lead`, "error");
+          result.errors++;
+          detailEntry.error = "Failed to update lead";
+          result.details.push(detailEntry);
+          continue;
+        }
+        
+        // STEP 6: Score the lead (use fresh data with verified email and confidence)
+        const scoreResult = scoreLead(updatedLead);
+        log(`  LEAD-SCORED: ${scoreResult.score} (${scoreResult.quality})`);
+        
+        updatedLead = await storage.updateLead({
+          id: lead.id,
+          score: scoreResult.score,
+          quality: scoreResult.quality,
+        });
+        
+        // STEP 7: Duplicate detection
+        const duplicateMatch = findDuplicateMatch(updatedLead!, allLeads);
+        if (duplicateMatch && duplicateMatch.action === 'merge') {
+          log(`  DUPLICATE-DETECTED: matches lead ${duplicateMatch.matchedLeadId} (score: ${duplicateMatch.matchScore})`);
+          duplicatesFound++;
+          
+          // Mark as duplicate and merge data to master
+          const masterLead = allLeads.find(l => l.id === duplicateMatch.matchedLeadId);
+          if (masterLead) {
+            const mergedData = mergeLeads(masterLead, updatedLead!);
+            // Merge only safe fields to avoid type issues
+            await storage.updateLead({
+              id: masterLead.id,
+              contactPerson: mergedData.contactPerson,
+              phone: mergedData.phone,
+              email: mergedData.email,
+              emailVerified: mergedData.emailVerified,
+              emailConfidence: mergedData.emailConfidence,
+              website: mergedData.website,
+              websiteConfidence: mergedData.websiteConfidence,
+              address: mergedData.address,
+              state: mergedData.state,
+              rating: mergedData.rating,
+              notes: mergedData.notes,
+            });
           }
+          
+          await storage.updateLead({
+            id: lead.id,
+            isDuplicate: "true",
+            duplicateOf: duplicateMatch.matchedLeadId,
+          });
+          
+          detailEntry.error = `Duplicate of lead ${duplicateMatch.matchedLeadId}`;
+          result.details.push(detailEntry);
+          await sleep(PIPELINE_CONFIG.delayBetweenRequestsMs);
+          continue;
+        }
+        
+        // STEP 8: Sync to DentalLeadGenius (only verified/medium confidence)
+        // Use the stored emailConfidenceVal to ensure we're using the verified value
+        if (emailConfidenceVal >= 40 && updatedLead?.isDuplicate !== "true") {
+          try {
+            const syncResult = await syncLeadToDLG(updatedLead!);
+            if (syncResult.success) {
+              log(`  SYNCED-TO-DLG: success`);
+              result.syncedToGenius++;
+              detailEntry.synced = true;
+              extractorState.totalEmailsExtracted++;
+              
+              // Reset sync retry count on success
+              await storage.updateLead({
+                id: lead.id,
+                syncRetryCount: 0,
+              });
+            } else {
+              log(`  Sync failed: ${syncResult.error}`, "warn");
+              
+              // Increment sync retry count
+              await storage.updateLead({
+                id: lead.id,
+                syncRetryCount: (lead.syncRetryCount || 0) + 1,
+              });
+              
+              detailEntry.error = `Sync failed: ${syncResult.error}`;
+            }
+          } catch (syncError: any) {
+            log(`  Sync error: ${syncError.message}`, "error");
+            detailEntry.error = `Sync error: ${syncError.message}`;
+          }
+        } else {
+          log(`  Skipping sync: confidence ${emailConfidenceVal}% < 40% threshold`);
         }
         
       } catch (error: any) {
@@ -675,8 +885,8 @@ export async function runEmailExtraction(limit: number = 20): Promise<Extraction
       
       result.details.push(detailEntry);
       
-      // Rate limiting: wait between requests
-      await sleep(1500); // 1.5 seconds between requests
+      // Rate limiting
+      await sleep(PIPELINE_CONFIG.delayBetweenRequestsMs);
     }
     
     // Update state
@@ -687,8 +897,9 @@ export async function runEmailExtraction(limit: number = 20): Promise<Extraction
     extractorState.lastRunErrors = result.errors;
     saveState();
     
-    log(`=== Email Extraction Complete ===`);
-    log(`  Processed: ${result.processed}, Emails Found: ${result.emailsFound}, Synced: ${result.syncedToGenius}, Errors: ${result.errors}`);
+    log(`=== EXTRACTION-COMPLETE ===`);
+    log(`  Processed: ${result.processed}, Emails Found: ${result.emailsFound}, Verified: ${verified}`);
+    log(`  Synced: ${result.syncedToGenius}, Duplicates: ${duplicatesFound}, Errors: ${result.errors}`);
     
   } catch (error: any) {
     log(`Email extraction failed: ${error.message}`, "error");
@@ -701,20 +912,38 @@ export async function runEmailExtraction(limit: number = 20): Promise<Extraction
 }
 
 /**
- * Get current status of the email extractor
+ * Get current status of the email extractor with AI enhancement metrics
  */
-export async function getExtractorStatus(): Promise<ExtractorStatus> {
+export async function getExtractorStatus(): Promise<ExtractorStatus & {
+  aiStats: {
+    verifiedEmails: number;
+    highQualityLeads: number;
+    mediumQualityLeads: number;
+    lowQualityLeads: number;
+    duplicateCount: number;
+    averageScore: number;
+  };
+}> {
   const allLeads = await storage.getAllLeads();
+  const aiStats = await storage.getAIEnhancementStats();
   
   const leadsWithEmail = allLeads.filter(l => l.email && l.email.trim() !== "").length;
   const leadsWithWebsite = allLeads.filter(l => l.website && l.website.trim() !== "").length;
   const leadsWithoutEmail = allLeads.length - leadsWithEmail;
   
-  // Leads eligible = has website, no email, not recently failed
+  // Leads eligible = has website OR can discover website, no email, not max retries
   const eligibleLeads = allLeads.filter(lead => {
     if (lead.email && lead.email.trim() !== "") return false;
-    if (!lead.website || lead.website.trim() === "") return false;
-    if (hasRecentlyFailed(lead.website)) return false;
+    if (lead.isDuplicate === "true") return false;
+    if ((lead.emailRetryCount || 0) >= PIPELINE_CONFIG.maxRetries) return false;
+    
+    // Has website or hasn't maxed out website discovery attempts
+    const hasWebsite = lead.website && lead.website.trim() !== "";
+    const canDiscoverWebsite = (lead.websiteRetryCount || 0) < PIPELINE_CONFIG.maxRetries;
+    
+    if (!hasWebsite && !canDiscoverWebsite) return false;
+    if (hasWebsite && hasRecentlyFailed(lead.website!)) return false;
+    
     return true;
   }).length;
   
@@ -730,6 +959,14 @@ export async function getExtractorStatus(): Promise<ExtractorStatus> {
     isRunning: extractorState.isRunning,
     schedulerActive: schedulerInterval !== null,
     nextScheduledRun: nextScheduledRun?.toISOString() || null,
+    aiStats: {
+      verifiedEmails: aiStats.leadsWithVerifiedEmail,
+      highQualityLeads: aiStats.highQualityLeads,
+      mediumQualityLeads: aiStats.mediumQualityLeads,
+      lowQualityLeads: aiStats.lowQualityLeads,
+      duplicateCount: aiStats.duplicateCount,
+      averageScore: aiStats.averageScore,
+    },
   };
 }
 
@@ -746,11 +983,15 @@ export function clearFailedWebsites(): void {
 // Scheduler
 // ============================================
 
-const SCHEDULER_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
-const BATCH_SIZE = 15; // Process 15 leads per batch
-
 /**
- * Start the email extraction scheduler
+ * Start the AI-powered email extraction scheduler
+ * 
+ * Runs every 20 minutes processing 20 leads per batch:
+ * - Email extraction from websites
+ * - AI verification with confidence scoring
+ * - Lead scoring and quality tiering
+ * - Duplicate detection and merging
+ * - Auto-sync verified leads to DentalLeadGenius
  */
 export function startEmailExtractorScheduler(): void {
   if (schedulerInterval) {
@@ -758,31 +999,32 @@ export function startEmailExtractorScheduler(): void {
     return;
   }
   
-  log(`Starting email extractor scheduler - will run every 30 minutes, processing ${BATCH_SIZE} leads per batch`);
+  const intervalMinutes = PIPELINE_CONFIG.schedulerIntervalMs / 60000;
+  log(`Starting AI-powered email extractor scheduler - runs every ${intervalMinutes} minutes, ${PIPELINE_CONFIG.batchSize} leads per batch`);
   
   // Calculate next run
-  nextScheduledRun = new Date(Date.now() + SCHEDULER_INTERVAL_MS);
+  nextScheduledRun = new Date(Date.now() + PIPELINE_CONFIG.schedulerIntervalMs);
   
   schedulerInterval = setInterval(async () => {
-    log("Scheduled email extraction starting...");
-    nextScheduledRun = new Date(Date.now() + SCHEDULER_INTERVAL_MS);
+    log("=== SCHEDULED-EXTRACTION ===");
+    nextScheduledRun = new Date(Date.now() + PIPELINE_CONFIG.schedulerIntervalMs);
     
     try {
-      await runEmailExtraction(BATCH_SIZE);
+      await runEmailExtraction(PIPELINE_CONFIG.batchSize);
     } catch (error: any) {
       log(`Scheduled extraction failed: ${error.message}`, "error");
     }
-  }, SCHEDULER_INTERVAL_MS);
+  }, PIPELINE_CONFIG.schedulerIntervalMs);
   
   // Run initial extraction after a short delay
   setTimeout(async () => {
-    log("Running initial email extraction...");
+    log("Running initial AI email extraction...");
     try {
-      await runEmailExtraction(BATCH_SIZE);
+      await runEmailExtraction(PIPELINE_CONFIG.batchSize);
     } catch (error: any) {
       log(`Initial extraction failed: ${error.message}`, "error");
     }
-  }, 5000); // 5 second delay after startup
+  }, 5000);
 }
 
 /**

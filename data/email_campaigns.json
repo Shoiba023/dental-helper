@@ -5,12 +5,103 @@
       "name": "Auto Campaign - 12/4/2025",
       "createdAt": "2025-12-04T07:03:19.295Z",
       "isActive": true,
-      "totalSent": 0,
+      "totalSent": 10,
       "totalFailed": 0
     }
   ],
-  "emailHistory": [],
-  "lastRunAt": "2025-12-04T16:39:11.181Z",
-  "nextRunAt": "2025-12-04T16:49:11.186Z",
+  "emailHistory": [
+    {
+      "leadId": 1164,
+      "clinicName": "HomeTown Dental Irving",
+      "email": "window.loc@ion.href",
+      "sentAt": "2025-12-04T17:11:38.661Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1163,
+      "clinicName": "Signature Smiles Dentistry of Irving",
+      "email": "anim@e.css",
+      "sentAt": "2025-12-04T17:11:39.211Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1162,
+      "clinicName": "Isla Dental",
+      "email": "info@islafd.com",
+      "sentAt": "2025-12-04T17:11:39.734Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1161,
+      "clinicName": "Las Colinas Dental Group",
+      "email": "dad@ease.we",
+      "sentAt": "2025-12-04T17:11:40.314Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1160,
+      "clinicName": "Daily Smiles MacArthur Dental and Orthodontics",
+      "email": "found@ion.js",
+      "sentAt": "2025-12-04T17:11:40.879Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1159,
+      "clinicName": "Jefferson Dental & Orthodontics",
+      "email": "m@h.floor",
+      "sentAt": "2025-12-04T17:11:41.423Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1157,
+      "clinicName": "Revive Dental of Irving Family Cosmetic Emergency Implants",
+      "email": "m@h.pi",
+      "sentAt": "2025-12-04T17:11:41.972Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1156,
+      "clinicName": "Active Dental Irving",
+      "email": "contact@activedentalplano.com",
+      "sentAt": "2025-12-04T17:11:42.513Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1155,
+      "clinicName": "Weekend Emergency Dental",
+      "email": "m@h.pi",
+      "sentAt": "2025-12-04T17:11:43.036Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 1154,
+      "clinicName": "21st Century Dental of Irving",
+      "email": "info@21stcenturydental.com",
+      "sentAt": "2025-12-04T17:11:43.638Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    }
+  ],
+  "lastRunAt": "2025-12-04T17:11:38.593Z",
+  "nextRunAt": "2025-12-04T17:21:44.138Z",
   "isRunning": false
 }

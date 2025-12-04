@@ -15,8 +15,21 @@ import {
   CheckCircle2, 
   AlertCircle, 
   Zap,
-  Clock
+  Clock,
+  ShieldCheck,
+  Star,
+  Copy,
+  Brain
 } from "lucide-react";
+
+interface AIStats {
+  verifiedEmails: number;
+  highQualityLeads: number;
+  mediumQualityLeads: number;
+  lowQualityLeads: number;
+  duplicateCount: number;
+  averageScore: number;
+}
 
 interface ExtractorStatus {
   timestamp: string;
@@ -31,6 +44,7 @@ interface ExtractorStatus {
   isRunning: boolean;
   schedulerActive: boolean;
   nextScheduledRun: string | null;
+  aiStats?: AIStats;
 }
 
 interface ExtractionResult {
@@ -215,6 +229,68 @@ export function EmailEnrichmentPanel() {
             </div>
           </div>
         </div>
+
+        {/* AI Enhancement Stats */}
+        {status?.aiStats && (
+          <div className="p-4 rounded-lg bg-gradient-to-r from-purple-500/5 via-blue-500/5 to-cyan-500/5 border border-purple-500/10">
+            <div className="flex items-center gap-2 mb-3">
+              <Brain className="w-4 h-4 text-purple-500" />
+              <span className="font-medium text-sm">AI Enhancement Stats</span>
+              {status.aiStats.averageScore > 0 && (
+                <Badge variant="outline" className="text-purple-600 border-purple-600/30 bg-purple-500/10 ml-auto">
+                  Avg Score: {Math.round(status.aiStats.averageScore)}
+                </Badge>
+              )}
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              <div className="p-2 rounded-md bg-white/50 dark:bg-white/5">
+                <div className="flex items-center gap-1.5 text-muted-foreground text-xs mb-1">
+                  <ShieldCheck className="w-3 h-3 text-green-500" />
+                  Verified
+                </div>
+                <div className="font-semibold text-green-600" data-testid="text-verified-emails">
+                  {status.aiStats.verifiedEmails}
+                </div>
+              </div>
+              <div className="p-2 rounded-md bg-white/50 dark:bg-white/5">
+                <div className="flex items-center gap-1.5 text-muted-foreground text-xs mb-1">
+                  <Star className="w-3 h-3 text-emerald-500" />
+                  High Quality
+                </div>
+                <div className="font-semibold text-emerald-600" data-testid="text-high-quality">
+                  {status.aiStats.highQualityLeads}
+                </div>
+              </div>
+              <div className="p-2 rounded-md bg-white/50 dark:bg-white/5">
+                <div className="flex items-center gap-1.5 text-muted-foreground text-xs mb-1">
+                  <Star className="w-3 h-3 text-amber-500" />
+                  Medium Quality
+                </div>
+                <div className="font-semibold text-amber-600" data-testid="text-medium-quality">
+                  {status.aiStats.mediumQualityLeads}
+                </div>
+              </div>
+              <div className="p-2 rounded-md bg-white/50 dark:bg-white/5">
+                <div className="flex items-center gap-1.5 text-muted-foreground text-xs mb-1">
+                  <Star className="w-3 h-3 text-gray-400" />
+                  Low Quality
+                </div>
+                <div className="font-semibold text-muted-foreground" data-testid="text-low-quality">
+                  {status.aiStats.lowQualityLeads}
+                </div>
+              </div>
+              <div className="p-2 rounded-md bg-white/50 dark:bg-white/5">
+                <div className="flex items-center gap-1.5 text-muted-foreground text-xs mb-1">
+                  <Copy className="w-3 h-3 text-orange-500" />
+                  Duplicates
+                </div>
+                <div className="font-semibold text-orange-600" data-testid="text-duplicates">
+                  {status.aiStats.duplicateCount}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Last Run Info */}
         {status?.lastRunAt && (

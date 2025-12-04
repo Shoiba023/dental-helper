@@ -1,7 +1,11 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, timestamp, real } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp, real, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+
+// Lead quality tiers based on scoring
+export const qualityTiers = ["high", "medium", "low"] as const;
+export type QualityTier = typeof qualityTiers[number];
 
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -46,6 +50,31 @@ export const leads = pgTable("leads", {
   source: text("source").notNull().default("Google Maps"),
   status: text("status").notNull().default("new"),
   marketingOptIn: text("marketing_opt_in").notNull().default("true"), // Marketing consent
+  
+  // AI Email Verification fields
+  emailVerified: text("email_verified").default("false"), // "true" | "false"
+  emailConfidence: integer("email_confidence").default(0), // 0-100 score
+  emailVerificationReason: text("email_verification_reason"), // Why verified/rejected
+  
+  // Lead Scoring fields
+  score: integer("score").default(0), // 0-100 lead score
+  quality: text("quality").default("low"), // "high" | "medium" | "low"
+  
+  // Duplicate Detection fields
+  isDuplicate: text("is_duplicate").default("false"), // "true" | "false"
+  duplicateOf: integer("duplicate_of"), // Master lead ID if this is a duplicate
+  
+  // Website Discovery fields
+  websiteConfidence: integer("website_confidence").default(0), // 0-100 confidence in website
+  websiteDiscoveredUrl: text("website_discovered_url"), // URL found via discovery
+  
+  // Retry Tracking fields
+  emailRetryCount: integer("email_retry_count").default(0),
+  websiteRetryCount: integer("website_retry_count").default(0),
+  syncRetryCount: integer("sync_retry_count").default(0),
+  lastEmailRetryAt: timestamp("last_email_retry_at"),
+  lastWebsiteRetryAt: timestamp("last_website_retry_at"),
+  
   // Sync tracking fields
   syncStatus: text("sync_status").notNull().default("pending"),
   syncedAt: timestamp("synced_at"),
@@ -69,6 +98,22 @@ export const insertLeadSchema = z.object({
   source: z.string().optional().default("Google Maps"),
   status: z.enum(leadStatuses).default("new"),
   marketingOptIn: z.string().optional().default("true"),
+  // AI Enhancement fields
+  emailVerified: z.string().optional().default("false"),
+  emailConfidence: z.number().min(0).max(100).optional().default(0),
+  emailVerificationReason: z.string().optional().nullable(),
+  score: z.number().min(0).max(100).optional().default(0),
+  quality: z.enum(qualityTiers).optional().default("low"),
+  isDuplicate: z.string().optional().default("false"),
+  duplicateOf: z.number().optional().nullable(),
+  websiteConfidence: z.number().min(0).max(100).optional().default(0),
+  websiteDiscoveredUrl: z.string().optional().nullable(),
+  emailRetryCount: z.number().optional().default(0),
+  websiteRetryCount: z.number().optional().default(0),
+  syncRetryCount: z.number().optional().default(0),
+  lastEmailRetryAt: z.date().optional().nullable(),
+  lastWebsiteRetryAt: z.date().optional().nullable(),
+  // Sync fields
   syncStatus: z.enum(syncStatuses).optional().default("pending"),
   syncError: z.string().optional().nullable(),
 });
