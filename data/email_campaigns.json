@@ -5,7 +5,7 @@
       "name": "Auto Campaign - 12/4/2025",
       "createdAt": "2025-12-04T07:03:19.295Z",
       "isActive": true,
-      "totalSent": 100,
+      "totalSent": 110,
       "totalFailed": 0
     }
   ],
@@ -909,9 +909,99 @@
       "campaignId": "campaign_1764831799295_kipqzetql",
       "templateType": "personalized",
       "status": "sent"
+    },
+    {
+      "leadId": 988,
+      "clinicName": "Tooth Love Irvine - Joanna Jefferson, DDS",
+      "email": "my.m@terport.com",
+      "sentAt": "2025-12-04T18:43:58.573Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 977,
+      "clinicName": "Blue Pearl Dentistry",
+      "email": "info@bluepearldentistry.com",
+      "sentAt": "2025-12-04T18:43:59.135Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 970,
+      "clinicName": "Pearl Dental NYC",
+      "email": "info@pearldentalnyc.com",
+      "sentAt": "2025-12-04T18:43:59.664Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 956,
+      "clinicName": "Valley Vista Dental Center",
+      "email": "info@valleyvistadentalcenter.com",
+      "sentAt": "2025-12-04T18:44:00.193Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 944,
+      "clinicName": "Great Care Dental 大愛牙醫",
+      "email": "greatcaredental@gmail.com",
+      "sentAt": "2025-12-04T18:44:00.712Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 942,
+      "clinicName": "South Austin Dentist",
+      "email": "woodycre@ive.com",
+      "sentAt": "2025-12-04T18:44:01.233Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 939,
+      "clinicName": "38th Street Dental",
+      "email": "ui-av@ars.com",
+      "sentAt": "2025-12-04T18:44:01.753Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 935,
+      "clinicName": "Austin Emergency Dental",
+      "email": "admin@emergencydentalaustin.com",
+      "sentAt": "2025-12-04T18:44:02.370Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 930,
+      "clinicName": "Edwards, Cavendish & Jones Jacksonville Dentistry",
+      "email": "info@ecjdentistry.com",
+      "sentAt": "2025-12-04T18:44:02.890Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 922,
+      "clinicName": "Bauer Dental Group",
+      "email": "info@columbusdentists.net",
+      "sentAt": "2025-12-04T18:44:03.412Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
     }
   ],
-  "lastRunAt": "2025-12-04T18:33:52.720Z",
-  "nextRunAt": "2025-12-04T18:43:58.537Z",
+  "lastRunAt": "2025-12-04T18:43:58.538Z",
+  "nextRunAt": "2025-12-04T18:54:03.912Z",
   "isRunning": false
 }
