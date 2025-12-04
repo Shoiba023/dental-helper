@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { SEO } from "@/components/seo";
 import { 
   Phone, 
   Mail, 
@@ -152,7 +153,11 @@ const integrations = [
 export default function FeaturesPage() {
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <SEO 
+        title="Features" 
+        description="Discover DentalLeadGenius features: 24/7 AI Receptionist, automated lead discovery, 6-phase AI enrichment, smart scheduling, and enterprise-grade security for dental practices."
+      />
+      <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60" data-testid="header-features">
         <div className="container mx-auto flex h-16 items-center justify-between px-4">
           <Link href="/">
             <div className="flex items-center gap-2 cursor-pointer">
@@ -162,11 +167,11 @@ export default function FeaturesPage() {
               <span className="font-bold text-xl">DentalLeadGenius</span>
             </div>
           </Link>
-          <nav className="hidden md:flex items-center gap-6">
-            <Link href="/features" className="text-sm font-medium text-primary">Features</Link>
-            <Link href="/pricing" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Pricing</Link>
-            <Link href="/about" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">About</Link>
-            <Link href="/contact" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Contact</Link>
+          <nav className="hidden md:flex items-center gap-6" data-testid="nav-features">
+            <Link href="/features" className="text-sm font-medium text-primary" data-testid="link-nav-features">Features</Link>
+            <Link href="/pricing" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors" data-testid="link-nav-pricing">Pricing</Link>
+            <Link href="/about" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors" data-testid="link-nav-about">About</Link>
+            <Link href="/contact" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors" data-testid="link-nav-contact">Contact</Link>
           </nav>
           <div className="flex items-center gap-3">
             <Link href="/app">

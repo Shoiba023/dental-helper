@@ -5,7 +5,7 @@
       "name": "Auto Campaign - 12/4/2025",
       "createdAt": "2025-12-04T07:03:19.295Z",
       "isActive": true,
-      "totalSent": 120,
+      "totalSent": 130,
       "totalFailed": 0
     }
   ],
@@ -1089,9 +1089,99 @@
       "campaignId": "campaign_1764831799295_kipqzetql",
       "templateType": "personalized",
       "status": "sent"
+    },
+    {
+      "leadId": 802,
+      "clinicName": "Emily R. McCarthy, DDS",
+      "email": "info@fremontdentalgroup.com",
+      "sentAt": "2025-12-04T19:02:49.329Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 798,
+      "clinicName": "Nye Avenue Dental",
+      "email": "deb@fremontnedentist.com",
+      "sentAt": "2025-12-04T19:02:50.675Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 797,
+      "clinicName": "Nye Avenue Dental (Dr. Olson and Dr. Conrad)",
+      "email": "deb@fremontnedentist.com",
+      "sentAt": "2025-12-04T19:02:51.263Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 795,
+      "clinicName": "Fremont Laser Dentistry",
+      "email": "fremontlaserdentistry@gmail.com",
+      "sentAt": "2025-12-04T19:02:51.793Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 792,
+      "clinicName": "Fremont Family Dentistry",
+      "email": "fremontfamilydentistry@hotmail.com",
+      "sentAt": "2025-12-04T19:02:52.384Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 789,
+      "clinicName": "South Bay Dental Arts",
+      "email": "info@indiantypefoundry.com",
+      "sentAt": "2025-12-04T19:02:52.921Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 780,
+      "clinicName": "TC Dental Group",
+      "email": "tcdentalgroup@gmail.com",
+      "sentAt": "2025-12-04T19:02:53.465Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 776,
+      "clinicName": "Village Walk Dental",
+      "email": "office@barajasdentistry.com",
+      "sentAt": "2025-12-04T19:02:54.004Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 771,
+      "clinicName": "Renew Dentistry of Irvine",
+      "email": "renewdentistryirvine@gmail.com",
+      "sentAt": "2025-12-04T19:02:54.525Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
+    },
+    {
+      "leadId": 768,
+      "clinicName": "Elite Dental Irvine",
+      "email": "elitedentalirvine@gmail.com",
+      "sentAt": "2025-12-04T19:02:55.048Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "personalized",
+      "status": "sent"
     }
   ],
-  "lastRunAt": "2025-12-04T18:52:38.474Z",
-  "nextRunAt": "2025-12-04T19:02:43.915Z",
+  "lastRunAt": "2025-12-04T19:02:44.732Z",
+  "nextRunAt": "2025-12-04T19:12:55.548Z",
   "isRunning": false
 }

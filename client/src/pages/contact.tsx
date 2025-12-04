@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SEO } from "@/components/seo";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -127,7 +128,11 @@ export default function ContactPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <SEO 
+        title="Contact Us" 
+        description="Get in touch with DentalLeadGenius. Schedule a demo, ask questions, or learn how we can help your dental practice grow with AI-powered patient acquisition."
+      />
+      <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60" data-testid="header-contact">
         <div className="container mx-auto flex h-16 items-center justify-between px-4">
           <Link href="/">
             <div className="flex items-center gap-2 cursor-pointer">
@@ -137,11 +142,11 @@ export default function ContactPage() {
               <span className="font-bold text-xl">DentalLeadGenius</span>
             </div>
           </Link>
-          <nav className="hidden md:flex items-center gap-6">
-            <Link href="/features" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Features</Link>
-            <Link href="/pricing" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Pricing</Link>
-            <Link href="/about" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">About</Link>
-            <Link href="/contact" className="text-sm font-medium text-primary">Contact</Link>
+          <nav className="hidden md:flex items-center gap-6" data-testid="nav-contact">
+            <Link href="/features" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors" data-testid="link-nav-features">Features</Link>
+            <Link href="/pricing" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors" data-testid="link-nav-pricing">Pricing</Link>
+            <Link href="/about" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors" data-testid="link-nav-about">About</Link>
+            <Link href="/contact" className="text-sm font-medium text-primary" data-testid="link-nav-contact">Contact</Link>
           </nav>
           <div className="flex items-center gap-3">
             <Link href="/app">
@@ -173,16 +178,16 @@ export default function ContactPage() {
 
       <section className="py-16 bg-muted/30">
         <div className="container mx-auto px-4">
-          <div className="grid md:grid-cols-3 gap-6">
-            {contactMethods.map((method) => (
-              <Card key={method.title} className="text-center hover-elevate">
+          <div className="grid md:grid-cols-3 gap-6" data-testid="section-contact-methods">
+            {contactMethods.map((method, index) => (
+              <Card key={method.title} className="text-center hover-elevate" data-testid={`card-contact-method-${index}`}>
                 <CardContent className="pt-8 pb-6">
                   <div className="h-14 w-14 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto mb-4">
                     <method.icon className="h-6 w-6" />
                   </div>
-                  <h3 className="font-semibold text-lg mb-1">{method.title}</h3>
-                  <p className="text-primary font-medium mb-1">{method.value}</p>
-                  <p className="text-sm text-muted-foreground">{method.description}</p>
+                  <h3 className="font-semibold text-lg mb-1" data-testid={`contact-method-title-${index}`}>{method.title}</h3>
+                  <p className="text-primary font-medium mb-1" data-testid={`contact-method-value-${index}`}>{method.value}</p>
+                  <p className="text-sm text-muted-foreground" data-testid={`contact-method-desc-${index}`}>{method.description}</p>
                 </CardContent>
               </Card>
             ))}

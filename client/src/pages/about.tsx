@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { SEO } from "@/components/seo";
 import { 
   Phone, 
   ArrowRight,
@@ -81,7 +82,11 @@ const milestones = [
 export default function AboutPage() {
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <SEO 
+        title="About Us" 
+        description="Learn about DentalLeadGenius - the team transforming dental practice growth with AI-powered patient acquisition. Founded by dentists, built for dentists."
+      />
+      <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60" data-testid="header-about">
         <div className="container mx-auto flex h-16 items-center justify-between px-4">
           <Link href="/">
             <div className="flex items-center gap-2 cursor-pointer">
@@ -91,11 +96,11 @@ export default function AboutPage() {
               <span className="font-bold text-xl">DentalLeadGenius</span>
             </div>
           </Link>
-          <nav className="hidden md:flex items-center gap-6">
-            <Link href="/features" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Features</Link>
-            <Link href="/pricing" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Pricing</Link>
-            <Link href="/about" className="text-sm font-medium text-primary">About</Link>
-            <Link href="/contact" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Contact</Link>
+          <nav className="hidden md:flex items-center gap-6" data-testid="nav-about">
+            <Link href="/features" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors" data-testid="link-nav-features">Features</Link>
+            <Link href="/pricing" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors" data-testid="link-nav-pricing">Pricing</Link>
+            <Link href="/about" className="text-sm font-medium text-primary" data-testid="link-nav-about">About</Link>
+            <Link href="/contact" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors" data-testid="link-nav-contact">Contact</Link>
           </nav>
           <div className="flex items-center gap-3">
             <Link href="/app">
@@ -127,12 +132,12 @@ export default function AboutPage() {
 
       <section className="py-16 bg-primary text-primary-foreground">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {stats.map((stat) => (
-              <div key={stat.label} className="text-center">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8" data-testid="section-stats">
+            {stats.map((stat, index) => (
+              <div key={stat.label} className="text-center" data-testid={`stat-${index}`}>
                 <stat.icon className="h-8 w-8 mx-auto mb-3 opacity-80" />
-                <div className="text-3xl md:text-4xl font-bold mb-1">{stat.value}</div>
-                <div className="text-sm opacity-80">{stat.label}</div>
+                <div className="text-3xl md:text-4xl font-bold mb-1" data-testid={`stat-value-${index}`}>{stat.value}</div>
+                <div className="text-sm opacity-80" data-testid={`stat-label-${index}`}>{stat.label}</div>
               </div>
             ))}
           </div>
@@ -167,12 +172,12 @@ export default function AboutPage() {
               </div>
             </div>
             <div className="bg-muted/30 rounded-2xl p-8">
-              <h3 className="font-semibold text-lg mb-4">Our Timeline</h3>
-              <div className="space-y-6">
+              <h3 className="font-semibold text-lg mb-4" data-testid="text-timeline-title">Our Timeline</h3>
+              <div className="space-y-6" data-testid="section-timeline">
                 {milestones.map((milestone, index) => (
-                  <div key={milestone.year} className="flex gap-4">
+                  <div key={milestone.year} className="flex gap-4" data-testid={`timeline-item-${index}`}>
                     <div className="flex flex-col items-center">
-                      <div className="h-10 w-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">
+                      <div className="h-10 w-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold" data-testid={`timeline-year-badge-${index}`}>
                         {milestone.year.slice(2)}
                       </div>
                       {index < milestones.length - 1 && (
@@ -180,8 +185,8 @@ export default function AboutPage() {
                       )}
                     </div>
                     <div className="pb-6">
-                      <div className="font-semibold">{milestone.year}</div>
-                      <div className="text-sm text-muted-foreground">{milestone.event}</div>
+                      <div className="font-semibold" data-testid={`timeline-year-${index}`}>{milestone.year}</div>
+                      <div className="text-sm text-muted-foreground" data-testid={`timeline-event-${index}`}>{milestone.event}</div>
                     </div>
                   </div>
                 ))}
