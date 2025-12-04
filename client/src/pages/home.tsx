@@ -10,6 +10,7 @@ import { EditLeadDialog } from "@/components/edit-lead-dialog";
 import { CSVImport } from "@/components/csv-import";
 import { QuickAdd } from "@/components/quick-add";
 import { AutomationDashboard } from "@/components/automation-dashboard";
+import { EmailEnrichmentPanel } from "@/components/email-enrichment-panel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MapPin, Download, Search, RefreshCw, CloudUpload } from "lucide-react";
@@ -178,6 +179,8 @@ export default function Home() {
 
         <main className="flex-1 p-6 overflow-auto">
           <AutomationDashboard />
+
+          <EmailEnrichmentPanel />
 
           {config?.hasGoogleApiKey && (
             <div className="mt-6">

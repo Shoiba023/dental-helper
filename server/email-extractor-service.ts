@@ -511,7 +511,8 @@ export async function runEmailExtraction(limit: number = 20): Promise<Extraction
           result.emailsFound++;
           
           // Update lead with email
-          const updatedLead = await storage.updateLead(lead.id, {
+          const updatedLead = await storage.updateLead({
+            id: lead.id,
             email: extraction.email,
             syncStatus: "pending", // Mark for re-sync
           });

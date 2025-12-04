@@ -3,6 +3,7 @@ import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
 import { startEmailScheduler } from "./email-campaign-service";
+import { startEmailExtractorScheduler } from "./email-extractor-service";
 
 const app = express();
 const httpServer = createServer(app);
@@ -98,6 +99,10 @@ app.use((req, res, next) => {
       // Start email campaign scheduler after server is ready
       log("Starting email campaign scheduler...", "email");
       startEmailScheduler();
+      
+      // Start email extractor scheduler after server is ready
+      log("Starting email extractor scheduler...", "email");
+      startEmailExtractorScheduler();
     },
   );
 })();

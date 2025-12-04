@@ -1,0 +1,15 @@
+{
+  "isRunning": true,
+  "lastRunAt": null,
+  "lastRunProcessed": 0,
+  "lastRunEmailsFound": 0,
+  "lastRunSynced": 0,
+  "lastRunErrors": 0,
+  "totalEmailsExtracted": 0,
+  "failedWebsites": {
+    "http://www.myfamilydentistirving.com/": {
+      "failedAt": "2025-12-04T16:14:42.071Z",
+      "reason": "fetch failed"
+    }
+  }
+}
