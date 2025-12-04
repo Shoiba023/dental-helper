@@ -100,51 +100,61 @@ The sync service includes an in-memory clinic cache to reduce API calls during b
 *   `POST /api/sync/run-once` - Trigger manual batch sync of all pending leads
 *   `POST /api/leads/cleanup-test-data` - Remove test/dummy leads (keeps only REAL clinic data)
 
-### AI-Powered Email Enrichment Pipeline
+### Next-Gen AI Enrichment Pipeline (v2)
 
-The email enrichment system (server/email-extractor-service.ts) is an AI-powered pipeline that extracts, verifies, scores, and syncs contact emails:
+The enrichment system has been upgraded to an enterprise-grade, fully intelligent pipeline with 6 phases:
 
-**Pipeline Steps (in order):**
-1. **Smart Lead Selection:** Uses `storage.getLeadsForProcessing()` with retry filtering
-2. **Website Discovery:** Attempts to find websites for leads without one
-3. **Email Extraction:** Scrapes website HTML for mailto: links and email patterns
-4. **AI Verification:** Runs domain matching, pattern checking, and confidence scoring
-5. **Lead Scoring:** Calculates 0-100 score based on completeness and quality
-6. **Duplicate Detection:** Fuzzy matching on name, domain, email, phone, address
-7. **Conditional Sync:** Only syncs leads with confidence >= 40% to DentalLeadGenius
+**6-Phase Pipeline Architecture:**
+1. **Phase 0 - Scheduler Broker:** Orchestrates all phases, manages batch processing
+2. **Phase 1 - Website Discovery:** Multi-page discovery with contact/staff page detection, anti-blocking measures
+3. **Phase 2 - Email Extraction:** Scrapes websites for mailto: links and email patterns
+4. **Phase 3 - AI Email Classification:** Deterministic LLM-style scoring for authenticity, deliverability, and department type
+5. **Phase 4 - Global Lead Scoring:** 0-100 score with A/B/C tier classification
+6. **Phase 5 - Duplicate Detection v2:** Fuzzy matching with cluster IDs and domain redirects
+7. **Phase 6 - Sync:** Conditional sync to DentalLeadGenius based on lead quality
 
 **AI Enhancement Services:**
-*   **Email AI Verifier (server/email-ai-verifier.ts):** Three-tier verification (domain match > pattern check > confidence scoring)
-*   **Lead Scoring Service (server/lead-scoring-service.ts):** Dynamic 0-100 scoring with quality tiers (high: 70+, medium: 40-69, low: <40)
-*   **Duplicate Detector (server/duplicate-detector.ts):** Fuzzy matching with merge strategy for keeping best data
+*   **Advanced Email Classifier (server/advanced-email-classifier.ts):** Three-tier classification with authenticity score (0-100), deliverability score (0-100), and email type detection (generic, support, personal, department, sales)
+*   **Fraud Detector (server/fraud-detector-service.ts):** Detects parked domains, fake directories, mismatched categories, suspicious patterns
+*   **Website Discovery (server/website-discovery-service.ts):** Multi-page scraping with contact page detection, staff page discovery, booking system detection
+*   **Phone Formatter (server/phone-formatter.ts):** E.164 formatting for US/CA/UK/AU with country detection
+*   **Lead Scoring Service (server/lead-scoring-service.ts):** Dynamic 0-100 scoring with AI tier classification (A: 70+, B: 40-69, C: <40)
+*   **Duplicate Detector (server/duplicate-detector.ts):** Fuzzy matching with cluster IDs for grouping similar leads
+*   **Enrichment Pipeline (server/enrichment-pipeline.ts):** 6-phase orchestrator with comprehensive stats and diagnostics
 
-**Configuration (PIPELINE_CONFIG):**
-*   Batch size: 20 leads per run
-*   Scheduler: 20-minute intervals
-*   Max retries: 3 attempts before skipping
-*   Retry delay: 24 hours
-*   Timeout: 10 seconds per website
-*   Rate limit: 1.5 seconds between requests
+**Multi-Country Support:**
+*   **US:** +1 formatting, state detection
+*   **Canada:** +1 formatting, province detection
+*   **UK:** +44 formatting
+*   **Australia:** +61 formatting
 
-**New Schema Fields:**
-*   `emailVerified`: "true" | "false"
-*   `emailConfidence`: 0-100 confidence score
-*   `emailVerificationReason`: Reason for verification result
-*   `score`: 0-100 lead quality score
-*   `quality`: "high" | "medium" | "low"
-*   `isDuplicate`: "true" | "false"
-*   `duplicateOf`: Master lead ID if duplicate
-*   `websiteConfidence`: 0-100 confidence in discovered website
-*   `websiteDiscoveredUrl`: URL found via discovery
-*   `emailRetryCount`, `websiteRetryCount`, `syncRetryCount`: Retry tracking
-*   `lastEmailRetryAt`, `lastWebsiteRetryAt`: Timestamp tracking
+**Schema Fields (AI Enrichment):**
+*   `aiEmailAuthScore`: 0-100 authenticity score
+*   `aiEmailDeliverabilityScore`: 0-100 deliverability score
+*   `aiEmailType`: generic | support | personal | department | sales | unknown
+*   `aiEmailConfidence`: 0-100 combined confidence
+*   `aiLeadScore`: 0-100 global lead quality score
+*   `aiLeadTier`: A | B | C tier classification
+*   `aiFraudRiskScore`: 0-100 fraud risk (higher = more suspicious)
+*   `fraudReasons`: JSON array of detected fraud indicators
+*   `enrichmentPhase`: pending | discovery | extraction | verification | scoring | dedup | sync | complete | failed
+*   `countryCode`: US | CA | UK | AU | unknown
+*   `phoneFormatted`: E.164 formatted phone number
+*   `duplicateClusterId`: UUID for grouping duplicate leads
+*   `websiteDiscoveryStatus`: pending | discovered | failed | skipped
+*   `contactPageUrl`, `staffPageUrl`, `whatsappLink`, `hasBookingSystem`, `officeHours`: Website discovery fields
 
-**Email Extractor Endpoints:**
+**Enrichment Endpoints:**
+*   `GET /api/enrichment/status` - Current pipeline status with phase metrics
+*   `POST /api/enrichment/run` - Trigger full enrichment pipeline
+*   `GET /api/enrichment/debug` - Comprehensive diagnostics with recommendations
+
+**Email Extractor Endpoints (Legacy):**
 *   `GET /api/email-extractor/status` - Returns status with AI enhancement stats
-*   `POST /api/email-extractor/run` - Trigger AI-powered email extraction
+*   `POST /api/email-extractor/run` - Trigger email extraction
 
 **UI Component:**
-*   EmailEnrichmentPanel (client/src/components/email-enrichment-panel.tsx) - Dashboard with AI stats (verified emails, quality tiers, duplicates, avg score)
+*   EmailEnrichmentPanel (client/src/components/email-enrichment-panel.tsx) - Dashboard with AI tier display (A/B/C), fraud detection metrics, multi-country stats, verified emails, and average scores
 
 ### Email Campaign Service
 

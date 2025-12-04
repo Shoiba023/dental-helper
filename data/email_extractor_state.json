@@ -1,9 +1,9 @@
 {
   "isRunning": true,
-  "lastRunAt": "2025-12-04T17:34:56.095Z",
+  "lastRunAt": "2025-12-04T17:37:13.731Z",
   "lastRunProcessed": 20,
-  "lastRunEmailsFound": 14,
-  "lastRunSynced": 14,
+  "lastRunEmailsFound": 0,
+  "lastRunSynced": 0,
   "lastRunErrors": 0,
   "totalEmailsExtracted": 118,
   "failedWebsites": {
@@ -48,7 +48,7 @@
       "reason": "HTTP 403"
     },
     "https://www.uptowncharlottesmiles.com/": {
-      "failedAt": "2025-12-04T17:14:44.533Z",
+      "failedAt": "2025-12-04T17:36:40.273Z",
       "reason": "HTTP 403"
     },
     "https://www.mydentalctr.com/": {
