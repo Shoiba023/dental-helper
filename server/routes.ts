@@ -31,6 +31,14 @@ import {
   isSchedulerRunning,
   getLeadEmailHistory,
 } from "./email-campaign-service";
+import {
+  runEmailExtraction,
+  getExtractorStatus,
+  clearFailedWebsites,
+  startEmailExtractorScheduler,
+  stopEmailExtractorScheduler,
+  isExtractorSchedulerRunning,
+} from "./email-extractor-service";
 
 // Initialize configuration at startup
 const appConfig = initializeConfig();
@@ -1247,6 +1255,92 @@ export async function registerRoutes(
     } catch (error: any) {
       console.error("Error getting email history:", error);
       res.status(500).json({ error: error.message || "Failed to get email history" });
+    }
+  });
+
+  // ============================================
+  // Email Extractor Endpoints
+  // ============================================
+
+  // Run email extraction manually
+  app.post("/api/email-extractor/run", async (req, res) => {
+    try {
+      const limit = req.body.limit || 20;
+      
+      // Validate limit
+      if (typeof limit !== "number" || limit < 1 || limit > 100) {
+        return res.status(400).json({ error: "Limit must be between 1 and 100" });
+      }
+      
+      const result = await runEmailExtraction(limit);
+      res.json({
+        timestamp: new Date().toISOString(),
+        ...result,
+      });
+    } catch (error: any) {
+      console.error("Error running email extraction:", error);
+      res.status(500).json({ error: error.message || "Failed to run email extraction" });
+    }
+  });
+
+  // Get email extractor status
+  app.get("/api/email-extractor/status", async (_req, res) => {
+    try {
+      const status = await getExtractorStatus();
+      res.json({
+        timestamp: new Date().toISOString(),
+        ...status,
+      });
+    } catch (error: any) {
+      console.error("Error getting extractor status:", error);
+      res.status(500).json({ error: error.message || "Failed to get extractor status" });
+    }
+  });
+
+  // Start email extractor scheduler
+  app.post("/api/email-extractor/scheduler/start", async (_req, res) => {
+    try {
+      startEmailExtractorScheduler();
+      res.json({
+        timestamp: new Date().toISOString(),
+        success: true,
+        message: "Email extractor scheduler started - will run every 30 minutes",
+        isRunning: isExtractorSchedulerRunning(),
+      });
+    } catch (error: any) {
+      console.error("Error starting extractor scheduler:", error);
+      res.status(500).json({ error: error.message || "Failed to start scheduler" });
+    }
+  });
+
+  // Stop email extractor scheduler
+  app.post("/api/email-extractor/scheduler/stop", async (_req, res) => {
+    try {
+      stopEmailExtractorScheduler();
+      res.json({
+        timestamp: new Date().toISOString(),
+        success: true,
+        message: "Email extractor scheduler stopped",
+        isRunning: isExtractorSchedulerRunning(),
+      });
+    } catch (error: any) {
+      console.error("Error stopping extractor scheduler:", error);
+      res.status(500).json({ error: error.message || "Failed to stop scheduler" });
+    }
+  });
+
+  // Clear failed websites cache
+  app.post("/api/email-extractor/clear-failed", async (_req, res) => {
+    try {
+      clearFailedWebsites();
+      res.json({
+        timestamp: new Date().toISOString(),
+        success: true,
+        message: "Failed websites cache cleared - they will be retried on next extraction",
+      });
+    } catch (error: any) {
+      console.error("Error clearing failed websites:", error);
+      res.status(500).json({ error: error.message || "Failed to clear cache" });
     }
   });
 
