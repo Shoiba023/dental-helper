@@ -20,6 +20,17 @@ import {
   syncLeadsWithClinics
 } from "./sync-service";
 import { initializeConfig, getHealthStatus, isPlacesConfigured } from "./config";
+import {
+  runEmailCampaignCycle,
+  getCampaignStats,
+  getEligibleLeadsCount,
+  getNextEligibleLeadsPreview,
+  createCampaign,
+  startEmailScheduler,
+  stopEmailScheduler,
+  isSchedulerRunning,
+  getLeadEmailHistory,
+} from "./email-campaign-service";
 
 // Initialize configuration at startup
 const appConfig = initializeConfig();
@@ -1096,6 +1107,146 @@ export async function registerRoutes(
     } catch (error: any) {
       console.error("Error syncing lead:", error);
       res.status(500).json({ error: error.message || "Failed to sync lead" });
+    }
+  });
+
+  // ============================================
+  // Email Campaign Endpoints
+  // ============================================
+
+  // Get email campaign stats
+  app.get("/api/campaigns/stats", async (_req, res) => {
+    try {
+      const stats = getCampaignStats();
+      const counts = await getEligibleLeadsCount();
+      
+      res.json({
+        timestamp: new Date().toISOString(),
+        ...stats,
+        leadsWithValidEmail: counts.withValidEmail,
+        leadsEligibleNow: counts.eligibleNow,
+      });
+    } catch (error: any) {
+      console.error("Error getting campaign stats:", error);
+      res.status(500).json({ error: error.message || "Failed to get campaign stats" });
+    }
+  });
+
+  // Get next eligible leads preview
+  app.get("/api/campaigns/preview", async (_req, res) => {
+    try {
+      const preview = await getNextEligibleLeadsPreview();
+      res.json({
+        timestamp: new Date().toISOString(),
+        count: preview.length,
+        leads: preview,
+      });
+    } catch (error: any) {
+      console.error("Error getting preview:", error);
+      res.status(500).json({ error: error.message || "Failed to get preview" });
+    }
+  });
+
+  // Run email campaign cycle manually
+  app.post("/api/campaigns/run", async (_req, res) => {
+    try {
+      const result = await runEmailCampaignCycle();
+      res.json({
+        timestamp: new Date().toISOString(),
+        ...result,
+      });
+    } catch (error: any) {
+      console.error("Error running campaign:", error);
+      res.status(500).json({ error: error.message || "Failed to run campaign" });
+    }
+  });
+
+  // Start automated scheduler
+  app.post("/api/campaigns/scheduler/start", async (_req, res) => {
+    try {
+      startEmailScheduler();
+      res.json({
+        timestamp: new Date().toISOString(),
+        success: true,
+        message: "Email scheduler started - will run every 10 minutes",
+        isRunning: isSchedulerRunning(),
+      });
+    } catch (error: any) {
+      console.error("Error starting scheduler:", error);
+      res.status(500).json({ error: error.message || "Failed to start scheduler" });
+    }
+  });
+
+  // Stop automated scheduler
+  app.post("/api/campaigns/scheduler/stop", async (_req, res) => {
+    try {
+      stopEmailScheduler();
+      res.json({
+        timestamp: new Date().toISOString(),
+        success: true,
+        message: "Email scheduler stopped",
+        isRunning: isSchedulerRunning(),
+      });
+    } catch (error: any) {
+      console.error("Error stopping scheduler:", error);
+      res.status(500).json({ error: error.message || "Failed to stop scheduler" });
+    }
+  });
+
+  // Get scheduler status
+  app.get("/api/campaigns/scheduler/status", async (_req, res) => {
+    try {
+      const stats = getCampaignStats();
+      res.json({
+        timestamp: new Date().toISOString(),
+        isRunning: isSchedulerRunning(),
+        lastRunAt: stats.lastRunAt,
+        nextRunAt: stats.nextRunAt,
+      });
+    } catch (error: any) {
+      console.error("Error getting scheduler status:", error);
+      res.status(500).json({ error: error.message || "Failed to get scheduler status" });
+    }
+  });
+
+  // Create a new campaign
+  app.post("/api/campaigns/create", async (req, res) => {
+    try {
+      const { name } = req.body;
+      if (!name) {
+        return res.status(400).json({ error: "Campaign name is required" });
+      }
+      
+      const campaign = createCampaign(name);
+      res.json({
+        timestamp: new Date().toISOString(),
+        success: true,
+        campaign,
+      });
+    } catch (error: any) {
+      console.error("Error creating campaign:", error);
+      res.status(500).json({ error: error.message || "Failed to create campaign" });
+    }
+  });
+
+  // Get email history for a lead
+  app.get("/api/leads/:id/emails", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id, 10);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid lead ID" });
+      }
+      
+      const history = getLeadEmailHistory(id);
+      res.json({
+        timestamp: new Date().toISOString(),
+        leadId: id,
+        emailCount: history.length,
+        emails: history,
+      });
+    } catch (error: any) {
+      console.error("Error getting email history:", error);
+      res.status(500).json({ error: error.message || "Failed to get email history" });
     }
   });
 

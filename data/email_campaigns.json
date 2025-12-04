@@ -1,0 +1,16 @@
+{
+  "campaigns": [
+    {
+      "id": "campaign_1764831799295_kipqzetql",
+      "name": "Auto Campaign - 12/4/2025",
+      "createdAt": "2025-12-04T07:03:19.295Z",
+      "isActive": true,
+      "totalSent": 0,
+      "totalFailed": 0
+    }
+  ],
+  "emailHistory": [],
+  "lastRunAt": "2025-12-04T07:03:19.294Z",
+  "nextRunAt": "2025-12-04T07:13:19.296Z",
+  "isRunning": false
+}
