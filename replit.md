@@ -83,3 +83,37 @@ The backend is an Express.js application written in TypeScript, providing a REST
 | `/api/ai-agents/sales/pipeline` | GET | Get sales pipeline data |
 | `/api/ai-agents/payments/pending` | GET | Get pending payments |
 | `/api/ai-agents/scheduler/start` | POST | Start the AI agent reminder scheduler |
+
+## Stripe Payment Integration
+
+### Pricing Plans (4 Plans x 2 Billing Types = 8 Price Options)
+
+| Plan | Monthly Price | Lifetime Price | Description |
+|------|---------------|----------------|-------------|
+| Starter | $297/month | $997 one-time | AI Receptionist 24/7, Up to 100 calls/month |
+| Pro | $497/month | $1,497 one-time | AI Receptionist, Unlimited calls, Basic analytics |
+| Elite | $797/month | $2,497 one-time | Full AI suite, Priority support, Custom training |
+| Elite Premium | $1,497/month | $4,997 one-time | Enterprise features, Dedicated account manager |
+
+### Stripe API Endpoints
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/stripe/status` | GET | Get Stripe connection status and product configuration |
+| `/api/stripe/initialize-products` | POST | Initialize/sync all products and prices in Stripe |
+| `/api/stripe/plans` | GET | Get all available plans with pricing details |
+| `/api/stripe/checkout` | POST | Create a checkout session for a plan |
+| `/api/stripe/payment-link` | POST | Create a reusable payment link for a plan |
+
+### Stripe Configuration
+- **Replit Connector**: Uses Replit's native Stripe connector for secure key management
+- **Mode Detection**: Automatically switches between TEST and LIVE modes based on available keys
+- **Product Sync**: Products and prices are created/synced on initialization
+- **Webhook**: `/api/webhooks/stripe` handles payment success, subscription events
+
+### Switching to LIVE Mode
+To enable real payments, the Stripe connector must have LIVE keys configured:
+1. In Replit, go to Tools > Secrets (or Stripe Connector settings)
+2. Add your Stripe LIVE secret key (sk_live_...)
+3. Call `/api/stripe/initialize-products` to create products in LIVE mode
+4. Configure webhook endpoint in Stripe Dashboard: `https://your-domain.replit.app/api/webhooks/stripe`
