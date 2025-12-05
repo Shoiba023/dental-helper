@@ -1840,6 +1840,90 @@ export async function registerRoutes(
   });
 
   // ============================================
+  // HELPER AGENT ENDPOINTS (USA Lead Collection)
+  // ============================================
+
+  // Get HELPER agent status
+  app.get("/api/helper/status", async (_req, res) => {
+    try {
+      const { getHelperStatus } = await import("./helper-agent");
+      const status = getHelperStatus();
+      res.json({
+        timestamp: new Date().toISOString(),
+        ...status,
+      });
+    } catch (error: any) {
+      console.error("Error getting HELPER status:", error);
+      res.status(500).json({ error: error.message || "Failed to get HELPER status" });
+    }
+  });
+
+  // Start HELPER scheduler
+  app.post("/api/helper/start", async (_req, res) => {
+    try {
+      const { startHelperScheduler, getHelperStatus } = await import("./helper-agent");
+      startHelperScheduler();
+      const status = getHelperStatus();
+      res.json({
+        success: true,
+        message: "HELPER Agent started - collecting USA dental leads every 10 minutes",
+        status,
+      });
+    } catch (error: any) {
+      console.error("Error starting HELPER:", error);
+      res.status(500).json({ error: error.message || "Failed to start HELPER" });
+    }
+  });
+
+  // Stop HELPER scheduler
+  app.post("/api/helper/stop", async (_req, res) => {
+    try {
+      const { stopHelperScheduler, getHelperStatus } = await import("./helper-agent");
+      stopHelperScheduler();
+      const status = getHelperStatus();
+      res.json({
+        success: true,
+        message: "HELPER Agent stopped",
+        status,
+      });
+    } catch (error: any) {
+      console.error("Error stopping HELPER:", error);
+      res.status(500).json({ error: error.message || "Failed to stop HELPER" });
+    }
+  });
+
+  // Run HELPER collection cycle manually
+  app.post("/api/helper/run", async (_req, res) => {
+    try {
+      const { runHelperCollectionCycle } = await import("./helper-agent");
+      const result = await runHelperCollectionCycle();
+      res.json({
+        timestamp: new Date().toISOString(),
+        ...result,
+      });
+    } catch (error: any) {
+      console.error("Error running HELPER cycle:", error);
+      res.status(500).json({ error: error.message || "Failed to run HELPER cycle" });
+    }
+  });
+
+  // Get USA city list
+  app.get("/api/helper/cities", async (_req, res) => {
+    try {
+      const { USA_CITY_LIST, HELPER_CONFIG } = await import("./helper-agent");
+      res.json({
+        totalCities: USA_CITY_LIST.length,
+        priorityCities: USA_CITY_LIST.filter(c => c.priority).length,
+        regularCities: USA_CITY_LIST.filter(c => !c.priority).length,
+        citiesPerRun: HELPER_CONFIG.CITIES_PER_RUN,
+        cities: USA_CITY_LIST,
+      });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // ============================================
   // PHASE-2 ULTRA OPTIMIZATION ENDPOINTS
   // ============================================
 

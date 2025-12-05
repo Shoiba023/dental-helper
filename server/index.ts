@@ -4,6 +4,7 @@ import { serveStatic } from "./static";
 import { createServer } from "http";
 import { startEmailScheduler } from "./email-campaign-service";
 import { startEmailExtractorScheduler, startLeadScraperScheduler } from "./email-extractor-service";
+import { startHelperScheduler } from "./helper-agent";
 
 const app = express();
 const httpServer = createServer(app);
@@ -107,6 +108,10 @@ app.use((req, res, next) => {
       // Start Lead Scraper Agent - collects leads from Google Maps every 30 minutes
       log("Starting Lead Scraper Agent - collecting dental leads from Google Maps...", "lead-scraper");
       startLeadScraperScheduler();
+      
+      // Start HELPER Agent - autonomous USA lead collection every 10 minutes
+      log("Starting HELPER Agent - collecting 2000 USA dental leads/day...", "helper-agent");
+      startHelperScheduler();
     },
   );
 })();
