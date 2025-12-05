@@ -1,15 +1,15 @@
 {
   "isRunning": false,
   "schedulerActive": true,
-  "currentCityIndex": 40,
+  "currentCityIndex": 45,
   "dailyStats": {
     "date": "2025-12-05",
-    "leadsCollected": 2400,
-    "leadsValidated": 2400,
-    "leadsImported": 501,
-    "duplicatesSkipped": 1556,
+    "leadsCollected": 2700,
+    "leadsValidated": 2700,
+    "leadsImported": 585,
+    "duplicatesSkipped": 1772,
     "invalidLeadsRemoved": 0,
-    "citiesProcessed": 40,
+    "citiesProcessed": 45,
     "errorsEncountered": 0,
     "topCities": [
       {
@@ -33,6 +33,10 @@
         "leads": 41
       },
       {
+        "city": "Baton Rouge, LA",
+        "leads": 40
+      },
+      {
         "city": "New Orleans, LA",
         "leads": 38
       },
@@ -47,17 +51,14 @@
       {
         "city": "Las Vegas, NV",
         "leads": 33
-      },
-      {
-        "city": "Fort Worth, TX",
-        "leads": 33
       }
     ],
-    "geniusImportSuccess": 501,
+    "geniusImportSuccess": 585,
     "geniusImportFailed": 0,
     "startedAt": "2025-12-05T05:45:30.544Z",
-    "lastRunAt": "2025-12-05T15:26:17.028Z",
-    "usaCitiesProcessed": null
+    "lastRunAt": "2025-12-05T15:32:58.916Z",
+    "usaCitiesProcessed": 3,
+    "canadaCitiesProcessed": null
   },
   "retryQueue": [],
   "lastDayReset": "2025-12-05",
