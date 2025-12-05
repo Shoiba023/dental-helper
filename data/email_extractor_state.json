@@ -1,9 +1,9 @@
 {
   "isRunning": true,
-  "lastRunAt": "2025-12-05T03:26:23.966Z",
-  "lastRunProcessed": 2,
-  "lastRunEmailsFound": 1,
-  "lastRunSynced": 1,
+  "lastRunAt": "2025-12-05T03:36:11.353Z",
+  "lastRunProcessed": 1,
+  "lastRunEmailsFound": 0,
+  "lastRunSynced": 0,
   "lastRunErrors": 0,
   "totalEmailsExtracted": 250,
   "failedWebsites": {
@@ -88,7 +88,7 @@
       "reason": "HTTP 403"
     },
     "http://www.angelscare-dental.com/": {
-      "failedAt": "2025-12-05T03:26:21.947Z",
+      "failedAt": "2025-12-05T03:36:09.352Z",
       "reason": "No email found"
     }
   }
