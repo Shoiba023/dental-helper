@@ -30,6 +30,7 @@ import {
   stopEmailScheduler,
   isSchedulerRunning,
   getLeadEmailHistory,
+  getTwoAgentStatus,
 } from "./email-campaign-service";
 import {
   runEmailExtraction,
@@ -1692,6 +1693,21 @@ export async function registerRoutes(
     } catch (error: any) {
       console.error("Error downloading leads batch:", error);
       res.status(500).json({ error: error.message || "Failed to download leads" });
+    }
+  });
+
+  // ============================================
+  // TWO-AGENT SYSTEM STATUS
+  // ============================================
+
+  // Get combined status of HELPER and GENIUS agents
+  app.get("/api/agents/status", async (_req, res) => {
+    try {
+      const status = await getTwoAgentStatus();
+      res.json(status);
+    } catch (error: any) {
+      console.error("Error getting agent status:", error);
+      res.status(500).json({ error: error.message || "Failed to get agent status" });
     }
   });
 

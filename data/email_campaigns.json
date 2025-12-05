@@ -5,7 +5,7 @@
       "name": "Auto Campaign - 12/4/2025",
       "createdAt": "2025-12-04T07:03:19.295Z",
       "isActive": true,
-      "totalSent": 240,
+      "totalSent": 270,
       "totalFailed": 0
     }
   ],
@@ -2229,9 +2229,309 @@
       "templateType": "initial_intro",
       "sequenceNumber": 1,
       "status": "sent"
+    },
+    {
+      "leadId": 267,
+      "clinicName": "One Dental",
+      "email": "hello@myonedental.com",
+      "sentAt": "2025-12-05T01:50:51.728Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_question",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 270,
+      "clinicName": "K&T Dental",
+      "email": "ktdentalsanjose@gmail.com",
+      "sentAt": "2025-12-05T01:50:52.313Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_question",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 271,
+      "clinicName": "El Paseo Dental Care",
+      "email": "info@elpaseodental.com",
+      "sentAt": "2025-12-05T01:50:52.900Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_question",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 272,
+      "clinicName": "Tranquility Dental",
+      "email": "info@tranquilitydental.com",
+      "sentAt": "2025-12-05T01:50:53.503Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_question",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 274,
+      "clinicName": "Arbor Dental Group San Jose",
+      "email": "info@thesmilearchitects.com",
+      "sentAt": "2025-12-05T01:50:54.086Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_question",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 279,
+      "clinicName": "Downtown SJ Dental Practice of Dr. Parsa",
+      "email": "info@downtownsjdental.com",
+      "sentAt": "2025-12-05T01:50:54.643Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_question",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 280,
+      "clinicName": "The Glen Dental",
+      "email": "info@theglendental.com",
+      "sentAt": "2025-12-05T01:50:55.196Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_intro",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 283,
+      "clinicName": "Austin Dental Company",
+      "email": "info@austindentalco.com",
+      "sentAt": "2025-12-05T01:50:55.752Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_intro",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 287,
+      "clinicName": "Lucent Dentistry of Austin",
+      "email": "info@lucentdentistryaustin.com",
+      "sentAt": "2025-12-05T01:50:56.299Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_question",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 290,
+      "clinicName": "Smile Haus Austin",
+      "email": "info@smilehausaustin.com",
+      "sentAt": "2025-12-05T01:50:56.847Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_intro",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 291,
+      "clinicName": "Walden Dental",
+      "email": "info@waldendentaltx.com",
+      "sentAt": "2025-12-05T01:54:02.986Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_intro",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 292,
+      "clinicName": "The Tooth Inc",
+      "email": "toothinctx@gmail.com",
+      "sentAt": "2025-12-05T01:54:03.586Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_question",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 293,
+      "clinicName": "Austin Dental Works",
+      "email": "info@austindentalworks.com",
+      "sentAt": "2025-12-05T01:54:04.144Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_intro",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 297,
+      "clinicName": "South Austin Dental",
+      "email": "info@weomedia.com",
+      "sentAt": "2025-12-05T01:54:04.715Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_intro",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 299,
+      "clinicName": "Smile Haus Medical Parkway",
+      "email": "info@smilehausgeorgetown.com",
+      "sentAt": "2025-12-05T01:54:05.277Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_question",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 306,
+      "clinicName": "Jacksonville Emergency & Family Dental Care",
+      "email": "seo360@simpleimpactmedia.com",
+      "sentAt": "2025-12-05T01:54:05.855Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_question",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 309,
+      "clinicName": "Jacksonville Emergency and Family Dental Care - University",
+      "email": "seo360@simpleimpactmedia.com",
+      "sentAt": "2025-12-05T01:54:06.412Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_intro",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 314,
+      "clinicName": "Emergency Dental of Jacksonville",
+      "email": "contactus@emergencydentalofamerica.com",
+      "sentAt": "2025-12-05T01:54:06.960Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_question",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 320,
+      "clinicName": "Fort Worth Dental",
+      "email": "dashboard.search@las.com",
+      "sentAt": "2025-12-05T01:54:07.509Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_intro",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 321,
+      "clinicName": "Harris Parkway Dental Care",
+      "email": "contact@harrisparkwaydental.com",
+      "sentAt": "2025-12-05T01:54:08.067Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_question",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 324,
+      "clinicName": "Fort Dental",
+      "email": "info@hulendental.com",
+      "sentAt": "2025-12-05T03:19:04.574Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_intro",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 325,
+      "clinicName": "Fort Worth Dentist",
+      "email": "admin@fortworthdentist.com",
+      "sentAt": "2025-12-05T03:19:05.748Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_intro",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 326,
+      "clinicName": "Smile Fort Worth",
+      "email": "www.ardentcre@ive.com",
+      "sentAt": "2025-12-05T03:19:06.643Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_question",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 331,
+      "clinicName": "Rodeo Dental & Orthodontics",
+      "email": "rodeofortworth@rodeodental.com",
+      "sentAt": "2025-12-05T03:19:09.150Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_intro",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 336,
+      "clinicName": "Alegre Dental of Fort Worth",
+      "email": "we@her.it",
+      "sentAt": "2025-12-05T03:19:10.201Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_intro",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 340,
+      "clinicName": "Grandview Dental Care",
+      "email": "info@grandviewdentalcare.com",
+      "sentAt": "2025-12-05T03:19:10.760Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_intro",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 344,
+      "clinicName": "Carroll Family Dental",
+      "email": "carrollfamilydental@gmail.com",
+      "sentAt": "2025-12-05T03:19:11.350Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_intro",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 350,
+      "clinicName": "Nebraska Oral & Facial Surgery",
+      "email": "reese.stamant@paradigmoralhealth.com",
+      "sentAt": "2025-12-05T03:19:11.906Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_question",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 352,
+      "clinicName": "Dennison Dental Care",
+      "email": "tmartin@drkatya.com",
+      "sentAt": "2025-12-05T03:19:12.487Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_intro",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 358,
+      "clinicName": "Christopher M. Will, DDS",
+      "email": "info@christopherwilldds.com",
+      "sentAt": "2025-12-05T03:19:13.049Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "initial_intro",
+      "sequenceNumber": 1,
+      "status": "sent"
     }
   ],
-  "lastRunAt": "2025-12-05T01:40:45.710Z",
-  "nextRunAt": "2025-12-05T01:50:51.568Z",
+  "lastRunAt": "2025-12-05T03:19:04.350Z",
+  "nextRunAt": "2025-12-05T03:29:13.580Z",
   "isRunning": false
 }

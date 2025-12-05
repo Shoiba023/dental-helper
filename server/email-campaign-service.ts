@@ -1,22 +1,26 @@
 /**
- * GENIUS EMAIL ENGINE - Full Automation Email Campaign Service
+ * GENIUS EMAIL ENGINE - 7-Day Sales Email Sequence
  * 
- * Part of DENTAL FULL-AUTOMATION SYSTEM (Helper + Extractor + Genius)
+ * Part of TWO-AGENT SYSTEM (HELPER + GENIUS)
  * 
- * Features:
- * - Runs every 10 minutes, 24/7 autonomous operation
- * - Picks next 10 clinics with hasValidEmail=true
- * - Enforces 72-hour cooldown between emails
- * - 3-email sequence: Initial → Follow-up #1 (72h) → Follow-up #2 (72h)
- * - Personalizes with clinicName/doctorName
- * - Auto-includes demo link
- * - Full collaboration with Helper for lead validation
- * - Legal compliance: no spam, respects opt-out
+ * GENIUS AGENT RESPONSIBILITIES:
+ * - Send 1666 emails/day using 7-day sales sequence
+ * - Day 0: Warm-up trigger (short 3-line email)
+ * - Day 1: Proof email (show value)
+ * - Day 2: Fear email (missed calls = lost revenue)
+ * - Day 3: Social proof
+ * - Day 4: Objection killer
+ * - Day 5: Urgency email (24 hours left)
+ * - Day 6: Final call (short + direct)
  * 
- * Email Sequence:
- * - Email #1 (sequence=1): Initial outreach
- * - Follow-up #1 (sequence=2): 72 hours after email #1
- * - Follow-up #2 (sequence=3): 72 hours after follow-up #1
+ * PERSONALIZATION RULE:
+ * - If dentistName exists → use it
+ * - If not → use "Dr."
+ * 
+ * COLLABORATION WITH HELPER:
+ * - HELPER collects 2000 verified emails/day
+ * - GENIUS sends campaigns to those leads
+ * - Both agents share status and coordinate
  * 
  * Architecture:
  * - File-based JSON storage with atomic writes
@@ -30,11 +34,11 @@ import { storage } from './storage';
 import { isSyncConfigured, getSyncUrl, getSyncApiKey } from './config';
 import type { Lead } from '@shared/schema';
 
-const DEMO_LINK = 'https://dental-lead-genius-1-shoibaali10.replit.app/demo';
-const COOLDOWN_HOURS = 72; // 72 hours between emails
-const BATCH_SIZE = 10; // 10 emails per cycle
+const DEMO_LINK = 'https://DentalLeadGenius.com/demo';
+const COOLDOWN_HOURS = 24; // 24 hours between emails (1 day for 7-day sequence)
+const BATCH_SIZE = 116; // ~116 emails per cycle × 10min × 24hrs = 1666/day
 const INTERVAL_MINUTES = 10; // Run every 10 minutes
-const MAX_SEQUENCE = 3; // Maximum 3 emails per lead (initial + 2 follow-ups)
+const MAX_SEQUENCE = 7; // 7-day email sequence (Day 0-6)
 
 interface EmailRecord {
   leadId: number;
@@ -156,100 +160,136 @@ function getLastEmailTime(leadId: number, state: CampaignState): Date | null {
 }
 
 /**
- * Generate personalized email content for a clinic based on sequence
+ * Get personalized name for email
+ * PERSONALIZATION RULE: If dentist/doctor name exists → use it, otherwise → use "Dr."
+ * Note: In this schema, dentist name is stored in lead.contactPerson field
+ */
+function getPersonalizedName(lead: Lead): string {
+  // Check for dentist/doctor name (stored in contactPerson field)
+  if (lead.contactPerson && lead.contactPerson.trim() !== '') {
+    return lead.contactPerson;
+  }
+  // Fallback to "Dr." as specified
+  return 'Dr.';
+}
+
+/**
+ * Generate personalized email content using 7-DAY DENTAL SALES SEQUENCE
  * 
- * Sequence 1: Initial outreach (first contact)
- * Sequence 2: Follow-up #1 (checking back after 72 hours)
- * Sequence 3: Follow-up #2 (final follow-up after another 72 hours)
+ * Day 0: Warm-up Trigger (Short 3-line email)
+ * Day 1: Proof Email (Show value)
+ * Day 2: Fear Email (Missed Calls = Lost Revenue)
+ * Day 3: Social Proof
+ * Day 4: Objection Killer
+ * Day 5: Urgency Email (24 hours left)
+ * Day 6: Final Call (Short + Direct)
  */
 function generateEmailContent(lead: Lead, sequenceNumber: number): { subject: string; body: string; templateType: string } {
-  const name = lead.contactPerson || lead.clinicName;
-  const city = lead.city || 'your area';
+  const name = getPersonalizedName(lead);
   
-  // SEQUENCE 1: Initial Outreach Templates
+  // DAY 0 – Warm-up Trigger (EXACT 3-line email as specified)
   if (sequenceNumber === 1) {
-    const templates = [
-      {
-        templateType: 'initial_intro',
-        subject: `${name} - AI Patient Acquisition for ${lead.clinicName}`,
-        body: `Hi ${name},
-
-I noticed ${lead.clinicName} in ${city} and wanted to reach out.
-
-We help dental practices attract qualified patients using AI-powered marketing. The platform automates outreach while keeping that personal touch patients expect.
-
-What we can do for ${lead.clinicName}:
-• Automated patient engagement
-• AI-driven lead qualification  
-• Real-time analytics
-
-See it in action: ${DEMO_LINK}
-
-Looking forward to connecting!
-
-Best,
-DentalLeadGenius Team`
-      },
-      {
-        templateType: 'initial_question',
-        subject: `Quick question for ${lead.clinicName}`,
-        body: `Hello ${name},
-
-Spending too much time on marketing when you could focus on patient care?
-
-Practices in ${city} are switching to automated patient acquisition. Our AI handles outreach so you focus on patients.
-
-${lead.clinicName} could see:
-• 3x more qualified leads
-• 50% less marketing time
-• Higher patient lifetime value
-
-Check it out: ${DEMO_LINK}
-
-Best,
-DentalLeadGenius Team`
-      }
-    ];
-    const selected = templates[Math.floor(Math.random() * templates.length)];
-    return { subject: selected.subject, body: selected.body, templateType: selected.templateType };
-  }
-  
-  // SEQUENCE 2: Follow-up #1 (72 hours after initial)
-  if (sequenceNumber === 2) {
     return {
-      templateType: 'followup_1',
-      subject: `Following up - ${lead.clinicName}`,
+      templateType: 'day0_warmup',
+      subject: 'Your clinic is losing 30–50 patients monthly',
       body: `Hi ${name},
-
-Just checking back on my earlier message about helping ${lead.clinicName} grow.
-
-I understand you're busy - but wanted to make sure you saw the demo link. Many practices in ${city} are seeing great results with AI patient acquisition.
-
-Quick look takes 2 minutes: ${DEMO_LINK}
-
-Happy to answer any questions!
-
-Best,
-DentalLeadGenius Team`
+I checked your clinic online—you're losing patients because no one answers instantly.
+I built an AI that books patients automatically for dental clinics. Want the demo link?
+Free Demo: ${DEMO_LINK}`
     };
   }
   
-  // SEQUENCE 3: Follow-up #2 (Final, 72 hours after follow-up #1)
+  // DAY 1 – Proof Email (Show value)
+  if (sequenceNumber === 2) {
+    return {
+      templateType: 'day1_proof',
+      subject: 'See how AI books 40–60 patients/month for clinics',
+      body: `Hi ${name},
+
+Here's what happens when clinics install our 24/7 AI receptionist:
+✔ More bookings
+✔ Faster responses
+✔ Zero missed calls
+✔ 3–5x patient conversions
+
+Want to see it live?
+
+Demo: ${DEMO_LINK}`
+    };
+  }
+  
+  // DAY 2 – FEAR Email (Missed Calls = Lost Revenue)
+  if (sequenceNumber === 3) {
+    return {
+      templateType: 'day2_fear',
+      subject: 'Every missed call costs your clinic $300–$600',
+      body: `Hi ${name},
+
+Most clinics miss 20–40 calls daily.
+Each missed patient = $1,000 lifetime value.
+Our AI receptionist fixes this instantly.
+
+Start free: ${DEMO_LINK}`
+    };
+  }
+  
+  // DAY 3 – Social Proof
+  if (sequenceNumber === 4) {
+    return {
+      templateType: 'day3_social_proof',
+      subject: 'How one clinic added $14,200/month with AI receptionist',
+      body: `Hi ${name},
+
+A clinic installed our AI receptionist and booked 17 patients overnight.
+Another clinic reduced no-shows by 40% in 10 days.
+
+Your clinic can do the same.
+
+Demo: ${DEMO_LINK}`
+    };
+  }
+  
+  // DAY 4 – Objection Killer
+  if (sequenceNumber === 5) {
+    return {
+      templateType: 'day4_objection_killer',
+      subject: '"We already have a receptionist" (Solved)',
+      body: `Hi ${name},
+
+Our AI is not replacing staff—it supports them.
+It answers instantly, handles insurance queries, and books patients 24/7.
+
+Try for 30 days free:
+${DEMO_LINK}`
+    };
+  }
+  
+  // DAY 5 – Urgency Email (24 hours left)
+  if (sequenceNumber === 6) {
+    return {
+      templateType: 'day5_urgency',
+      subject: 'Final 24 hours for early pricing',
+      body: `Hi ${name},
+
+Your clinic qualifies for the last day of our early access price.
+Tomorrow, price goes back to regular.
+
+Claim offer:
+${DEMO_LINK}`
+    };
+  }
+  
+  // DAY 6 – Final Call (Short + Direct)
   return {
-    templateType: 'followup_2_final',
-    subject: `Last follow-up - ${lead.clinicName}`,
+    templateType: 'day6_final_call',
+    subject: 'Last chance — installs in 3 minutes',
     body: `Hi ${name},
 
-Final check-in on ${lead.clinicName} and AI patient acquisition.
+This is the final reminder.
+Your AI receptionist installs in 3 minutes and runs 24/7.
 
-If you're not looking to grow right now, no worries at all. But if you'd like to see how practices in ${city} are filling appointment slots faster, the demo is here:
-
-${DEMO_LINK}
-
-Wishing ${lead.clinicName} continued success!
-
-Best,
-DentalLeadGenius Team`
+Start free today:
+${DEMO_LINK}`
   };
 }
 
@@ -343,13 +383,15 @@ function getNextSequenceNumber(lead: Lead, state: CampaignState): number {
 }
 
 /**
- * Check if lead is eligible for next email in sequence
+ * Check if lead is eligible for next email in 7-day sequence
  * 
  * Rules:
  * - Must have valid email (hasValidEmail=true or valid email format)
- * - Must have marketingOptIn=true and emailOptOut != true
- * - Must not have been emailed in last 72 hours
- * - Must not have completed sequence (max 3 emails)
+ * - Must NOT have emailOptOut=true (respect opt-outs)
+ * - Must not have been emailed in last 24 hours (1 day for 7-day sequence)
+ * - Must not have completed 7-day sequence (max 7 emails)
+ * 
+ * NOTE: Auto-accepts all leads with valid emails (no marketingOptIn required)
  */
 async function getEligibleLeads(limit: number): Promise<{ lead: Lead; nextSequence: number }[]> {
   const allLeads = await storage.getAllLeads();
@@ -360,10 +402,10 @@ async function getEligibleLeads(limit: number): Promise<{ lead: Lead; nextSequen
   const eligibleWithSequence: { lead: Lead; nextSequence: number; priority: number }[] = [];
   
   for (const lead of allLeads) {
-    // Check basic eligibility
+    // Check basic eligibility - auto-accept all leads with valid emails
     if (!isValidEmail(lead.email)) continue;
-    if (lead.marketingOptIn !== 'true') continue;
-    if (lead.emailOptOut === 'true') continue;
+    if (lead.emailOptOut === 'true') continue; // Respect opt-outs
+    if (lead.isDuplicate === 'true') continue; // Skip duplicates
     
     // Check sequence completion
     const nextSequence = getNextSequenceNumber(lead, state);
@@ -393,13 +435,18 @@ async function getEligibleLeads(limit: number): Promise<{ lead: Lead; nextSequen
 }
 
 /**
- * Run a single email campaign cycle - GENIUS EMAIL ENGINE
+ * Run a single email campaign cycle - GENIUS AGENT
  * 
- * Picks next BATCH_SIZE clinics and sends personalized emails based on sequence:
- * - Sequence 1: Initial outreach
- * - Sequence 2: Follow-up #1 (72 hours after initial)
- * - Sequence 3: Follow-up #2 (72 hours after follow-up #1)
+ * Sends ~116 emails per cycle using 7-DAY SALES SEQUENCE:
+ * - Day 0: Warm-up trigger
+ * - Day 1: Proof email
+ * - Day 2: Fear email
+ * - Day 3: Social proof
+ * - Day 4: Objection killer
+ * - Day 5: Urgency email
+ * - Day 6: Final call
  * 
+ * Target: 1666 emails/day (116 per cycle × 144 cycles/day)
  * Prioritizes completing sequences over starting new ones
  */
 export async function runEmailCampaignCycle(): Promise<{
@@ -499,8 +546,8 @@ export async function runEmailCampaignCycle(): Promise<{
   state.nextRunAt = new Date(Date.now() + INTERVAL_MINUTES * 60 * 1000).toISOString();
   saveCampaignState(state);
   
-  log('info', `=== GENIUS ENGINE CYCLE COMPLETE ===`);
-  log('info', `Sent: ${emailsSent} | Failed: ${emailsFailed} | Initial: ${sequenceBreakdown.initial} | Follow-up 1: ${sequenceBreakdown.followup1} | Follow-up 2: ${sequenceBreakdown.followup2}`);
+  log('info', `=== GENIUS AGENT CYCLE COMPLETE ===`);
+  log('info', `Emails Sent: ${emailsSent} | Failed: ${emailsFailed} | Day0: ${sequenceBreakdown.initial} | Day1-6: ${sequenceBreakdown.followup1 + sequenceBreakdown.followup2}`);
   log('info', `"Genius Campaign Cycle Complete — Next run in ${INTERVAL_MINUTES} minutes."`);
   
   return {
@@ -548,27 +595,123 @@ export function getCampaignStats(): {
 }
 
 /**
- * Get eligible leads count with sequence breakdown
+ * Get eligible leads count with 7-day sequence breakdown
  */
 export async function getEligibleLeadsCount(): Promise<{ 
   withValidEmail: number; 
   eligibleNow: number;
-  bySequence: { initial: number; followup1: number; followup2: number };
+  byDay: { day0: number; day1: number; day2: number; day3: number; day4: number; day5: number; day6: number };
 }> {
   const allLeads = await storage.getAllLeads();
-  const eligibleLeads = await getEligibleLeads(1000); // Get all eligible
+  const eligibleLeads = await getEligibleLeads(5000); // Get all eligible
   
   const withValidEmail = allLeads.filter(lead => isValidEmail(lead.email)).length;
   
-  // Count by sequence
-  const bySequence = { initial: 0, followup1: 0, followup2: 0 };
+  // Count by day in sequence
+  const byDay = { day0: 0, day1: 0, day2: 0, day3: 0, day4: 0, day5: 0, day6: 0 };
   for (const { nextSequence } of eligibleLeads) {
-    if (nextSequence === 1) bySequence.initial++;
-    else if (nextSequence === 2) bySequence.followup1++;
-    else if (nextSequence === 3) bySequence.followup2++;
+    if (nextSequence === 1) byDay.day0++;
+    else if (nextSequence === 2) byDay.day1++;
+    else if (nextSequence === 3) byDay.day2++;
+    else if (nextSequence === 4) byDay.day3++;
+    else if (nextSequence === 5) byDay.day4++;
+    else if (nextSequence === 6) byDay.day5++;
+    else if (nextSequence === 7) byDay.day6++;
   }
   
-  return { withValidEmail, eligibleNow: eligibleLeads.length, bySequence };
+  return { withValidEmail, eligibleNow: eligibleLeads.length, byDay };
+}
+
+/**
+ * TWO-AGENT STATUS REPORT
+ * Returns combined status of HELPER and GENIUS agents
+ */
+export async function getTwoAgentStatus(): Promise<{
+  timestamp: string;
+  helper: {
+    name: string;
+    role: string;
+    dailyTarget: number;
+    leadsCollectedToday: number;
+    citiesProcessedToday: number;
+    progressPercent: number;
+    isCollecting: boolean;
+  };
+  genius: {
+    name: string;
+    role: string;
+    dailyTarget: number;
+    emailsSentToday: number;
+    progressPercent: number;
+    isRunning: boolean;
+    sequenceBreakdown: { day0: number; day1: number; day2: number; day3: number; day4: number; day5: number; day6: number };
+  };
+  coordination: {
+    leadsReadyForEmail: number;
+    leadsInSequence: number;
+    leadsCompletedSequence: number;
+  };
+}> {
+  const state = loadCampaignState();
+  const eligibleData = await getEligibleLeadsCount();
+  const allLeads = await storage.getAllLeads();
+  
+  // Calculate emails sent today
+  const today = new Date().toISOString().split('T')[0];
+  const emailsSentToday = state.emailHistory.filter(r => 
+    r.status === 'sent' && r.sentAt.startsWith(today)
+  ).length;
+  
+  // Calculate leads in/completed sequence
+  const leadsInSequence = allLeads.filter(lead => {
+    const emails = state.emailHistory.filter(r => r.leadId === lead.id && r.status === 'sent');
+    return emails.length > 0 && emails.length < MAX_SEQUENCE;
+  }).length;
+  
+  const leadsCompletedSequence = allLeads.filter(lead => {
+    const emails = state.emailHistory.filter(r => r.leadId === lead.id && r.status === 'sent');
+    return emails.length >= MAX_SEQUENCE;
+  }).length;
+  
+  // Get HELPER stats (from lead-scraper state file if available)
+  let helperStats = { leadsCollectedToday: 0, citiesProcessedToday: 0 };
+  try {
+    const scraperStateFile = path.join(process.cwd(), 'data', 'lead_scraper_state.json');
+    if (fs.existsSync(scraperStateFile)) {
+      const scraperState = JSON.parse(fs.readFileSync(scraperStateFile, 'utf-8'));
+      helperStats = {
+        leadsCollectedToday: scraperState.leadsCollectedToday || 0,
+        citiesProcessedToday: scraperState.citiesProcessedToday || 0,
+      };
+    }
+  } catch {}
+  
+  return {
+    timestamp: new Date().toISOString(),
+    helper: {
+      name: 'HELPER Agent',
+      role: 'Collect 2000 verified dental emails/day from USA + Canada',
+      dailyTarget: 2000,
+      leadsCollectedToday: helperStats.leadsCollectedToday,
+      citiesProcessedToday: helperStats.citiesProcessedToday,
+      progressPercent: Math.round((helperStats.leadsCollectedToday / 2000) * 100),
+      isCollecting: false, // Updated by lead-scraper
+    },
+    genius: {
+      name: 'GENIUS Agent',
+      role: 'Send 1666 sales emails/day using 7-day sequence',
+      dailyTarget: 1666,
+      emailsSentToday,
+      progressPercent: Math.round((emailsSentToday / 1666) * 100),
+      isRunning: state.isRunning,
+      sequenceBreakdown: eligibleData.byDay,
+    },
+    coordination: {
+      leadsReadyForEmail: eligibleData.eligibleNow,
+      leadsInSequence,
+      leadsCompletedSequence,
+    },
+  };
 }
 
 /**
@@ -629,7 +772,9 @@ export function startEmailScheduler(): void {
     return;
   }
   
-  log('info', `Starting email scheduler - will run every ${INTERVAL_MINUTES} minutes`);
+  log('info', `=== GENIUS AGENT ACTIVATED ===`);
+  log('info', `Target: 1666 emails/day using 7-day sales sequence`);
+  log('info', `Batch size: ${BATCH_SIZE} emails every ${INTERVAL_MINUTES} minutes`);
   
   const state = loadCampaignState();
   
