@@ -5,7 +5,7 @@
       "name": "Auto Campaign - 12/4/2025",
       "createdAt": "2025-12-04T07:03:19.295Z",
       "isActive": true,
-      "totalSent": 372,
+      "totalSent": 373,
       "totalFailed": 2
     }
   ],
@@ -3571,9 +3571,19 @@
       "templateType": "day0_warmup",
       "sequenceNumber": 1,
       "status": "sent"
+    },
+    {
+      "leadId": 3808,
+      "clinicName": "TEST SIMULATION - Bright Smile Dental",
+      "email": "test@simulation.example.com",
+      "sentAt": "2025-12-05T16:16:46.705Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day0_warmup",
+      "sequenceNumber": 1,
+      "status": "sent"
     }
   ],
-  "lastRunAt": "2025-12-05T16:06:46.172Z",
-  "nextRunAt": "2025-12-05T16:16:46.399Z",
+  "lastRunAt": "2025-12-05T16:16:46.400Z",
+  "nextRunAt": "2025-12-05T16:26:47.338Z",
   "isRunning": false
 }

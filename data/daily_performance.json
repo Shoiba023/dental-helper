@@ -3,30 +3,30 @@
     "2025-12-05": {
       "date": "2025-12-05",
       "helper": {
-        "leadsCollected": 3900,
-        "leadsValidated": 1320,
+        "leadsCollected": 4200,
+        "leadsValidated": 1431,
         "leadsCleaned": 0,
-        "duplicatesRemoved": 2634,
+        "duplicatesRemoved": 2823,
         "invalidEmailsRemoved": 0,
-        "citiesProcessed": 65,
+        "citiesProcessed": 70,
         "targetProgress": 100
       },
       "genius": {
-        "emailsSent": 0,
+        "emailsSent": 1,
         "emailsOpened": 0,
         "emailsClicked": 0,
         "emailsReplied": 0,
         "demosBooked": 0,
         "bounced": 0,
         "unsubscribed": 0,
-        "targetProgress": 0,
+        "targetProgress": 0.060024009603841535,
         "openRate": 0,
         "clickRate": 0,
         "replyRate": 0,
         "bookingRate": 0
       },
       "sequenceStats": {
-        "day0Sent": 0,
+        "day0Sent": 1,
         "day1Sent": 0,
         "day2Sent": 0,
         "day3Sent": 0,
@@ -41,16 +41,16 @@
         "avgScore": 0
       },
       "funnel": {
-        "collected": 3900,
-        "validated": 1320,
-        "emailed": 0,
+        "collected": 4200,
+        "validated": 1431,
+        "emailed": 1,
         "opened": 0,
         "clicked": 0,
         "replied": 0,
         "booked": 0
       },
-      "updatedAt": "2025-12-05T16:08:14.880Z"
+      "updatedAt": "2025-12-05T16:16:47.338Z"
     }
   },
-  "lastUpdated": "2025-12-05T16:08:14.880Z"
+  "lastUpdated": "2025-12-05T16:16:47.338Z"
 }

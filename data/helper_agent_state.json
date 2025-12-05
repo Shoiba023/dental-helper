@@ -1,15 +1,15 @@
 {
   "isRunning": false,
   "schedulerActive": true,
-  "currentCityIndex": 65,
+  "currentCityIndex": 70,
   "dailyStats": {
     "date": "2025-12-05",
-    "leadsCollected": 3900,
-    "leadsValidated": 3899,
-    "leadsImported": 976,
-    "duplicatesSkipped": 2580,
+    "leadsCollected": 4200,
+    "leadsValidated": 4199,
+    "leadsImported": 1087,
+    "duplicatesSkipped": 2769,
     "invalidLeadsRemoved": 1,
-    "citiesProcessed": 65,
+    "citiesProcessed": 70,
     "errorsEncountered": 0,
     "topCities": [
       {
@@ -37,6 +37,10 @@
         "leads": 40
       },
       {
+        "city": "McAllen, TX",
+        "leads": 39
+      },
+      {
         "city": "New Orleans, LA",
         "leads": 38
       },
@@ -45,19 +49,15 @@
         "leads": 38
       },
       {
-        "city": "Cleveland, OH",
-        "leads": 37
-      },
-      {
-        "city": "Salt Lake City, UT",
-        "leads": 36
+        "city": "Sunnyvale, CA",
+        "leads": 38
       }
     ],
-    "geniusImportSuccess": 976,
+    "geniusImportSuccess": 1087,
     "geniusImportFailed": 0,
     "startedAt": "2025-12-05T05:45:30.544Z",
-    "lastRunAt": "2025-12-05T16:08:14.880Z",
-    "usaCitiesProcessed": 13,
+    "lastRunAt": "2025-12-05T16:15:22.523Z",
+    "usaCitiesProcessed": 18,
     "canadaCitiesProcessed": 10
   },
   "retryQueue": [],
