@@ -1,15 +1,15 @@
 {
   "isRunning": false,
   "schedulerActive": true,
-  "currentCityIndex": 50,
+  "currentCityIndex": 55,
   "dailyStats": {
     "date": "2025-12-05",
-    "leadsCollected": 3000,
-    "leadsValidated": 3000,
-    "leadsImported": 687,
-    "duplicatesSkipped": 1970,
-    "invalidLeadsRemoved": 0,
-    "citiesProcessed": 50,
+    "leadsCollected": 3300,
+    "leadsValidated": 3299,
+    "leadsImported": 767,
+    "duplicatesSkipped": 2189,
+    "invalidLeadsRemoved": 1,
+    "citiesProcessed": 55,
     "errorsEncountered": 0,
     "topCities": [
       {
@@ -41,24 +41,24 @@
         "leads": 38
       },
       {
+        "city": "Lakewood, CO",
+        "leads": 38
+      },
+      {
         "city": "Cleveland, OH",
         "leads": 37
       },
       {
         "city": "Des Moines, IA",
         "leads": 35
-      },
-      {
-        "city": "Las Vegas, NV",
-        "leads": 33
       }
     ],
-    "geniusImportSuccess": 687,
+    "geniusImportSuccess": 767,
     "geniusImportFailed": 0,
     "startedAt": "2025-12-05T05:45:30.544Z",
-    "lastRunAt": "2025-12-05T15:40:31.232Z",
-    "usaCitiesProcessed": 4,
-    "canadaCitiesProcessed": 4
+    "lastRunAt": "2025-12-05T15:50:12.545Z",
+    "usaCitiesProcessed": 8,
+    "canadaCitiesProcessed": 5
   },
   "retryQueue": [],
   "lastDayReset": "2025-12-05",

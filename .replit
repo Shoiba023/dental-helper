@@ -102,3 +102,6 @@ waitForPort = 5000
 
 [userenv.shared]
 DLG_IMPORT_URL = "https://dentalleadgenius.com/api/external/clinics/leads/sync"
+
+[agent]
+integrations = ["google-calendar:1.0.0", "javascript_openai_ai_integrations:1.0.0"]
