@@ -1,7 +1,7 @@
 # DentalMapsHelper - Lead Collection & Enrichment Pipeline
 
 ## Overview
-DentalMapsHelper is a lead pipeline tool designed to collect, clean, enrich, and sync dental practice leads to DentalLeadGenius. Its core purpose is to automate lead generation, qualify leads, and seamlessly integrate them into the DentalLeadGenius platform for further sales and patient engagement activities. DentalMapsHelper focuses purely on the backend data pipeline, providing clean, enriched leads, and does not handle patient communication, marketing campaigns, billing, or any customer-facing features.
+DentalMapsHelper is a fully autonomous two-agent lead automation system operating 24/7 across USA and Canada. HELPER Agent autonomously discovers and collects verified dental clinic leads from 240 cities (160 USA + 80 Canada, population 50k+) via Google Maps with Phase-2 scoring, targeting 2000 high-quality leads per day. GENIUS Agent sends 1666 outbound sales emails daily using a 7-day personalized sequence. The system features automatic city discovery with persistent tracking - when leads run low, HELPER discovers new cities, never repeating visited cities, continuously expanding coverage with fair rotation across all cities.
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
