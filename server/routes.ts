@@ -2890,14 +2890,31 @@ export async function registerRoutes(
   app.post("/api/ai-agents/payment/create-link", async (req, res) => {
     try {
       const { revenueEngineAgent } = await import("./ai-agent-service");
-      const { leadId, plan } = req.body;
-      if (!leadId || !plan) {
-        return res.status(400).json({ error: "leadId and plan are required" });
+      const { leadId, plan, billingType } = req.body;
+      
+      if (!leadId) {
+        return res.status(400).json({ error: "leadId is required" });
       }
-      if (plan !== 'starter' && plan !== 'elite') {
-        return res.status(400).json({ error: "plan must be 'starter' or 'elite'" });
+      
+      // Validate plan (defaults to 'starter' if not provided)
+      const validPlans = ['starter', 'pro', 'elite', 'elite_premium'];
+      const selectedPlan = plan || 'starter';
+      if (!validPlans.includes(selectedPlan)) {
+        return res.status(400).json({ 
+          error: `plan must be one of: ${validPlans.join(', ')}` 
+        });
       }
-      const payment = await revenueEngineAgent.createPaymentLink(leadId, plan);
+      
+      // Validate billingType (defaults to 'lifetime' if not provided)
+      const validBillingTypes = ['monthly', 'lifetime'];
+      const selectedBillingType = billingType || 'lifetime';
+      if (!validBillingTypes.includes(selectedBillingType)) {
+        return res.status(400).json({ 
+          error: `billingType must be one of: ${validBillingTypes.join(', ')}` 
+        });
+      }
+      
+      const payment = await revenueEngineAgent.createPaymentLink(leadId, selectedPlan, selectedBillingType);
       res.json(payment);
     } catch (error: any) {
       console.error("Error creating payment link:", error);

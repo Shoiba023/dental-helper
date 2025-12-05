@@ -5,7 +5,8 @@ import { storage } from './storage';
 import { aiStorage } from './ai-storage';
 import { generateAgentResponse, parseAgentResponse, type AgentType, type ConversationMessage } from './openaiClient';
 import { getAvailableSlots, bookDemoSlot } from './calendarClient';
-import { getUncachableStripeClient, PLANS } from './stripeClient';
+import { getUncachableStripeClient, PLAN_CONFIGS, createPaymentLink as createStripePaymentLink, createCheckoutSession as createStripeCheckout } from './stripeClient';
+import type { SubscriptionPlan, BillingType } from '@shared/schema';
 import type { Lead, Conversation, DemoBooking, SalesPipeline, PaymentTracking } from '@shared/schema';
 
 // Logging helper
@@ -179,7 +180,8 @@ export class HighTicketCloserAgent {
   async processMessage(conversationId: number, userMessage: string): Promise<{
     response: string;
     action?: string;
-    plan?: 'starter' | 'elite';
+    plan?: SubscriptionPlan;
+    billingType?: BillingType;
     paymentLink?: string;
   }> {
     const conversation = await aiStorage.getConversation(conversationId);
@@ -200,17 +202,31 @@ export class HighTicketCloserAgent {
     messages.push({ role: 'assistant', content: message });
 
     let paymentLink;
-    let plan: 'starter' | 'elite' | undefined;
+    let plan: SubscriptionPlan | undefined;
+    let billingType: BillingType = 'lifetime';
 
     // Handle actions
     if (action === 'SEND_PAYMENT_LINK' || action === 'SALE_CLOSED') {
-      plan = actionData?.toLowerCase() as 'starter' | 'elite';
+      // Parse plan and billing type from action data (e.g., "elite_monthly" or "starter_lifetime")
+      const planParts = actionData?.toLowerCase().split('_') || ['starter'];
+      const planName = planParts.slice(0, planParts.length === 3 ? 2 : 1).join('_');
+      const billing = planParts[planParts.length - 1];
+      
+      // Map to valid plan
+      const validPlans: SubscriptionPlan[] = ['starter', 'pro', 'elite', 'elite_premium'];
+      plan = validPlans.includes(planName as SubscriptionPlan) 
+        ? planName as SubscriptionPlan 
+        : 'starter';
+      
+      // Map to valid billing type
+      billingType = (billing === 'monthly' ? 'monthly' : 'lifetime') as BillingType;
       
       // Generate payment link via Revenue Engine
       const revenueEngine = new RevenueEngineAgent();
       const payment = await revenueEngine.createPaymentLink(
         conversation.leadId,
-        plan || 'starter'
+        plan || 'starter',
+        billingType
       );
       paymentLink = payment.paymentLinkUrl || undefined;
 
@@ -267,38 +283,39 @@ export class HighTicketCloserAgent {
 export class RevenueEngineAgent {
   private agentType: AgentType = 'revenue_engine';
 
-  async createPaymentLink(leadId: number, plan: 'starter' | 'elite'): Promise<PaymentTracking> {
+  async createPaymentLink(
+    leadId: number, 
+    plan: SubscriptionPlan = 'starter', 
+    billingType: BillingType = 'lifetime'
+  ): Promise<PaymentTracking> {
     const lead = await storage.getLead(leadId);
     if (!lead) throw new Error('Lead not found');
 
-    const stripe = await getUncachableStripeClient();
-    const amount = plan === 'elite' ? 249700 : 99700; // in cents
+    // Map plan to PLAN_CONFIGS key
+    const planKeyMap: Record<SubscriptionPlan, string> = {
+      'starter': 'STARTER',
+      'pro': 'PRO', 
+      'elite': 'ELITE',
+      'elite_premium': 'ELITE_PREMIUM',
+    };
+    const planKey = planKeyMap[plan];
+    const planConfig = PLAN_CONFIGS[planKey];
+    
+    if (!planConfig) {
+      throw new Error(`Invalid plan: ${plan}`);
+    }
 
-    // Create Stripe payment link
-    const paymentLink = await stripe.paymentLinks.create({
-      line_items: [{
-        price_data: {
-          currency: 'usd',
-          product_data: {
-            name: plan === 'elite' ? 'DentalLeadGenius Elite Plan' : 'DentalLeadGenius Starter Plan',
-            description: plan === 'elite' 
-              ? 'AI Receptionist 24/7, Unlimited calls, Priority support'
-              : 'AI Receptionist 24/7, Up to 100 calls/month',
-          },
-          unit_amount: amount,
-          recurring: { interval: 'month' },
-        },
-        quantity: 1,
-      }],
-      after_completion: {
-        type: 'redirect',
-        redirect: { url: `${process.env.REPLIT_DOMAINS?.split(',')[0] ? 'https://' + process.env.REPLIT_DOMAINS.split(',')[0] : 'http://localhost:5000'}/payment-success?session_id={CHECKOUT_SESSION_ID}` },
-      },
-      metadata: {
-        leadId: leadId.toString(),
-        clinicName: lead.clinicName,
-        plan,
-      },
+    // Get amount based on billing type
+    const amount = billingType === 'monthly' 
+      ? planConfig.monthlyPrice * 100 // Convert to cents
+      : planConfig.lifetimePrice * 100;
+
+    // Create Stripe payment link using the helper function
+    const paymentLinkResult = await createStripePaymentLink(planKey.toLowerCase(), billingType, {
+      leadId: leadId.toString(),
+      clinicName: lead.clinicName,
+      plan,
+      billingType,
     });
 
     // Get sales pipeline entry
@@ -310,14 +327,15 @@ export class RevenueEngineAgent {
       salesPipelineId: salesEntry?.id,
       clinicName: lead.clinicName,
       plan,
+      billingType,
       amount,
       currency: 'usd',
-      paymentLinkId: paymentLink.id,
-      paymentLinkUrl: paymentLink.url,
+      paymentLinkId: paymentLinkResult.id,
+      paymentLinkUrl: paymentLinkResult.url,
       paymentLinkExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24 hours
     });
 
-    log(`Payment link created for ${lead.clinicName} - ${plan} plan: ${paymentLink.url}`);
+    log(`Payment link created for ${lead.clinicName} - ${planConfig.name} (${billingType}): ${paymentLinkResult.url}`);
 
     return payment;
   }
@@ -349,12 +367,12 @@ export class RevenueEngineAgent {
     }
 
     // Start onboarding
-    await this.startOnboarding(payment.leadId, payment.id, payment.plan as 'starter' | 'elite');
+    await this.startOnboarding(payment.leadId, payment.id, payment.plan as SubscriptionPlan);
 
     log(`Payment received for ${payment.clinicName} - ${payment.plan} plan. Onboarding started.`);
   }
 
-  async startOnboarding(leadId: number, paymentId: number, plan: 'starter' | 'elite'): Promise<void> {
+  async startOnboarding(leadId: number, paymentId: number, plan: SubscriptionPlan): Promise<void> {
     const lead = await storage.getLead(leadId);
     if (!lead) throw new Error('Lead not found');
 

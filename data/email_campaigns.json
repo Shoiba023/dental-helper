@@ -5,7 +5,7 @@
       "name": "Auto Campaign - 12/4/2025",
       "createdAt": "2025-12-04T07:03:19.295Z",
       "isActive": true,
-      "totalSent": 600,
+      "totalSent": 627,
       "totalFailed": 2
     }
   ],
@@ -5851,9 +5851,279 @@
       "templateType": "day0_warmup",
       "sequenceNumber": 1,
       "status": "sent"
+    },
+    {
+      "leadId": 5285,
+      "clinicName": "Magnolia Family Dental Care",
+      "email": "magnoliafamilydentalcare@gmail.com",
+      "sentAt": "2025-12-05T23:15:38.612Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day0_warmup",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 5276,
+      "clinicName": "Wichita Dental Group, P.A.",
+      "email": "wdgteam@wichitadental.com",
+      "sentAt": "2025-12-05T23:15:39.350Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day0_warmup",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 5176,
+      "clinicName": "Sedation Dental Care at Raleigh Smile Center",
+      "email": "info@sedationdentalcare.net",
+      "sentAt": "2025-12-05T23:15:39.996Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day0_warmup",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 5123,
+      "clinicName": "Shore Smiles",
+      "email": "info@shoresmilesva.com",
+      "sentAt": "2025-12-05T23:15:40.626Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day0_warmup",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 5061,
+      "clinicName": "Univ. of New Haven Dental Center",
+      "email": "str@egicplan.newhaven.edu",
+      "sentAt": "2025-12-05T23:15:41.248Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day0_warmup",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 4987,
+      "clinicName": "Dental Care Center",
+      "email": "davegreendds@gmail.com",
+      "sentAt": "2025-12-05T23:15:42.104Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day0_warmup",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 4978,
+      "clinicName": "Ferguson Family Dental",
+      "email": "hello@fergusonfamilysmiles.com",
+      "sentAt": "2025-12-05T23:15:42.739Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day0_warmup",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 5345,
+      "clinicName": "Waterfront Dental",
+      "email": "irvinespectrumdental@gmail.com",
+      "sentAt": "2025-12-05T23:15:43.387Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day0_warmup",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 5323,
+      "clinicName": "Tooth Café",
+      "email": "info@toothcafeky.com",
+      "sentAt": "2025-12-05T23:15:44.043Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day0_warmup",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 5295,
+      "clinicName": "Lakefront Dental Care",
+      "email": "info@lakefrontdentist.com",
+      "sentAt": "2025-12-05T23:15:44.696Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day0_warmup",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 5278,
+      "clinicName": "Wichita Dental Co.",
+      "email": "info@wichitadentalco.com",
+      "sentAt": "2025-12-05T23:15:45.374Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day0_warmup",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 5225,
+      "clinicName": "Blue Sky Dental",
+      "email": "admin@blueskydentalnm.com",
+      "sentAt": "2025-12-05T23:15:46.012Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day0_warmup",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 5207,
+      "clinicName": "All Star Dental Care",
+      "email": "info@weomedia.com",
+      "sentAt": "2025-12-05T23:15:46.651Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day0_warmup",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 5157,
+      "clinicName": "accidental Urgent Tooth Care",
+      "email": "st@ic1.squarespace.com",
+      "sentAt": "2025-12-05T23:15:47.321Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day0_warmup",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 5104,
+      "clinicName": "Emergency Dental of Virginia Beach",
+      "email": "contactus@emergencydentalofamerica.com",
+      "sentAt": "2025-12-05T23:15:48.007Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day0_warmup",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 5067,
+      "clinicName": "VCU Dental Care Specialty Practice",
+      "email": "z.mo@ads.com",
+      "sentAt": "2025-12-05T23:15:48.661Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day0_warmup",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 5066,
+      "clinicName": "Capital Dental Design - Richmond",
+      "email": "office@capitaldentaldesign.com",
+      "sentAt": "2025-12-05T23:15:49.322Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day0_warmup",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 5062,
+      "clinicName": "Advanced Periodontics",
+      "email": "admin@hamdenperio.com",
+      "sentAt": "2025-12-05T23:15:49.990Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day0_warmup",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 4988,
+      "clinicName": "Direct Ultra Care Dental",
+      "email": "info@directultracare.com",
+      "sentAt": "2025-12-05T23:15:50.662Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day0_warmup",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 4979,
+      "clinicName": "5th Avenue Dental",
+      "email": "info@westplainsdds.com",
+      "sentAt": "2025-12-05T23:15:51.305Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day0_warmup",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 5284,
+      "clinicName": "Tulsa Precision Dental",
+      "email": "tulsaprecisiondental@gmail.com",
+      "sentAt": "2025-12-05T23:15:51.933Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day0_warmup",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 5177,
+      "clinicName": "Peace Street Dental",
+      "email": "info@peacestreetdental.com",
+      "sentAt": "2025-12-05T23:15:52.593Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day0_warmup",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 5150,
+      "clinicName": "Triangle Park Dental",
+      "email": "info@triangleparkdentistry.com",
+      "sentAt": "2025-12-05T23:15:53.236Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day0_warmup",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 5108,
+      "clinicName": "Neighborhood Dental",
+      "email": "help@neighborhooddentalclinic.com",
+      "sentAt": "2025-12-05T23:15:54.212Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day0_warmup",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 5000,
+      "clinicName": "Pennsylvania Dental",
+      "email": "office@pennsylvaniadentalboise.com",
+      "sentAt": "2025-12-05T23:15:54.880Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day0_warmup",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 4996,
+      "clinicName": "East Boise Dental",
+      "email": "eastboisedental@gmail.com",
+      "sentAt": "2025-12-05T23:15:55.551Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day0_warmup",
+      "sequenceNumber": 1,
+      "status": "sent"
+    },
+    {
+      "leadId": 4991,
+      "clinicName": "Idaho Street Dental",
+      "email": "idahostreetdental@gmail.com",
+      "sentAt": "2025-12-05T23:15:56.192Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day0_warmup",
+      "sequenceNumber": 1,
+      "status": "sent"
     }
   ],
-  "lastRunAt": "2025-12-05T23:05:37.571Z",
-  "nextRunAt": "2025-12-05T23:15:37.914Z",
+  "lastRunAt": "2025-12-05T23:15:37.915Z",
+  "nextRunAt": "2025-12-05T23:25:56.811Z",
   "isRunning": false
 }

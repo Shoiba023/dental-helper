@@ -341,9 +341,13 @@ export type DemoBookingStatus = typeof demoBookingStatuses[number];
 export const salesStages = ["lead", "demo_scheduled", "demo_completed", "proposal_sent", "negotiation", "closed_won", "closed_lost"] as const;
 export type SalesStage = typeof salesStages[number];
 
-// Subscription plans
-export const subscriptionPlans = ["starter", "elite"] as const;
+// Subscription plans (4 plans with monthly/lifetime billing)
+export const subscriptionPlans = ["starter", "pro", "elite", "elite_premium"] as const;
 export type SubscriptionPlan = typeof subscriptionPlans[number];
+
+// Billing types
+export const billingTypes = ["monthly", "lifetime"] as const;
+export type BillingType = typeof billingTypes[number];
 
 // Onboarding status
 export const onboardingStatuses = ["pending", "in_progress", "completed", "stalled"] as const;
@@ -473,7 +477,8 @@ export const paymentTracking = pgTable("payment_tracking", {
   leadId: integer("lead_id").notNull(),
   salesPipelineId: integer("sales_pipeline_id"),
   clinicName: text("clinic_name").notNull(),
-  plan: text("plan").notNull(), // starter, elite
+  plan: text("plan").notNull(), // starter, pro, elite, elite_premium
+  billingType: text("billing_type").notNull().default("lifetime"), // monthly, lifetime
   amount: integer("amount").notNull(), // in cents
   currency: text("currency").notNull().default("usd"),
   
@@ -502,6 +507,7 @@ export const insertPaymentTrackingSchema = z.object({
   salesPipelineId: z.number().optional().nullable(),
   clinicName: z.string(),
   plan: z.enum(subscriptionPlans),
+  billingType: z.enum(billingTypes).default("lifetime"),
   amount: z.number(),
   currency: z.string().default("usd"),
   paymentLinkId: z.string().optional().nullable(),
