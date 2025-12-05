@@ -1725,6 +1725,121 @@ export async function registerRoutes(
   });
 
   // ============================================
+  // GENIUS LEAD IMPORT API (for external HELPER apps)
+  // ============================================
+
+  // Import leads from external HELPER scraper
+  app.post("/api/genius/import-leads", async (req, res) => {
+    try {
+      const apiKey = req.headers["x-api-key"] as string;
+      const expectedKey = process.env.DLG_IMPORT_API_KEY;
+      
+      if (!apiKey || apiKey !== expectedKey) {
+        console.error("[GENIUS-IMPORT] Invalid or missing API key");
+        return res.status(401).json({ error: "Invalid API key" });
+      }
+      
+      const { source, leads } = req.body;
+      
+      if (!leads || !Array.isArray(leads) || leads.length === 0) {
+        return res.status(400).json({ error: "No leads provided" });
+      }
+      
+      console.log(`[GENIUS-IMPORT] Received ${leads.length} leads from source: ${source || 'unknown'}`);
+      
+      let imported = 0;
+      let duplicates = 0;
+      let errors = 0;
+      const importedIds: number[] = [];
+      
+      for (const lead of leads) {
+        try {
+          if (!lead.clinicName || !lead.email) {
+            errors++;
+            continue;
+          }
+          
+          const existingLeads = await storage.getAllLeads();
+          const isDuplicate = existingLeads.some(
+            (existing) => 
+              existing.email?.toLowerCase() === lead.email.toLowerCase() ||
+              (existing.clinicName?.toLowerCase() === lead.clinicName.toLowerCase() &&
+               existing.city?.toLowerCase() === (lead.city || '').toLowerCase())
+          );
+          
+          if (isDuplicate) {
+            duplicates++;
+            continue;
+          }
+          
+          const newLead = await storage.createLead({
+            clinicName: lead.clinicName,
+            email: lead.email,
+            phone: lead.phone || null,
+            city: lead.city || null,
+            state: lead.state || null,
+            website: lead.website || null,
+            country: lead.country || 'USA',
+            source: source || 'helper-import',
+            syncStatus: 'pending',
+            emailStatus: 'ready',
+          });
+          
+          imported++;
+          importedIds.push(newLead.id);
+          
+        } catch (err: any) {
+          console.error(`[GENIUS-IMPORT] Error importing lead:`, err.message);
+          errors++;
+        }
+      }
+      
+      recordHelperActivity({
+        leadsCollected: imported,
+        leadsValidated: imported,
+        duplicatesRemoved: duplicates,
+      });
+      
+      console.log(`[GENIUS-IMPORT] Import complete: ${imported} imported, ${duplicates} duplicates, ${errors} errors`);
+      
+      res.json({
+        success: true,
+        message: `Imported ${imported} leads successfully`,
+        stats: {
+          received: leads.length,
+          imported,
+          duplicates,
+          errors,
+        },
+        importedIds,
+      });
+      
+    } catch (error: any) {
+      console.error("[GENIUS-IMPORT] Import failed:", error);
+      res.status(500).json({ error: error.message || "Import failed" });
+    }
+  });
+
+  // Get GENIUS import status (for HELPER to check connectivity)
+  app.get("/api/genius/status", async (_req, res) => {
+    try {
+      const leads = await storage.getAllLeads();
+      const readyForEmail = leads.filter(l => l.emailStatus === 'ready' && l.email).length;
+      const inSequence = leads.filter(l => l.emailStatus === 'in_sequence').length;
+      
+      res.json({
+        status: "online",
+        timestamp: new Date().toISOString(),
+        leadsReadyForEmail: readyForEmail,
+        leadsInSequence: inSequence,
+        totalLeads: leads.length,
+      });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // ============================================
   // PHASE-2 ULTRA OPTIMIZATION ENDPOINTS
   // ============================================
 
