@@ -2941,6 +2941,112 @@ export async function registerRoutes(
     }
   });
 
+  // ============================================
+  // Stripe Integration Status & Management
+  // ============================================
+  
+  // Get Stripe connection status and plan configuration
+  app.get("/api/stripe/status", async (_req, res) => {
+    try {
+      const { getStripeStatus } = await import("./stripeClient");
+      const status = await getStripeStatus();
+      res.json(status);
+    } catch (error: any) {
+      console.error("Error getting Stripe status:", error);
+      res.status(500).json({ 
+        connected: false, 
+        mode: 'test',
+        productsConfigured: false,
+        plans: [],
+        error: error.message 
+      });
+    }
+  });
+
+  // Initialize/sync Stripe products and prices
+  app.post("/api/stripe/initialize-products", async (_req, res) => {
+    try {
+      const { initializeStripeProducts, getStripeStatus } = await import("./stripeClient");
+      await initializeStripeProducts();
+      const status = await getStripeStatus();
+      res.json({ 
+        success: true, 
+        message: "Products and prices initialized successfully",
+        ...status 
+      });
+    } catch (error: any) {
+      console.error("Error initializing Stripe products:", error);
+      res.status(500).json({ 
+        success: false, 
+        error: error.message 
+      });
+    }
+  });
+
+  // Get all available plans with pricing
+  app.get("/api/stripe/plans", async (_req, res) => {
+    try {
+      const { PLAN_CONFIGS } = await import("./stripeClient");
+      const plans = Object.entries(PLAN_CONFIGS).map(([key, config]) => ({
+        key,
+        name: config.name,
+        description: config.description,
+        monthlyPrice: config.monthlyPrice,
+        lifetimePrice: config.lifetimePrice,
+        features: config.features,
+        recommended: config.recommended || false,
+      }));
+      res.json({ plans });
+    } catch (error: any) {
+      console.error("Error getting plans:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Create a checkout session
+  app.post("/api/stripe/checkout", async (req, res) => {
+    try {
+      const { createCheckoutSession } = await import("./stripeClient");
+      const { planKey, billingType, customerEmail, metadata } = req.body;
+      
+      if (!planKey || !billingType) {
+        return res.status(400).json({ error: "planKey and billingType are required" });
+      }
+      
+      if (!['monthly', 'lifetime'].includes(billingType)) {
+        return res.status(400).json({ error: "billingType must be 'monthly' or 'lifetime'" });
+      }
+      
+      const session = await createCheckoutSession(planKey, billingType, customerEmail, metadata);
+      res.json(session);
+    } catch (error: any) {
+      console.error("Error creating checkout session:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Create a payment link
+  app.post("/api/stripe/payment-link", async (req, res) => {
+    try {
+      const { createPaymentLink } = await import("./stripeClient");
+      const { planKey, billingType, metadata } = req.body;
+      
+      if (!planKey || !billingType) {
+        return res.status(400).json({ error: "planKey and billingType are required" });
+      }
+      
+      if (!['monthly', 'lifetime'].includes(billingType)) {
+        return res.status(400).json({ error: "billingType must be 'monthly' or 'lifetime'" });
+      }
+      
+      const link = await createPaymentLink(planKey, billingType, metadata);
+      res.json(link);
+    } catch (error: any) {
+      console.error("Error creating payment link:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Get Upcoming Demos
   app.get("/api/ai-agents/demos/upcoming", async (req, res) => {
     try {

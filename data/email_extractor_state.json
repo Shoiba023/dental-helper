@@ -5,7 +5,7 @@
   "lastRunEmailsFound": 5,
   "lastRunSynced": 5,
   "lastRunErrors": 0,
-  "totalEmailsExtracted": 269,
+  "totalEmailsExtracted": 274,
   "failedWebsites": {
     "http://www.myfamilydentistirving.com/": {
       "failedAt": "2025-12-04T16:14:42.071Z",
@@ -145,6 +145,34 @@
     },
     "https://familydentalofspokanevalley.com/?utm_source=google&utm_medium=local&utm_campaign=gmb": {
       "failedAt": "2025-12-05T23:05:55.925Z",
+      "reason": "No email found"
+    },
+    "https://www.boiseriverdental.com/?utm_source=GMB&utm_medium=organic&utm_campaign=boise": {
+      "failedAt": "2025-12-05T23:07:42.552Z",
+      "reason": "No email found"
+    },
+    "http://bestdentistalbany.com/": {
+      "failedAt": "2025-12-05T23:07:57.043Z",
+      "reason": "No email found"
+    },
+    "http://dentistsnearmeny.com/": {
+      "failedAt": "2025-12-05T23:08:06.027Z",
+      "reason": "No email found"
+    },
+    "http://affordable-denturesalbany.com/": {
+      "failedAt": "2025-12-05T23:08:15.494Z",
+      "reason": "No email found"
+    },
+    "https://buffalogeneraldentistry.com/": {
+      "failedAt": "2025-12-05T23:08:38.642Z",
+      "reason": "No email found"
+    },
+    "https://havendentalcare1.com/?utm_source=GMB&utm_medium=organic&utm_campaign=DevOptimization&utm_content=Website": {
+      "failedAt": "2025-12-05T23:08:49.327Z",
+      "reason": "No email found"
+    },
+    "http://www.nextdoordental.com/": {
+      "failedAt": "2025-12-05T23:10:37.062Z",
       "reason": "No email found"
     }
   }

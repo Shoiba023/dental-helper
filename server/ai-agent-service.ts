@@ -120,6 +120,7 @@ export class DemoBookingAgent {
       contactEmail: lead.email || '',
       contactPhone: lead.phone || undefined,
       scheduledAt: new Date(selectedSlot),
+      duration: 30,
       calendarEventId: eventId,
       meetingLink: eventLink,
       status: 'scheduled',
@@ -132,7 +133,7 @@ export class DemoBookingAgent {
     });
 
     // Update lead status
-    await storage.updateLead(lead.id, { status: 'qualified' });
+    await storage.updateLead({ id: lead.id, status: 'qualified' });
 
     log(`Demo booked for ${lead.clinicName} at ${selectedSlot}`);
 
@@ -310,6 +311,7 @@ export class RevenueEngineAgent {
       clinicName: lead.clinicName,
       plan,
       amount,
+      currency: 'usd',
       paymentLinkId: paymentLink.id,
       paymentLinkUrl: paymentLink.url,
       paymentLinkExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24 hours

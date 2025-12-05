@@ -504,6 +504,9 @@ export const insertPaymentTrackingSchema = z.object({
   plan: z.enum(subscriptionPlans),
   amount: z.number(),
   currency: z.string().default("usd"),
+  paymentLinkId: z.string().optional().nullable(),
+  paymentLinkUrl: z.string().optional().nullable(),
+  paymentLinkExpiresAt: z.date().optional().nullable(),
 });
 
 export type InsertPaymentTracking = z.infer<typeof insertPaymentTrackingSchema>;
