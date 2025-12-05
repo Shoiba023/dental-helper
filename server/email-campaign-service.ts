@@ -33,6 +33,10 @@ import * as path from 'path';
 import { storage } from './storage';
 import { isSyncConfigured, getSyncUrl, getSyncApiKey } from './config';
 import type { Lead } from '@shared/schema';
+import { calculatePhase2Score, sortLeadsByPhase2Score } from './phase2-scoring';
+import { getLeadTemperature, recordEmailOpen, recordClick, recordReply, recordBooking, recordBounce, getTemperatureSummary } from './lead-temperature';
+import { isSendingPaused, getCurrentBatchSize, recordSent, recordBounces, recordPositiveEngagement, getThrottleStatus } from './smart-throttling';
+import { recordGeniusActivity, getTodayPerformanceSummary, logPerformanceSummary } from './daily-performance';
 
 const DEMO_LINK = 'https://DentalLeadGenius.com/demo';
 const COOLDOWN_HOURS = 24; // 24 hours between emails (1 day for 7-day sequence)
@@ -383,29 +387,38 @@ function getNextSequenceNumber(lead: Lead, state: CampaignState): number {
 }
 
 /**
- * Check if lead is eligible for next email in 7-day sequence
+ * PHASE-2 ULTRA OPTIMIZATION: Check if lead is eligible for next email
  * 
  * Rules:
  * - Must have valid email (hasValidEmail=true or valid email format)
  * - Must NOT have emailOptOut=true (respect opt-outs)
  * - Must not have been emailed in last 24 hours (1 day for 7-day sequence)
  * - Must not have completed 7-day sequence (max 7 emails)
+ * - Must not be marked as "dead" temperature
  * 
- * NOTE: Auto-accepts all leads with valid emails (no marketingOptIn required)
+ * PHASE-2 PRIORITIZATION:
+ * 1. Hot leads first (highest engagement)
+ * 2. High Phase-2 score leads (Tier A > B > C)
+ * 3. Follow-ups before new leads
+ * 4. Priority clinic types (multi-location, implant, orthodontics, cosmetic)
  */
-async function getEligibleLeads(limit: number): Promise<{ lead: Lead; nextSequence: number }[]> {
+async function getEligibleLeads(limit: number): Promise<{ lead: Lead; nextSequence: number; phase2Score: number }[]> {
   const allLeads = await storage.getAllLeads();
   const state = loadCampaignState();
   const cooldownMs = COOLDOWN_HOURS * 60 * 60 * 1000;
   const now = Date.now();
   
-  const eligibleWithSequence: { lead: Lead; nextSequence: number; priority: number }[] = [];
+  const eligibleWithSequence: { lead: Lead; nextSequence: number; priority: number; phase2Score: number }[] = [];
   
   for (const lead of allLeads) {
     // Check basic eligibility - auto-accept all leads with valid emails
     if (!isValidEmail(lead.email)) continue;
     if (lead.emailOptOut === 'true') continue; // Respect opt-outs
     if (lead.isDuplicate === 'true') continue; // Skip duplicates
+    
+    // Check lead temperature - skip dead leads
+    const tempData = getLeadTemperature(lead.id);
+    if (tempData.temperature === 'dead') continue;
     
     // Check sequence completion
     const nextSequence = getNextSequenceNumber(lead, state);
@@ -418,26 +431,41 @@ async function getEligibleLeads(limit: number): Promise<{ lead: Lead; nextSequen
       if (timeSinceLastEmail < cooldownMs) continue; // Still in cooldown
     }
     
-    // Calculate priority (follow-ups get higher priority than new leads)
-    // This ensures we complete sequences rather than starting new ones
-    const priority = nextSequence > 1 ? 100 - nextSequence : 0;
+    // PHASE-2 SCORING: Calculate priority based on multiple factors
+    const phase2 = calculatePhase2Score(lead);
     
-    eligibleWithSequence.push({ lead, nextSequence, priority });
+    // Temperature bonus (hot=100, warm=50, cold=0)
+    const tempBonus = tempData.temperature === 'hot' ? 100 : 
+                      tempData.temperature === 'warm' ? 50 : 0;
+    
+    // Follow-up bonus (completing sequences is important)
+    const followUpBonus = nextSequence > 1 ? (100 - nextSequence * 10) : 0;
+    
+    // Combined priority: Temperature > Phase2Score > FollowUp
+    const priority = tempBonus * 1000 + phase2.totalScore * 10 + followUpBonus;
+    
+    eligibleWithSequence.push({ 
+      lead, 
+      nextSequence, 
+      priority, 
+      phase2Score: phase2.totalScore 
+    });
   }
   
-  // Sort by priority (follow-ups first), then by lead ID for consistency
-  eligibleWithSequence.sort((a, b) => {
-    if (b.priority !== a.priority) return b.priority - a.priority;
-    return a.lead.id - b.lead.id;
-  });
+  // Sort by combined priority (highest first)
+  eligibleWithSequence.sort((a, b) => b.priority - a.priority);
   
-  return eligibleWithSequence.slice(0, limit).map(e => ({ lead: e.lead, nextSequence: e.nextSequence }));
+  return eligibleWithSequence.slice(0, limit).map(e => ({ 
+    lead: e.lead, 
+    nextSequence: e.nextSequence,
+    phase2Score: e.phase2Score
+  }));
 }
 
 /**
- * Run a single email campaign cycle - GENIUS AGENT
+ * PHASE-2 GENIUS AGENT - Email Campaign Cycle
  * 
- * Sends ~116 emails per cycle using 7-DAY SALES SEQUENCE:
+ * Sends emails using 7-DAY SALES SEQUENCE with SMART THROTTLING:
  * - Day 0: Warm-up trigger
  * - Day 1: Proof email
  * - Day 2: Fear email
@@ -446,8 +474,13 @@ async function getEligibleLeads(limit: number): Promise<{ lead: Lead; nextSequen
  * - Day 5: Urgency email
  * - Day 6: Final call
  * 
- * Target: 1666 emails/day (116 per cycle × 144 cycles/day)
- * Prioritizes completing sequences over starting new ones
+ * PHASE-2 FEATURES:
+ * - Smart throttling for sender reputation
+ * - Phase-2 lead scoring and prioritization
+ * - Lead temperature tracking
+ * - Daily performance reporting
+ * 
+ * Target: 1666 emails/day (dynamic batch size based on reputation)
  */
 export async function runEmailCampaignCycle(): Promise<{
   success: boolean;
@@ -458,8 +491,26 @@ export async function runEmailCampaignCycle(): Promise<{
   campaignId: string;
   sequenceBreakdown: { initial: number; followup1: number; followup2: number };
   details: Array<{ leadId: number; clinicName: string; sequence: number; status: string; error?: string }>;
+  phase2Stats: { avgScore: number; tierACount: number; hotLeads: number };
 }> {
   const state = loadCampaignState();
+  
+  // CHECK SMART THROTTLING - respect sender reputation
+  const pauseStatus = isSendingPaused();
+  if (pauseStatus.paused) {
+    log('warn', `GENIUS PAUSED for reputation protection until ${pauseStatus.resumesAt}`);
+    return {
+      success: false,
+      emailsSent: 0,
+      emailsFailed: 0,
+      leadsProcessed: 0,
+      nextRunAt: pauseStatus.resumesAt || new Date(Date.now() + INTERVAL_MINUTES * 60 * 1000).toISOString(),
+      campaignId: '',
+      sequenceBreakdown: { initial: 0, followup1: 0, followup2: 0 },
+      details: [],
+      phase2Stats: { avgScore: 0, tierACount: 0, hotLeads: 0 },
+    };
+  }
   
   if (state.isRunning) {
     log('warn', 'Genius Engine already running, skipping this cycle');
@@ -472,6 +523,7 @@ export async function runEmailCampaignCycle(): Promise<{
       campaignId: '',
       sequenceBreakdown: { initial: 0, followup1: 0, followup2: 0 },
       details: [],
+      phase2Stats: { avgScore: 0, tierACount: 0, hotLeads: 0 },
     };
   }
   
@@ -479,21 +531,37 @@ export async function runEmailCampaignCycle(): Promise<{
   state.lastRunAt = new Date().toISOString();
   saveCampaignState(state);
   
-  log('info', '=== GENIUS EMAIL ENGINE - Campaign Cycle Started ===');
+  log('info', '=== GENIUS AGENT - PHASE-2 ULTRA OPTIMIZATION MODE ===');
+  
+  // GET DYNAMIC BATCH SIZE from throttling system
+  const dynamicBatchSize = getCurrentBatchSize() || BATCH_SIZE;
+  log('info', `Smart throttle batch size: ${dynamicBatchSize}`);
   
   const campaignId = ensureCampaignExists(state);
-  const eligibleLeads = await getEligibleLeads(BATCH_SIZE);
+  const eligibleLeads = await getEligibleLeads(dynamicBatchSize);
   
-  log('info', `Found ${eligibleLeads.length} eligible leads for email`, { campaignId });
+  log('info', `Found ${eligibleLeads.length} eligible leads (Phase-2 prioritized)`, { campaignId });
   
   const details: Array<{ leadId: number; clinicName: string; sequence: number; status: string; error?: string }> = [];
   const sequenceBreakdown = { initial: 0, followup1: 0, followup2: 0 };
   let emailsSent = 0;
   let emailsFailed = 0;
+  let bounceCount = 0;
   
-  for (const { lead, nextSequence } of eligibleLeads) {
+  // Phase-2 stats tracking
+  let totalPhase2Score = 0;
+  let tierACount = 0;
+  let hotLeadCount = 0;
+  
+  for (const { lead, nextSequence, phase2Score } of eligibleLeads) {
     const content = generateEmailContent(lead, nextSequence);
     const result = await sendEmailViaDLG(lead, content, campaignId);
+    
+    // Track Phase-2 stats
+    totalPhase2Score += phase2Score;
+    if (phase2Score >= 70) tierACount++;
+    const tempData = getLeadTemperature(lead.id);
+    if (tempData.temperature === 'hot') hotLeadCount++;
     
     const record: EmailRecord = {
       leadId: lead.id,
@@ -524,17 +592,39 @@ export async function runEmailCampaignCycle(): Promise<{
         emailSequenceNumber: nextSequence,
       });
       
-      const sequenceLabel = nextSequence === 1 ? 'initial' : `followup${nextSequence - 1}`;
+      const dayLabel = `Day${nextSequence - 1}`;
       details.push({ leadId: lead.id, clinicName: lead.clinicName, sequence: nextSequence, status: 'sent' });
-      log('info', `Email sent: ${lead.clinicName} (${sequenceLabel})`, { leadId: lead.id, sequence: nextSequence });
+      log('info', `✓ ${lead.clinicName} [${dayLabel}] Score:${phase2Score}`, { leadId: lead.id });
     } else {
       emailsFailed++;
+      
+      // Check if it's a bounce
+      if (result.error?.includes('bounce') || result.error?.includes('invalid')) {
+        bounceCount++;
+        recordBounce(lead.id);
+      }
+      
       details.push({ leadId: lead.id, clinicName: lead.clinicName, sequence: nextSequence, status: 'failed', error: result.error });
-      log('error', `Failed to send: ${lead.clinicName}`, { leadId: lead.id, error: result.error });
+      log('error', `✗ ${lead.clinicName}`, { leadId: lead.id, error: result.error });
     }
     
     await new Promise(resolve => setTimeout(resolve, 500));
   }
+  
+  // UPDATE THROTTLING based on results
+  if (emailsSent > 0) {
+    recordSent(emailsSent);
+  }
+  if (bounceCount > 0) {
+    recordBounces(bounceCount);
+  }
+  
+  // RECORD PERFORMANCE for daily reporting
+  recordGeniusActivity({
+    emailsSent,
+    bounced: bounceCount,
+    sequenceNumber: eligibleLeads.length > 0 ? eligibleLeads[0].nextSequence : 1,
+  });
   
   const campaign = state.campaigns.find(c => c.id === campaignId);
   if (campaign) {
@@ -546,9 +636,12 @@ export async function runEmailCampaignCycle(): Promise<{
   state.nextRunAt = new Date(Date.now() + INTERVAL_MINUTES * 60 * 1000).toISOString();
   saveCampaignState(state);
   
+  const avgScore = eligibleLeads.length > 0 ? Math.round(totalPhase2Score / eligibleLeads.length) : 0;
+  
   log('info', `=== GENIUS AGENT CYCLE COMPLETE ===`);
-  log('info', `Emails Sent: ${emailsSent} | Failed: ${emailsFailed} | Day0: ${sequenceBreakdown.initial} | Day1-6: ${sequenceBreakdown.followup1 + sequenceBreakdown.followup2}`);
-  log('info', `"Genius Campaign Cycle Complete — Next run in ${INTERVAL_MINUTES} minutes."`);
+  log('info', `Sent: ${emailsSent} | Failed: ${emailsFailed} | Bounced: ${bounceCount}`);
+  log('info', `Phase-2: Avg Score ${avgScore} | Tier-A: ${tierACount} | Hot: ${hotLeadCount}`);
+  log('info', `Next run in ${INTERVAL_MINUTES} minutes`);
   
   return {
     success: emailsFailed === 0,
@@ -559,6 +652,7 @@ export async function runEmailCampaignCycle(): Promise<{
     campaignId,
     sequenceBreakdown,
     details,
+    phase2Stats: { avgScore, tierACount, hotLeads: hotLeadCount },
   };
 }
 

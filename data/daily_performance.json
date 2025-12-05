@@ -1,0 +1,56 @@
+{
+  "daily": {
+    "2025-12-05": {
+      "date": "2025-12-05",
+      "helper": {
+        "leadsCollected": 0,
+        "leadsValidated": 0,
+        "leadsCleaned": 0,
+        "duplicatesRemoved": 0,
+        "invalidEmailsRemoved": 0,
+        "citiesProcessed": 0,
+        "targetProgress": 0
+      },
+      "genius": {
+        "emailsSent": 0,
+        "emailsOpened": 0,
+        "emailsClicked": 0,
+        "emailsReplied": 0,
+        "demosBooked": 0,
+        "bounced": 0,
+        "unsubscribed": 0,
+        "targetProgress": 0,
+        "openRate": 0,
+        "clickRate": 0,
+        "replyRate": 0,
+        "bookingRate": 0
+      },
+      "sequenceStats": {
+        "day0Sent": 0,
+        "day1Sent": 0,
+        "day2Sent": 0,
+        "day3Sent": 0,
+        "day4Sent": 0,
+        "day5Sent": 0,
+        "day6Sent": 0
+      },
+      "leadQuality": {
+        "tierA": 0,
+        "tierB": 0,
+        "tierC": 0,
+        "avgScore": 0
+      },
+      "funnel": {
+        "collected": 0,
+        "validated": 0,
+        "emailed": 0,
+        "opened": 0,
+        "clicked": 0,
+        "replied": 0,
+        "booked": 0
+      },
+      "updatedAt": "2025-12-05T04:10:56.912Z"
+    }
+  },
+  "lastUpdated": "2025-12-05T04:10:56.912Z"
+}

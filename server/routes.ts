@@ -47,6 +47,19 @@ import {
   getLeadScraperStatus,
   exportLeadBatch,
 } from "./email-extractor-service";
+import { calculatePhase2Score } from "./phase2-scoring";
+import { 
+  recordEmailOpen, 
+  recordClick, 
+  recordReply, 
+  recordBooking, 
+  recordUnsubscribe,
+  getLeadTemperature,
+  getTemperatureSummary,
+  getLeadsByTemperature 
+} from "./lead-temperature";
+import { getThrottleStatus, resetThrottle } from "./smart-throttling";
+import { getDailyReport, logPerformanceSummary, recordHelperActivity, recordGeniusActivity } from "./daily-performance";
 
 // Initialize configuration at startup
 const appConfig = initializeConfig();
@@ -1708,6 +1721,167 @@ export async function registerRoutes(
     } catch (error: any) {
       console.error("Error getting agent status:", error);
       res.status(500).json({ error: error.message || "Failed to get agent status" });
+    }
+  });
+
+  // ============================================
+  // PHASE-2 ULTRA OPTIMIZATION ENDPOINTS
+  // ============================================
+
+  // Get Phase-2 lead score for a specific lead
+  app.get("/api/phase2/lead/:id/score", async (req, res) => {
+    try {
+      const leadId = parseInt(req.params.id);
+      const lead = await storage.getLead(leadId);
+      
+      if (!lead) {
+        return res.status(404).json({ error: "Lead not found" });
+      }
+      
+      const score = calculatePhase2Score(lead);
+      res.json({
+        leadId,
+        clinicName: lead.clinicName,
+        ...score,
+      });
+    } catch (error: any) {
+      console.error("Error getting Phase-2 score:", error);
+      res.status(500).json({ error: error.message || "Failed to get Phase-2 score" });
+    }
+  });
+
+  // Get lead temperature
+  app.get("/api/phase2/lead/:id/temperature", async (req, res) => {
+    try {
+      const leadId = parseInt(req.params.id);
+      const temp = getLeadTemperature(leadId);
+      res.json(temp);
+    } catch (error: any) {
+      console.error("Error getting lead temperature:", error);
+      res.status(500).json({ error: error.message || "Failed to get lead temperature" });
+    }
+  });
+
+  // Get temperature summary across all leads
+  app.get("/api/phase2/temperature/summary", async (_req, res) => {
+    try {
+      const summary = getTemperatureSummary();
+      const byTemp = getLeadsByTemperature();
+      res.json({ ...summary, leadsByTemperature: byTemp.stats });
+    } catch (error: any) {
+      console.error("Error getting temperature summary:", error);
+      res.status(500).json({ error: error.message || "Failed to get temperature summary" });
+    }
+  });
+
+  // Get throttle status
+  app.get("/api/phase2/throttle/status", async (_req, res) => {
+    try {
+      const status = getThrottleStatus();
+      res.json(status);
+    } catch (error: any) {
+      console.error("Error getting throttle status:", error);
+      res.status(500).json({ error: error.message || "Failed to get throttle status" });
+    }
+  });
+
+  // Reset throttle (emergency)
+  app.post("/api/phase2/throttle/reset", async (_req, res) => {
+    try {
+      const state = resetThrottle();
+      res.json({ success: true, message: "Throttle reset to defaults", state });
+    } catch (error: any) {
+      console.error("Error resetting throttle:", error);
+      res.status(500).json({ error: error.message || "Failed to reset throttle" });
+    }
+  });
+
+  // Get daily performance report
+  app.get("/api/phase2/performance/daily", async (_req, res) => {
+    try {
+      const report = getDailyReport();
+      res.json(report);
+    } catch (error: any) {
+      console.error("Error getting daily report:", error);
+      res.status(500).json({ error: error.message || "Failed to get daily report" });
+    }
+  });
+
+  // Log performance summary to console
+  app.post("/api/phase2/performance/log", async (_req, res) => {
+    try {
+      logPerformanceSummary();
+      res.json({ success: true, message: "Performance summary logged to console" });
+    } catch (error: any) {
+      console.error("Error logging performance:", error);
+      res.status(500).json({ error: error.message || "Failed to log performance" });
+    }
+  });
+
+  // ============================================
+  // EMAIL ENGAGEMENT TRACKING WEBHOOKS
+  // ============================================
+
+  // Record email open
+  app.post("/api/tracking/open/:leadId", async (req, res) => {
+    try {
+      const leadId = parseInt(req.params.leadId);
+      const result = recordEmailOpen(leadId);
+      res.json({ success: true, temperature: result.temperature, score: result.score });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Record link click
+  app.post("/api/tracking/click/:leadId", async (req, res) => {
+    try {
+      const leadId = parseInt(req.params.leadId);
+      const result = recordClick(leadId);
+      res.json({ success: true, temperature: result.temperature, score: result.score });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Record reply
+  app.post("/api/tracking/reply/:leadId", async (req, res) => {
+    try {
+      const leadId = parseInt(req.params.leadId);
+      const result = recordReply(leadId);
+      res.json({ success: true, temperature: result.temperature, score: result.score });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Record demo booking
+  app.post("/api/tracking/booking/:leadId", async (req, res) => {
+    try {
+      const leadId = parseInt(req.params.leadId);
+      const result = recordBooking(leadId);
+      
+      // Also record in daily performance
+      recordGeniusActivity({ demosBooked: 1 });
+      
+      res.json({ success: true, temperature: result.temperature, score: result.score });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Record unsubscribe
+  app.post("/api/tracking/unsubscribe/:leadId", async (req, res) => {
+    try {
+      const leadId = parseInt(req.params.leadId);
+      const result = recordUnsubscribe(leadId);
+      
+      // Also update lead in storage
+      await storage.updateLead({ id: leadId, emailOptOut: 'true' });
+      
+      res.json({ success: true, temperature: result.temperature, score: result.score });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
     }
   });
 
