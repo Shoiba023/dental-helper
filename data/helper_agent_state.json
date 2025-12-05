@@ -1,15 +1,15 @@
 {
   "isRunning": false,
   "schedulerActive": true,
-  "currentCityIndex": 20,
+  "currentCityIndex": 25,
   "dailyStats": {
     "date": "2025-12-05",
-    "leadsCollected": 1200,
-    "leadsValidated": 1200,
-    "leadsImported": 73,
-    "duplicatesSkipped": 784,
+    "leadsCollected": 1500,
+    "leadsValidated": 1500,
+    "leadsImported": 163,
+    "duplicatesSkipped": 994,
     "invalidLeadsRemoved": 0,
-    "citiesProcessed": 20,
+    "citiesProcessed": 25,
     "errorsEncountered": 0,
     "topCities": [
       {
@@ -19,6 +19,14 @@
       {
         "city": "Atlanta, GA",
         "leads": 45
+      },
+      {
+        "city": "Plano, TX",
+        "leads": 45
+      },
+      {
+        "city": "New Orleans, LA",
+        "leads": 38
       },
       {
         "city": "Las Vegas, NV",
@@ -43,20 +51,12 @@
       {
         "city": "Austin, TX",
         "leads": 27
-      },
-      {
-        "city": "Phoenix, AZ",
-        "leads": 25
-      },
-      {
-        "city": "New York, NY",
-        "leads": 25
       }
     ],
-    "geniusImportSuccess": 73,
+    "geniusImportSuccess": 163,
     "geniusImportFailed": 0,
     "startedAt": "2025-12-05T05:45:30.544Z",
-    "lastRunAt": "2025-12-05T06:06:02.617Z"
+    "lastRunAt": "2025-12-05T06:11:37.422Z"
   },
   "retryQueue": [],
   "lastDayReset": "2025-12-05"
