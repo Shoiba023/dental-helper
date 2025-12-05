@@ -3,12 +3,12 @@
     "2025-12-05": {
       "date": "2025-12-05",
       "helper": {
-        "leadsCollected": 5400,
-        "leadsValidated": 1790,
+        "leadsCollected": 5684,
+        "leadsValidated": 1965,
         "leadsCleaned": 0,
-        "duplicatesRemoved": 3664,
+        "duplicatesRemoved": 3773,
         "invalidEmailsRemoved": 0,
-        "citiesProcessed": 90,
+        "citiesProcessed": 95,
         "targetProgress": 100
       },
       "genius": {
@@ -41,16 +41,16 @@
         "avgScore": 0
       },
       "funnel": {
-        "collected": 5400,
-        "validated": 1790,
+        "collected": 5684,
+        "validated": 1965,
         "emailed": 117,
         "opened": 0,
         "clicked": 0,
         "replied": 0,
         "booked": 0
       },
-      "updatedAt": "2025-12-05T19:07:12.055Z"
+      "updatedAt": "2025-12-05T19:09:42.524Z"
     }
   },
-  "lastUpdated": "2025-12-05T19:07:12.055Z"
+  "lastUpdated": "2025-12-05T19:09:42.524Z"
 }

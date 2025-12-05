@@ -1,15 +1,15 @@
 {
   "isRunning": false,
   "schedulerActive": true,
-  "currentCityIndex": 90,
+  "currentCityIndex": 95,
   "dailyStats": {
     "date": "2025-12-05",
-    "leadsCollected": 5400,
-    "leadsValidated": 5397,
-    "leadsImported": 1444,
-    "duplicatesSkipped": 3610,
+    "leadsCollected": 5684,
+    "leadsValidated": 5681,
+    "leadsImported": 1619,
+    "duplicatesSkipped": 3719,
     "invalidLeadsRemoved": 3,
-    "citiesProcessed": 90,
+    "citiesProcessed": 95,
     "errorsEncountered": 0,
     "topCities": [
       {
@@ -23,6 +23,10 @@
       {
         "city": "Fort Lauderdale, FL",
         "leads": 47
+      },
+      {
+        "city": "Rochester, NY",
+        "leads": 46
       },
       {
         "city": "Atlanta, GA",
@@ -41,24 +45,20 @@
         "leads": 41
       },
       {
+        "city": "Richmond, VA",
+        "leads": 41
+      },
+      {
         "city": "Baton Rouge, LA",
         "leads": 40
-      },
-      {
-        "city": "McAllen, TX",
-        "leads": 39
-      },
-      {
-        "city": "New Orleans, LA",
-        "leads": 38
       }
     ],
-    "geniusImportSuccess": 1444,
+    "geniusImportSuccess": 1619,
     "geniusImportFailed": 0,
     "startedAt": "2025-12-05T05:45:30.544Z",
-    "lastRunAt": "2025-12-05T16:45:01.519Z",
-    "usaCitiesProcessed": 31,
-    "canadaCitiesProcessed": 17
+    "lastRunAt": "2025-12-05T19:09:42.523Z",
+    "usaCitiesProcessed": 34,
+    "canadaCitiesProcessed": 19
   },
   "retryQueue": [],
   "lastDayReset": "2025-12-05",
