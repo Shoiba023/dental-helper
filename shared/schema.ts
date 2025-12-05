@@ -316,3 +316,268 @@ export const automationSettings = pgTable("automation_settings", {
 });
 
 export type AutomationSettings = typeof automationSettings.$inferSelect;
+
+// ============================================
+// AI AGENT SYSTEM TABLES
+// ============================================
+
+// Agent types for the AI system
+export const agentTypes = ["demo_booking", "high_ticket_closer", "revenue_engine"] as const;
+export type AgentType = typeof agentTypes[number];
+
+// Conversation status
+export const conversationStatuses = ["active", "completed", "abandoned", "transferred"] as const;
+export type ConversationStatus = typeof conversationStatuses[number];
+
+// Qualification status
+export const qualificationStatuses = ["pending", "qualified", "not_qualified", "needs_follow_up"] as const;
+export type QualificationStatus = typeof qualificationStatuses[number];
+
+// Demo booking status
+export const demoBookingStatuses = ["scheduled", "confirmed", "completed", "cancelled", "no_show"] as const;
+export type DemoBookingStatus = typeof demoBookingStatuses[number];
+
+// Sales pipeline stages
+export const salesStages = ["lead", "demo_scheduled", "demo_completed", "proposal_sent", "negotiation", "closed_won", "closed_lost"] as const;
+export type SalesStage = typeof salesStages[number];
+
+// Subscription plans
+export const subscriptionPlans = ["starter", "elite"] as const;
+export type SubscriptionPlan = typeof subscriptionPlans[number];
+
+// Onboarding status
+export const onboardingStatuses = ["pending", "in_progress", "completed", "stalled"] as const;
+export type OnboardingStatus = typeof onboardingStatuses[number];
+
+// AI Conversations Table - tracks all AI agent conversations
+export const conversations = pgTable("conversations", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  leadId: integer("lead_id").notNull(),
+  agentType: text("agent_type").notNull(), // demo_booking, high_ticket_closer, revenue_engine
+  channel: text("channel").notNull().default("web"), // web, email, sms, whatsapp
+  status: text("status").notNull().default("active"),
+  messages: text("messages").notNull().default("[]"), // JSON array of messages
+  qualificationStatus: text("qualification_status").default("pending"),
+  qualificationAnswers: text("qualification_answers"), // JSON object with Q&A
+  startedAt: timestamp("started_at").notNull().defaultNow(),
+  endedAt: timestamp("ended_at"),
+  lastMessageAt: timestamp("last_message_at").notNull().defaultNow(),
+  messageCount: integer("message_count").notNull().default(0),
+  sentiment: text("sentiment"), // positive, neutral, negative
+  transferredTo: text("transferred_to"), // Agent type if transferred
+  notes: text("notes"),
+});
+
+export const insertConversationSchema = z.object({
+  leadId: z.number(),
+  agentType: z.enum(agentTypes),
+  channel: z.string().default("web"),
+  status: z.enum(conversationStatuses).default("active"),
+  messages: z.string().default("[]"),
+  qualificationStatus: z.enum(qualificationStatuses).default("pending"),
+  qualificationAnswers: z.string().optional().nullable(),
+});
+
+export type InsertConversation = z.infer<typeof insertConversationSchema>;
+export type Conversation = typeof conversations.$inferSelect;
+
+// Demo Bookings Table - tracks scheduled demo calls
+export const demoBookings = pgTable("demo_bookings", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  leadId: integer("lead_id").notNull(),
+  conversationId: integer("conversation_id"),
+  clinicName: text("clinic_name").notNull(),
+  contactName: text("contact_name"),
+  contactEmail: text("contact_email").notNull(),
+  contactPhone: text("contact_phone"),
+  scheduledAt: timestamp("scheduled_at").notNull(),
+  duration: integer("duration").notNull().default(30), // minutes
+  status: text("status").notNull().default("scheduled"),
+  calendarEventId: text("calendar_event_id"),
+  meetingLink: text("meeting_link"),
+  reminder24hSent: text("reminder_24h_sent").default("false"),
+  reminder1hSent: text("reminder_1h_sent").default("false"),
+  reminder10mSent: text("reminder_10m_sent").default("false"),
+  notes: text("notes"),
+  outcome: text("outcome"), // interested, not_interested, needs_follow_up
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  completedAt: timestamp("completed_at"),
+});
+
+export const insertDemoBookingSchema = z.object({
+  leadId: z.number(),
+  conversationId: z.number().optional().nullable(),
+  clinicName: z.string(),
+  contactName: z.string().optional().nullable(),
+  contactEmail: z.string().email(),
+  contactPhone: z.string().optional().nullable(),
+  scheduledAt: z.date(),
+  duration: z.number().default(30),
+  status: z.enum(demoBookingStatuses).default("scheduled"),
+  calendarEventId: z.string().optional().nullable(),
+  meetingLink: z.string().optional().nullable(),
+});
+
+export type InsertDemoBooking = z.infer<typeof insertDemoBookingSchema>;
+export type DemoBooking = typeof demoBookings.$inferSelect;
+
+// Sales Pipeline Table - tracks sales progress
+export const salesPipeline = pgTable("sales_pipeline", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  leadId: integer("lead_id").notNull(),
+  clinicName: text("clinic_name").notNull(),
+  contactEmail: text("contact_email").notNull(),
+  stage: text("stage").notNull().default("lead"),
+  plan: text("plan"), // starter, elite
+  dealValue: integer("deal_value"), // in cents
+  probability: integer("probability").default(0), // 0-100%
+  
+  // Pain points discovered
+  missedCallsPerDay: integer("missed_calls_per_day"),
+  currentPatientCount: integer("current_patient_count"),
+  desiredPatientCount: integer("desired_patient_count"),
+  hasReceptionist: text("has_receptionist"),
+  biggestChallenge: text("biggest_challenge"),
+  
+  // Sales tracking
+  objections: text("objections"), // JSON array of objections handled
+  closingAttempts: integer("closing_attempts").default(0),
+  lastContactAt: timestamp("last_contact_at"),
+  nextFollowUpAt: timestamp("next_follow_up_at"),
+  assignedTo: text("assigned_to"), // AI agent or human
+  
+  // Outcome
+  closedAt: timestamp("closed_at"),
+  closedReason: text("closed_reason"),
+  lostReason: text("lost_reason"),
+  
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const insertSalesPipelineSchema = z.object({
+  leadId: z.number(),
+  clinicName: z.string(),
+  contactEmail: z.string().email(),
+  stage: z.enum(salesStages).default("lead"),
+  plan: z.enum(subscriptionPlans).optional().nullable(),
+  dealValue: z.number().optional().nullable(),
+});
+
+export type InsertSalesPipeline = z.infer<typeof insertSalesPipelineSchema>;
+export type SalesPipeline = typeof salesPipeline.$inferSelect;
+
+// Payment Tracking Table - tracks payment attempts and status
+export const paymentTracking = pgTable("payment_tracking", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  leadId: integer("lead_id").notNull(),
+  salesPipelineId: integer("sales_pipeline_id"),
+  clinicName: text("clinic_name").notNull(),
+  plan: text("plan").notNull(), // starter, elite
+  amount: integer("amount").notNull(), // in cents
+  currency: text("currency").notNull().default("usd"),
+  
+  // Payment link
+  paymentLinkId: text("payment_link_id"),
+  paymentLinkUrl: text("payment_link_url"),
+  paymentLinkExpiresAt: timestamp("payment_link_expires_at"),
+  
+  // Status
+  status: text("status").notNull().default("pending"), // pending, paid, failed, expired
+  stripePaymentIntentId: text("stripe_payment_intent_id"),
+  stripeCustomerId: text("stripe_customer_id"),
+  stripeSubscriptionId: text("stripe_subscription_id"),
+  
+  // Follow-up tracking
+  reminder6hSent: text("reminder_6h_sent").default("false"),
+  reminder24hSent: text("reminder_24h_sent").default("false"),
+  reminder48hSent: text("reminder_48h_sent").default("false"),
+  
+  paidAt: timestamp("paid_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertPaymentTrackingSchema = z.object({
+  leadId: z.number(),
+  salesPipelineId: z.number().optional().nullable(),
+  clinicName: z.string(),
+  plan: z.enum(subscriptionPlans),
+  amount: z.number(),
+  currency: z.string().default("usd"),
+});
+
+export type InsertPaymentTracking = z.infer<typeof insertPaymentTrackingSchema>;
+export type PaymentTracking = typeof paymentTracking.$inferSelect;
+
+// Client Onboarding Table - tracks onboarding progress
+export const clientOnboarding = pgTable("client_onboarding", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  leadId: integer("lead_id").notNull(),
+  paymentId: integer("payment_id"),
+  clinicName: text("clinic_name").notNull(),
+  contactEmail: text("contact_email").notNull(),
+  plan: text("plan").notNull(),
+  
+  // Onboarding steps
+  status: text("status").notNull().default("pending"),
+  welcomeEmailSent: text("welcome_email_sent").default("false"),
+  loginCredentialsSent: text("login_credentials_sent").default("false"),
+  aiReceptionistCreated: text("ai_receptionist_created").default("false"),
+  setupChecklistSent: text("setup_checklist_sent").default("false"),
+  trainingCompleted: text("training_completed").default("false"),
+  goLiveDate: timestamp("go_live_date"),
+  
+  // Progress tracking
+  completedSteps: integer("completed_steps").default(0),
+  totalSteps: integer("total_steps").default(5),
+  lastActivityAt: timestamp("last_activity_at"),
+  
+  // Support
+  assignedCsm: text("assigned_csm"), // Customer Success Manager
+  notes: text("notes"),
+  
+  startedAt: timestamp("started_at").notNull().defaultNow(),
+  completedAt: timestamp("completed_at"),
+});
+
+export const insertClientOnboardingSchema = z.object({
+  leadId: z.number(),
+  paymentId: z.number().optional().nullable(),
+  clinicName: z.string(),
+  contactEmail: z.string().email(),
+  plan: z.enum(subscriptionPlans),
+});
+
+export type InsertClientOnboarding = z.infer<typeof insertClientOnboardingSchema>;
+export type ClientOnboarding = typeof clientOnboarding.$inferSelect;
+
+// Upsell Tracking Table - tracks upsell opportunities
+export const upsellTracking = pgTable("upsell_tracking", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  leadId: integer("lead_id").notNull(),
+  clientOnboardingId: integer("client_onboarding_id"),
+  clinicName: text("clinic_name").notNull(),
+  currentPlan: text("current_plan").notNull(),
+  targetPlan: text("target_plan").notNull(), // elite, automation_booster, patient_reactivation
+  triggerDay: integer("trigger_day").notNull(), // Days after purchase (0=immediate, 7, 14, etc.)
+  
+  // Status
+  status: text("status").notNull().default("scheduled"), // scheduled, sent, accepted, declined, expired
+  offerSentAt: timestamp("offer_sent_at"),
+  respondedAt: timestamp("responded_at"),
+  response: text("response"),
+  
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertUpsellTrackingSchema = z.object({
+  leadId: z.number(),
+  clientOnboardingId: z.number().optional().nullable(),
+  clinicName: z.string(),
+  currentPlan: z.string(),
+  targetPlan: z.string(),
+  triggerDay: z.number(),
+});
+
+export type InsertUpsellTracking = z.infer<typeof insertUpsellTrackingSchema>;
+export type UpsellTracking = typeof upsellTracking.$inferSelect;

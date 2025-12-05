@@ -1,4 +1,4 @@
-import { type User, type InsertUser, type Lead, type InsertLead, type UpdateLead, type MonitoredCity, type InsertMonitoredCity, type AutomationSettings, type SyncStatus } from "@shared/schema";
+import { type User, type InsertUser, type Lead, type InsertLead, type UpdateLead, type MonitoredCity, type InsertMonitoredCity, type AutomationSettings, type SyncStatus, type Conversation, type InsertConversation, type DemoBooking, type InsertDemoBooking, type SalesPipeline, type InsertSalesPipeline, type PaymentTracking, type InsertPaymentTracking, type ClientOnboarding, type InsertClientOnboarding, type UpsellTracking, type InsertUpsellTracking } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "fs";
 import { join } from "path";
@@ -7,6 +7,14 @@ const LEADS_FILE = join(process.cwd(), "data", "leads.json");
 const CITIES_FILE = join(process.cwd(), "data", "monitored_cities.json");
 const SETTINGS_FILE = join(process.cwd(), "data", "automation_settings.json");
 const SYNC_STATE_FILE = join(process.cwd(), "data", "sync_state.json");
+
+// AI Agent data files
+const CONVERSATIONS_FILE = join(process.cwd(), "data", "conversations.json");
+const DEMO_BOOKINGS_FILE = join(process.cwd(), "data", "demo_bookings.json");
+const SALES_PIPELINE_FILE = join(process.cwd(), "data", "sales_pipeline.json");
+const PAYMENT_TRACKING_FILE = join(process.cwd(), "data", "payment_tracking.json");
+const CLIENT_ONBOARDING_FILE = join(process.cwd(), "data", "client_onboarding.json");
+const UPSELL_TRACKING_FILE = join(process.cwd(), "data", "upsell_tracking.json");
 
 // Sync state tracking for dashboard
 export interface SyncState {

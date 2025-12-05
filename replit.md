@@ -1,7 +1,18 @@
-# DentalMapsHelper - Lead Collection & Enrichment Pipeline
+# DentalMapsHelper - Lead Collection & AI Sales Automation Pipeline
 
 ## Overview
-DentalMapsHelper is a fully autonomous two-agent lead automation system operating 24/7 across USA and Canada. HELPER Agent autonomously discovers and collects verified dental clinic leads from 240 cities (160 USA + 80 Canada, population 50k+) via Google Maps with Phase-2 scoring, targeting 2000 high-quality leads per day. GENIUS Agent sends 1666 outbound sales emails daily using a 7-day personalized sequence. The system features automatic city discovery with persistent tracking - when leads run low, HELPER discovers new cities, never repeating visited cities, continuously expanding coverage with fair rotation across all cities.
+DentalMapsHelper is a fully autonomous five-agent lead automation system operating 24/7 across USA and Canada:
+
+**Lead Collection Agents:**
+- **HELPER Agent** - Discovers and collects verified dental clinic leads from 240 cities (160 USA + 80 Canada, population 50k+) via Google Maps with Phase-2 scoring, targeting 2000 high-quality leads per day.
+- **GENIUS Agent** - Sends 1666 outbound sales emails daily using a 7-day personalized sequence.
+
+**AI Sales Automation Agents (NEW):**
+- **AI Demo Booking Agent** - Qualifies leads via AI conversations and books Zoom demos via Google Calendar integration.
+- **AI High-Ticket Closer** - Runs personalized sales conversations, handles objections, and closes $997/$2497 deals.
+- **AI Revenue Engine** - Processes Stripe payments, manages client onboarding, subscription handling, and schedules upsells.
+
+The system features automatic city discovery with persistent tracking - when leads run low, HELPER discovers new cities, never repeating visited cities, continuously expanding coverage with fair rotation across all cities.
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
@@ -15,6 +26,12 @@ The frontend is built with React 18, TypeScript, and Vite. It leverages `shadcn/
 The backend is an Express.js application written in TypeScript, providing a RESTful API. It uses file-based JSON storage for simplicity, with an abstraction layer facilitating a future migration to PostgreSQL using Drizzle ORM. Server code is bundled with esbuild.
 
 ### Key Features and Implementations
+*   **AI Sales Automation System (NEW):** Complete sales pipeline from lead qualification to payment and onboarding:
+    *   **AI Demo Booking Agent** - OpenAI-powered conversation agent that qualifies leads, answers questions, and books Zoom demos via Google Calendar integration.
+    *   **AI High-Ticket Closer** - Sales conversation AI that handles objections, presents plans ($997 Starter / $2497 Elite), and generates Stripe payment links.
+    *   **AI Revenue Engine** - Stripe payment processing, automated onboarding, and scheduled upsells (Day 7: Elite upgrade, Automation booster; Day 14: Patient reactivation).
+    *   **Reminder System** - Automated demo reminders (T-24h, T-1h, T-10min) and payment follow-ups (6h, 24h, 48h).
+    *   **PostgreSQL Database** - Drizzle ORM storage for conversations, demo bookings, sales pipeline, payments, onboarding, and upsell tracking.
 *   **Lead Management:** Comprehensive CRUD operations for leads, filtering capabilities, and CSV export.
 *   **Automation Dashboard:** Manages automated lead collection from monitored cities, including duplicate detection and invalid lead cleaning, requiring a Google Maps API key.
 *   **DentalLeadGenius Integration:** A robust sync pipeline with per-lead tracking (pending/synced/failed), auto-sync, manual bulk sync, and diagnostics. Requires `DLG_IMPORT_URL` and `DLG_IMPORT_API_KEY`. The sync pipeline includes retry mechanisms with exponential backoff and comprehensive error capturing.
@@ -45,4 +62,24 @@ The backend is an Express.js application written in TypeScript, providing a REST
 *   **Third-Party Integrations:**
     *   **Google Maps Places API:** For lead import and automation.
     *   **DentalLeadGenius:** For automatic lead synchronization.
-*   **Database Adapter (Configured for future use):** `@neondatabase/serverless`, `drizzle-orm`.
+    *   **OpenAI:** For AI-powered conversation agents (demo booking, sales closing).
+    *   **Google Calendar:** For demo booking and scheduling via OAuth2.
+    *   **Stripe:** For payment processing, subscriptions, and webhooks.
+*   **Database:** `@neondatabase/serverless`, `drizzle-orm` - PostgreSQL for AI agent data (conversations, bookings, payments, onboarding).
+
+## AI Sales Automation API Endpoints
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/ai-agents/stats` | GET | Get AI agent statistics (conversations, bookings, pipeline, payments) |
+| `/api/ai-agents/demo-booking/start` | POST | Start a demo booking conversation |
+| `/api/ai-agents/demo-booking/message` | POST | Process a message in demo conversation |
+| `/api/ai-agents/demo-booking/book` | POST | Book a demo slot |
+| `/api/ai-agents/sales/start` | POST | Start a sales conversation |
+| `/api/ai-agents/sales/message` | POST | Process a message in sales conversation |
+| `/api/ai-agents/payment/create-link` | POST | Create a Stripe payment link |
+| `/api/webhooks/stripe` | POST | Handle Stripe webhook events |
+| `/api/ai-agents/demos/upcoming` | GET | Get upcoming demo bookings |
+| `/api/ai-agents/sales/pipeline` | GET | Get sales pipeline data |
+| `/api/ai-agents/payments/pending` | GET | Get pending payments |
+| `/api/ai-agents/scheduler/start` | POST | Start the AI agent reminder scheduler |

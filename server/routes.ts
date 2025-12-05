@@ -2790,6 +2790,211 @@ export async function registerRoutes(
     }
   });
 
+  // ============================================
+  // AI AGENT ENDPOINTS
+  // ============================================
+
+  // Get AI Agent Stats
+  app.get("/api/ai-agents/stats", async (req, res) => {
+    try {
+      const { aiStorage } = await import("./ai-storage");
+      const stats = await aiStorage.getAIAgentStats();
+      res.json(stats);
+    } catch (error: any) {
+      console.error("Error getting AI agent stats:", error);
+      res.status(500).json({ error: error.message || "Failed to get AI agent stats" });
+    }
+  });
+
+  // Demo Booking Agent - Start Conversation
+  app.post("/api/ai-agents/demo-booking/start", async (req, res) => {
+    try {
+      const { demoBookingAgent } = await import("./ai-agent-service");
+      const { leadId } = req.body;
+      if (!leadId) {
+        return res.status(400).json({ error: "leadId is required" });
+      }
+      const conversation = await demoBookingAgent.startConversation(leadId);
+      res.json(conversation);
+    } catch (error: any) {
+      console.error("Error starting demo booking conversation:", error);
+      res.status(500).json({ error: error.message || "Failed to start conversation" });
+    }
+  });
+
+  // Demo Booking Agent - Process Message
+  app.post("/api/ai-agents/demo-booking/message", async (req, res) => {
+    try {
+      const { demoBookingAgent } = await import("./ai-agent-service");
+      const { conversationId, message } = req.body;
+      if (!conversationId || !message) {
+        return res.status(400).json({ error: "conversationId and message are required" });
+      }
+      const response = await demoBookingAgent.processMessage(conversationId, message);
+      res.json(response);
+    } catch (error: any) {
+      console.error("Error processing demo booking message:", error);
+      res.status(500).json({ error: error.message || "Failed to process message" });
+    }
+  });
+
+  // Demo Booking Agent - Book Demo
+  app.post("/api/ai-agents/demo-booking/book", async (req, res) => {
+    try {
+      const { demoBookingAgent } = await import("./ai-agent-service");
+      const { conversationId, selectedSlot } = req.body;
+      if (!conversationId || !selectedSlot) {
+        return res.status(400).json({ error: "conversationId and selectedSlot are required" });
+      }
+      const booking = await demoBookingAgent.bookDemo(conversationId, selectedSlot);
+      res.json(booking);
+    } catch (error: any) {
+      console.error("Error booking demo:", error);
+      res.status(500).json({ error: error.message || "Failed to book demo" });
+    }
+  });
+
+  // High-Ticket Closer - Start Sales Conversation
+  app.post("/api/ai-agents/sales/start", async (req, res) => {
+    try {
+      const { highTicketCloserAgent } = await import("./ai-agent-service");
+      const { leadId, demoBookingId } = req.body;
+      if (!leadId) {
+        return res.status(400).json({ error: "leadId is required" });
+      }
+      const conversation = await highTicketCloserAgent.startSalesConversation(leadId, demoBookingId);
+      res.json(conversation);
+    } catch (error: any) {
+      console.error("Error starting sales conversation:", error);
+      res.status(500).json({ error: error.message || "Failed to start sales conversation" });
+    }
+  });
+
+  // High-Ticket Closer - Process Message
+  app.post("/api/ai-agents/sales/message", async (req, res) => {
+    try {
+      const { highTicketCloserAgent } = await import("./ai-agent-service");
+      const { conversationId, message } = req.body;
+      if (!conversationId || !message) {
+        return res.status(400).json({ error: "conversationId and message are required" });
+      }
+      const response = await highTicketCloserAgent.processMessage(conversationId, message);
+      res.json(response);
+    } catch (error: any) {
+      console.error("Error processing sales message:", error);
+      res.status(500).json({ error: error.message || "Failed to process message" });
+    }
+  });
+
+  // Revenue Engine - Create Payment Link
+  app.post("/api/ai-agents/payment/create-link", async (req, res) => {
+    try {
+      const { revenueEngineAgent } = await import("./ai-agent-service");
+      const { leadId, plan } = req.body;
+      if (!leadId || !plan) {
+        return res.status(400).json({ error: "leadId and plan are required" });
+      }
+      if (plan !== 'starter' && plan !== 'elite') {
+        return res.status(400).json({ error: "plan must be 'starter' or 'elite'" });
+      }
+      const payment = await revenueEngineAgent.createPaymentLink(leadId, plan);
+      res.json(payment);
+    } catch (error: any) {
+      console.error("Error creating payment link:", error);
+      res.status(500).json({ error: error.message || "Failed to create payment link" });
+    }
+  });
+
+  // Stripe Webhook Handler
+  app.post("/api/webhooks/stripe", async (req, res) => {
+    try {
+      const { revenueEngineAgent } = await import("./ai-agent-service");
+      const event = req.body;
+      
+      // Handle specific events
+      switch (event.type) {
+        case 'checkout.session.completed':
+          const session = event.data.object;
+          if (session.payment_intent && session.customer && session.subscription) {
+            await revenueEngineAgent.handlePaymentSuccess(
+              session.payment_intent,
+              session.customer,
+              session.subscription
+            );
+          }
+          break;
+        case 'payment_intent.succeeded':
+          const paymentIntent = event.data.object;
+          console.log(`[STRIPE] Payment intent succeeded: ${paymentIntent.id}`);
+          break;
+        case 'customer.subscription.created':
+          console.log(`[STRIPE] Subscription created: ${event.data.object.id}`);
+          break;
+        default:
+          console.log(`[STRIPE] Unhandled event type: ${event.type}`);
+      }
+      
+      res.json({ received: true });
+    } catch (error: any) {
+      console.error("Error handling Stripe webhook:", error);
+      res.status(500).json({ error: error.message || "Webhook handler failed" });
+    }
+  });
+
+  // Get Upcoming Demos
+  app.get("/api/ai-agents/demos/upcoming", async (req, res) => {
+    try {
+      const { aiStorage } = await import("./ai-storage");
+      const demos = await aiStorage.getUpcomingDemos();
+      res.json(demos);
+    } catch (error: any) {
+      console.error("Error getting upcoming demos:", error);
+      res.status(500).json({ error: error.message || "Failed to get upcoming demos" });
+    }
+  });
+
+  // Get Sales Pipeline
+  app.get("/api/ai-agents/sales/pipeline", async (req, res) => {
+    try {
+      const { aiStorage } = await import("./ai-storage");
+      const stage = req.query.stage as string | undefined;
+      if (stage) {
+        const sales = await aiStorage.getSalesByStage(stage);
+        res.json(sales);
+      } else {
+        const stats = await aiStorage.getAIAgentStats();
+        res.json(stats.salesPipeline);
+      }
+    } catch (error: any) {
+      console.error("Error getting sales pipeline:", error);
+      res.status(500).json({ error: error.message || "Failed to get sales pipeline" });
+    }
+  });
+
+  // Get Pending Payments
+  app.get("/api/ai-agents/payments/pending", async (req, res) => {
+    try {
+      const { aiStorage } = await import("./ai-storage");
+      const payments = await aiStorage.getPendingPayments();
+      res.json(payments);
+    } catch (error: any) {
+      console.error("Error getting pending payments:", error);
+      res.status(500).json({ error: error.message || "Failed to get pending payments" });
+    }
+  });
+
+  // Start AI Agent Scheduler (manual trigger)
+  app.post("/api/ai-agents/scheduler/start", async (req, res) => {
+    try {
+      const { startAIAgentScheduler } = await import("./ai-agent-service");
+      startAIAgentScheduler();
+      res.json({ message: "AI Agent Scheduler started" });
+    } catch (error: any) {
+      console.error("Error starting AI agent scheduler:", error);
+      res.status(500).json({ error: error.message || "Failed to start scheduler" });
+    }
+  });
+
   return httpServer;
 }
 
