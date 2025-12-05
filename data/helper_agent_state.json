@@ -1,15 +1,15 @@
 {
   "isRunning": false,
   "schedulerActive": true,
-  "currentCityIndex": 25,
+  "currentCityIndex": 40,
   "dailyStats": {
     "date": "2025-12-05",
-    "leadsCollected": 1500,
-    "leadsValidated": 1500,
-    "leadsImported": 163,
-    "duplicatesSkipped": 994,
+    "leadsCollected": 2400,
+    "leadsValidated": 2400,
+    "leadsImported": 501,
+    "duplicatesSkipped": 1556,
     "invalidLeadsRemoved": 0,
-    "citiesProcessed": 25,
+    "citiesProcessed": 40,
     "errorsEncountered": 0,
     "topCities": [
       {
@@ -25,39 +25,41 @@
         "leads": 45
       },
       {
+        "city": "Lincoln, NE",
+        "leads": 44
+      },
+      {
+        "city": "Chandler, AZ",
+        "leads": 41
+      },
+      {
         "city": "New Orleans, LA",
         "leads": 38
+      },
+      {
+        "city": "Cleveland, OH",
+        "leads": 37
+      },
+      {
+        "city": "Des Moines, IA",
+        "leads": 35
       },
       {
         "city": "Las Vegas, NV",
         "leads": 33
       },
       {
-        "city": "Seattle, WA",
-        "leads": 32
-      },
-      {
-        "city": "San Jose, CA",
-        "leads": 30
-      },
-      {
-        "city": "San Diego, CA",
-        "leads": 29
-      },
-      {
-        "city": "Denver, CO",
-        "leads": 27
-      },
-      {
-        "city": "Austin, TX",
-        "leads": 27
+        "city": "Fort Worth, TX",
+        "leads": 33
       }
     ],
-    "geniusImportSuccess": 163,
+    "geniusImportSuccess": 501,
     "geniusImportFailed": 0,
     "startedAt": "2025-12-05T05:45:30.544Z",
-    "lastRunAt": "2025-12-05T06:11:37.422Z"
+    "lastRunAt": "2025-12-05T15:26:17.028Z",
+    "usaCitiesProcessed": null
   },
   "retryQueue": [],
-  "lastDayReset": "2025-12-05"
+  "lastDayReset": "2025-12-05",
+  "discoveredCities": []
 }
