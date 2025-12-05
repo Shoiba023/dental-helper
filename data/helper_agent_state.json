@@ -1,20 +1,24 @@
 {
   "isRunning": false,
   "schedulerActive": true,
-  "currentCityIndex": 80,
+  "currentCityIndex": 85,
   "dailyStats": {
     "date": "2025-12-05",
-    "leadsCollected": 4800,
-    "leadsValidated": 4797,
-    "leadsImported": 1175,
-    "duplicatesSkipped": 3279,
+    "leadsCollected": 5100,
+    "leadsValidated": 5097,
+    "leadsImported": 1286,
+    "duplicatesSkipped": 3468,
     "invalidLeadsRemoved": 3,
-    "citiesProcessed": 80,
+    "citiesProcessed": 85,
     "errorsEncountered": 0,
     "topCities": [
       {
         "city": "Scottsdale, AZ",
         "leads": 49
+      },
+      {
+        "city": "Fort Lauderdale, FL",
+        "leads": 47
       },
       {
         "city": "Atlanta, GA",
@@ -47,18 +51,14 @@
       {
         "city": "Lakewood, CO",
         "leads": 38
-      },
-      {
-        "city": "Sunnyvale, CA",
-        "leads": 38
       }
     ],
-    "geniusImportSuccess": 1175,
+    "geniusImportSuccess": 1286,
     "geniusImportFailed": 0,
     "startedAt": "2025-12-05T05:45:30.544Z",
-    "lastRunAt": "2025-12-05T16:29:14.944Z",
-    "usaCitiesProcessed": 25,
-    "canadaCitiesProcessed": 13
+    "lastRunAt": "2025-12-05T16:38:38.724Z",
+    "usaCitiesProcessed": 28,
+    "canadaCitiesProcessed": 15
   },
   "retryQueue": [],
   "lastDayReset": "2025-12-05",
