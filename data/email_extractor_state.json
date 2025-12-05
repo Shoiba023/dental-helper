@@ -1,11 +1,11 @@
 {
   "isRunning": true,
-  "lastRunAt": "2025-12-04T19:56:13.214Z",
+  "lastRunAt": "2025-12-05T01:44:07.847Z",
   "lastRunProcessed": 0,
   "lastRunEmailsFound": 0,
   "lastRunSynced": 0,
   "lastRunErrors": 0,
-  "totalEmailsExtracted": 248,
+  "totalEmailsExtracted": 249,
   "failedWebsites": {
     "http://www.myfamilydentistirving.com/": {
       "failedAt": "2025-12-04T16:14:42.071Z",

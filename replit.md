@@ -128,6 +128,28 @@ The backend is an Express.js application written in TypeScript, providing a REST
 *   `GET /api/alerts` - List alerts (with filters: resolved, severity, type)
 *   `POST /api/alerts/:alertId/resolve` - Resolve an alert
 
+**Lead Scraper Agent Endpoints:**
+*   `GET /api/lead-scraper/status` - Agent status, daily stats, cities pending
+*   `POST /api/lead-scraper/run` - Manual collection trigger
+*   `POST /api/lead-scraper/scheduler/start` - Start scheduled collection
+*   `POST /api/lead-scraper/scheduler/stop` - Stop scheduled collection
+*   `GET /api/lead-scraper/export` - Export leads for EMAIL SEQUENCE AGENT (JSON/CSV)
+*   `GET /api/lead-scraper/export/download` - Download batch file
+
+### Lead Scraper Agent (December 2024)
+
+**Autonomous Lead Collection System (`server/email-extractor-service.ts`):**
+*   **30-Minute Collection Cycle:** Processes 10 cities every 30 minutes
+*   **Daily Target:** 2,000 leads from 100+ cities in USA and Canada
+*   **122 Monitored Cities:** Major US metros + 25 Canadian cities (Toronto, Montreal, Vancouver, Calgary, etc.)
+*   **Duplicate Detection:** Automatic de-duplication against existing leads
+*   **Export API:** Batch export with strict email validation for EMAIL SEQUENCE AGENT
+
+**Three Autonomous Schedulers:**
+1.  **Genius Email Engine:** Runs every 10 minutes (email campaigns)
+2.  **USA Lead Radar:** Runs every 10 minutes (email extraction + enrichment)
+3.  **Lead Scraper Agent:** Runs every 30 minutes (lead collection from Google Maps)
+
 ### Frontend Pages
 *   `/` - Landing page with A/B headline testing
 *   `/app` - Main lead management application

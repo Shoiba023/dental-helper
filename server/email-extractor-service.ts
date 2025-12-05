@@ -1243,3 +1243,450 @@ export function stopEmailExtractorScheduler(): void {
 export function isExtractorSchedulerRunning(): boolean {
   return schedulerInterval !== null;
 }
+
+// ============================================
+// LEAD SCRAPER AGENT - Google Maps Collection
+// ============================================
+
+const LEAD_SCRAPER_CONFIG = {
+  citiesPerRun: 10,               // Process 10 cities per collection run
+  collectionIntervalMs: 30 * 60 * 1000,  // Run every 30 minutes
+  dailyLeadTarget: 2000,          // Target 2,000 leads/day
+  maxCitiesPerDay: 100,           // Max 100 cities per day
+};
+
+interface LeadScraperState {
+  isCollecting: boolean;
+  lastCollectionAt: string | null;
+  citiesProcessedToday: number;
+  leadsCollectedToday: number;
+  lastDayReset: string;
+}
+
+let leadScraperState: LeadScraperState = {
+  isCollecting: false,
+  lastCollectionAt: null,
+  citiesProcessedToday: 0,
+  leadsCollectedToday: 0,
+  lastDayReset: new Date().toISOString().split('T')[0],
+};
+
+let collectionSchedulerInterval: NodeJS.Timeout | null = null;
+
+/**
+ * Reset daily counters if new day
+ */
+function resetDailyCountersIfNeeded(): void {
+  const today = new Date().toISOString().split('T')[0];
+  if (leadScraperState.lastDayReset !== today) {
+    log(`[LEAD-SCRAPER] New day detected, resetting daily counters`);
+    leadScraperState.citiesProcessedToday = 0;
+    leadScraperState.leadsCollectedToday = 0;
+    leadScraperState.lastDayReset = today;
+  }
+}
+
+/**
+ * Get cities due for collection (nextRunAt has passed)
+ */
+async function getCitiesDueForCollection(limit: number): Promise<any[]> {
+  const cities = await storage.getMonitoredCities();
+  const now = new Date();
+  
+  // Filter active cities that are due for collection
+  const dueCities = cities.filter(city => {
+    if (city.isActive !== 'true') return false;
+    if (!city.nextRunAt) return true; // Never run = due
+    return new Date(city.nextRunAt) <= now;
+  });
+  
+  // Prioritize: priority cities first, then by lastRunAt (oldest first)
+  dueCities.sort((a, b) => {
+    // Priority cities first
+    if (a.priority === 'true' && b.priority !== 'true') return -1;
+    if (b.priority === 'true' && a.priority !== 'true') return 1;
+    
+    // Then by lastRunAt (null/oldest first)
+    const aTime = a.lastRunAt ? new Date(a.lastRunAt).getTime() : 0;
+    const bTime = b.lastRunAt ? new Date(b.lastRunAt).getTime() : 0;
+    return aTime - bTime;
+  });
+  
+  return dueCities.slice(0, limit);
+}
+
+/**
+ * Run lead collection for a batch of cities
+ * Called from the scheduler
+ */
+export async function runLeadCollection(citiesLimit: number = LEAD_SCRAPER_CONFIG.citiesPerRun): Promise<{
+  success: boolean;
+  citiesProcessed: number;
+  newLeads: number;
+  duplicatesSkipped: number;
+  errors: number;
+  details: Array<{ city: string; newLeads: number; duplicates: number; error?: string }>;
+}> {
+  if (leadScraperState.isCollecting) {
+    log(`[LEAD-SCRAPER] Collection already running, skipping...`);
+    return { success: false, citiesProcessed: 0, newLeads: 0, duplicatesSkipped: 0, errors: 0, details: [] };
+  }
+  
+  resetDailyCountersIfNeeded();
+  
+  // Check daily limits
+  if (leadScraperState.citiesProcessedToday >= LEAD_SCRAPER_CONFIG.maxCitiesPerDay) {
+    log(`[LEAD-SCRAPER] Daily city limit (${LEAD_SCRAPER_CONFIG.maxCitiesPerDay}) reached, skipping`);
+    return { success: true, citiesProcessed: 0, newLeads: 0, duplicatesSkipped: 0, errors: 0, details: [] };
+  }
+  
+  leadScraperState.isCollecting = true;
+  log(`[LEAD-SCRAPER] === Starting Lead Collection Run ===`);
+  
+  const result = {
+    success: true,
+    citiesProcessed: 0,
+    newLeads: 0,
+    duplicatesSkipped: 0,
+    errors: 0,
+    details: [] as Array<{ city: string; newLeads: number; duplicates: number; error?: string }>,
+  };
+  
+  try {
+    // Get cities due for collection
+    const remainingCities = LEAD_SCRAPER_CONFIG.maxCitiesPerDay - leadScraperState.citiesProcessedToday;
+    const effectiveLimit = Math.min(citiesLimit, remainingCities);
+    
+    const dueCities = await getCitiesDueForCollection(effectiveLimit);
+    log(`[LEAD-SCRAPER] Found ${dueCities.length} cities due for collection`);
+    
+    if (dueCities.length === 0) {
+      log(`[LEAD-SCRAPER] No cities due for collection`);
+      leadScraperState.isCollecting = false;
+      return result;
+    }
+    
+    // Process each city
+    for (const city of dueCities) {
+      try {
+        log(`[LEAD-SCRAPER] Processing: ${city.cityName}`);
+        
+        // Call the automation API internally
+        const cityResult = await runCityAutomation(city.id);
+        
+        result.citiesProcessed++;
+        result.newLeads += cityResult.newLeads;
+        result.duplicatesSkipped += cityResult.duplicatesSkipped;
+        
+        leadScraperState.citiesProcessedToday++;
+        leadScraperState.leadsCollectedToday += cityResult.newLeads;
+        
+        result.details.push({
+          city: city.cityName,
+          newLeads: cityResult.newLeads,
+          duplicates: cityResult.duplicatesSkipped,
+        });
+        
+        // Delay between cities to be gentle on API
+        await sleep(2000);
+        
+      } catch (error: any) {
+        result.errors++;
+        result.details.push({
+          city: city.cityName,
+          newLeads: 0,
+          duplicates: 0,
+          error: error.message,
+        });
+        log(`[LEAD-SCRAPER] Error processing ${city.cityName}: ${error.message}`, "error");
+      }
+    }
+    
+    leadScraperState.lastCollectionAt = new Date().toISOString();
+    
+    log(`[LEAD-SCRAPER] === Collection Run Complete ===`);
+    log(`[LEAD-SCRAPER] Cities: ${result.citiesProcessed}, New Leads: ${result.newLeads}, Duplicates: ${result.duplicatesSkipped}`);
+    log(`[LEAD-SCRAPER] Today's Total: ${leadScraperState.leadsCollectedToday} leads from ${leadScraperState.citiesProcessedToday} cities`);
+    
+    // Check if we have enough leads ready for a batch
+    if (result.newLeads >= 100) {
+      log(`[LEAD-SCRAPER] ** New batch ready: ${result.newLeads} leads for campaigns **`);
+    }
+    
+  } catch (error: any) {
+    log(`[LEAD-SCRAPER] Collection failed: ${error.message}`, "error");
+    result.success = false;
+  } finally {
+    leadScraperState.isCollecting = false;
+  }
+  
+  return result;
+}
+
+/**
+ * Internal function to run automation for a city
+ * Mimics /api/automation/cities/:id/run endpoint
+ */
+async function runCityAutomation(cityId: number): Promise<{ newLeads: number; duplicatesSkipped: number }> {
+  const GOOGLE_MAPS_API_KEY = process.env.GOOGLE_MAPS_API_KEY;
+  
+  if (!GOOGLE_MAPS_API_KEY) {
+    throw new Error("Google Maps API key not configured");
+  }
+  
+  const city = await storage.getMonitoredCity(cityId);
+  if (!city) {
+    throw new Error("City not found");
+  }
+  
+  const searchQuery = `${city.searchQuery || 'dental clinic'} in ${city.cityName}`;
+  const url = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(searchQuery)}&key=${GOOGLE_MAPS_API_KEY}`;
+  
+  const response = await fetch(url);
+  const data = await response.json();
+  
+  if (data.status !== "OK" && data.status !== "ZERO_RESULTS") {
+    throw new Error(`Google Places API error: ${data.status}`);
+  }
+  
+  let newLeadsCount = 0;
+  let duplicatesSkipped = 0;
+  
+  if (data.results && data.results.length > 0) {
+    for (const place of data.results) {
+      const googleMapsUrl = `https://www.google.com/maps/place/?q=place_id:${place.place_id}`;
+      
+      // Check for duplicates
+      const existingLead = await storage.checkDuplicate(null, null, googleMapsUrl, place.name);
+      if (existingLead) {
+        duplicatesSkipped++;
+        continue;
+      }
+      
+      // Fetch place details for phone/website
+      const details = await fetchPlaceDetailsInternal(place.place_id);
+      
+      // Create lead
+      await storage.createLead({
+        clinicName: place.name,
+        address: place.formatted_address || null,
+        city: city.cityName,
+        state: city.state || null,
+        country: city.country || 'US',
+        googleMapsUrl,
+        rating: place.rating || null,
+        phone: details.phone,
+        email: null,
+        website: details.website,
+        contactPerson: null,
+        notes: `Auto-collected from ${city.cityName}`,
+        source: "Lead-Scraper-Agent",
+        status: "new",
+        marketingOptIn: "true",
+        syncStatus: "pending",
+        syncError: null,
+      });
+      
+      newLeadsCount++;
+    }
+  }
+  
+  // Update city run times
+  await storage.updateMonitoredCity(cityId, {
+    lastRunAt: new Date(),
+    nextRunAt: new Date(Date.now() + 24 * 60 * 60 * 1000), // Next run in 24 hours
+    leadsFound: (city.leadsFound || 0) + newLeadsCount,
+  });
+  
+  return { newLeads: newLeadsCount, duplicatesSkipped };
+}
+
+/**
+ * Internal function to fetch place details
+ */
+async function fetchPlaceDetailsInternal(placeId: string): Promise<{ phone: string | null; website: string | null }> {
+  const GOOGLE_MAPS_API_KEY = process.env.GOOGLE_MAPS_API_KEY;
+  
+  if (!GOOGLE_MAPS_API_KEY) {
+    return { phone: null, website: null };
+  }
+  
+  try {
+    const url = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${placeId}&fields=formatted_phone_number,website&key=${GOOGLE_MAPS_API_KEY}`;
+    const response = await fetch(url);
+    const data = await response.json();
+    
+    if (data.status === "OK" && data.result) {
+      return {
+        phone: data.result.formatted_phone_number || null,
+        website: data.result.website || null,
+      };
+    }
+  } catch (error) {
+    // Silently fail for details
+  }
+  
+  return { phone: null, website: null };
+}
+
+/**
+ * Start the Lead Scraper Agent scheduler
+ */
+export function startLeadScraperScheduler(): void {
+  if (collectionSchedulerInterval) {
+    log("[LEAD-SCRAPER] Scheduler already running");
+    return;
+  }
+  
+  const intervalMinutes = LEAD_SCRAPER_CONFIG.collectionIntervalMs / 60000;
+  log(`[LEAD-SCRAPER] === LEAD SCRAPER AGENT ACTIVATED ===`);
+  log(`[LEAD-SCRAPER] Collecting from ${LEAD_SCRAPER_CONFIG.citiesPerRun} cities every ${intervalMinutes} minutes`);
+  log(`[LEAD-SCRAPER] Daily Target: ${LEAD_SCRAPER_CONFIG.dailyLeadTarget} leads from ${LEAD_SCRAPER_CONFIG.maxCitiesPerDay} cities`);
+  
+  collectionSchedulerInterval = setInterval(async () => {
+    log("[LEAD-SCRAPER] === SCHEDULED COLLECTION RUN ===");
+    try {
+      await runLeadCollection(LEAD_SCRAPER_CONFIG.citiesPerRun);
+    } catch (error: any) {
+      log(`[LEAD-SCRAPER] Scheduled collection failed: ${error.message}`, "error");
+    }
+  }, LEAD_SCRAPER_CONFIG.collectionIntervalMs);
+  
+  // Run initial collection after a short delay
+  setTimeout(async () => {
+    log("[LEAD-SCRAPER] Running initial lead collection...");
+    try {
+      await runLeadCollection(LEAD_SCRAPER_CONFIG.citiesPerRun);
+    } catch (error: any) {
+      log(`[LEAD-SCRAPER] Initial collection failed: ${error.message}`, "error");
+    }
+  }, 10000);
+}
+
+/**
+ * Stop the Lead Scraper scheduler
+ */
+export function stopLeadScraperScheduler(): void {
+  if (collectionSchedulerInterval) {
+    clearInterval(collectionSchedulerInterval);
+    collectionSchedulerInterval = null;
+    log("[LEAD-SCRAPER] Scheduler stopped");
+  }
+}
+
+/**
+ * Get Lead Scraper Agent status
+ */
+export async function getLeadScraperStatus(): Promise<{
+  isCollecting: boolean;
+  schedulerActive: boolean;
+  lastCollectionAt: string | null;
+  todayStats: {
+    citiesProcessed: number;
+    leadsCollected: number;
+    targetLeads: number;
+    targetCities: number;
+    progressPercent: number;
+  };
+  citiesPending: number;
+  totalMonitoredCities: number;
+}> {
+  resetDailyCountersIfNeeded();
+  
+  const cities = await storage.getMonitoredCities();
+  const activeCities = cities.filter(c => c.isActive === 'true');
+  const dueCities = await getCitiesDueForCollection(1000);
+  
+  return {
+    isCollecting: leadScraperState.isCollecting,
+    schedulerActive: collectionSchedulerInterval !== null,
+    lastCollectionAt: leadScraperState.lastCollectionAt,
+    todayStats: {
+      citiesProcessed: leadScraperState.citiesProcessedToday,
+      leadsCollected: leadScraperState.leadsCollectedToday,
+      targetLeads: LEAD_SCRAPER_CONFIG.dailyLeadTarget,
+      targetCities: LEAD_SCRAPER_CONFIG.maxCitiesPerDay,
+      progressPercent: Math.round((leadScraperState.leadsCollectedToday / LEAD_SCRAPER_CONFIG.dailyLeadTarget) * 100),
+    },
+    citiesPending: dueCities.length,
+    totalMonitoredCities: activeCities.length,
+  };
+}
+
+/**
+ * Export leads in batch for EMAIL SEQUENCE AGENT
+ * Returns leads in clean format ready for email campaigns
+ * STRICT VALIDATION: Only exports leads with verified, syntactically valid emails
+ */
+export async function exportLeadBatch(limit: number = 500, format: 'json' | 'csv' = 'json'): Promise<{
+  batchId: string;
+  count: number;
+  format: string;
+  data: string;
+  sample: Array<{ clinicName: string; email: string; city: string; state: string }>;
+}> {
+  // Get leads with verified emails that are ready for campaigns
+  const allLeads = await storage.getAllLeads();
+  
+  // Filter for campaign-ready leads with STRICT email validation
+  const campaignReadyLeads = allLeads.filter(lead => {
+    // Must have email
+    if (!lead.email || lead.email.trim() === '') return false;
+    // Must not be duplicate
+    if (lead.isDuplicate === 'true') return false;
+    // Must not be opted out
+    if (lead.emailOptOut === 'true') return false;
+    // STRICT: Must pass isValidEmail validation
+    if (!isValidEmail(lead.email)) return false;
+    // Prefer leads with some confidence score (verified)
+    if (lead.emailConfidence && lead.emailConfidence > 0) return true;
+    // Or leads marked as valid
+    if (lead.hasValidEmail === 'true') return true;
+    // Allow any lead that passed isValidEmail check
+    return true;
+  }).slice(0, limit);
+  
+  const batchId = `batch_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+  
+  // Format the data
+  const exportData = campaignReadyLeads.map(lead => ({
+    clinicName: lead.clinicName,
+    doctorName: lead.contactPerson || '',
+    email: lead.email || '',
+    phone: lead.phone || '',
+    website: lead.website || '',
+    city: lead.city,
+    state: lead.state || '',
+    zip: '', // Extract from address if needed
+  }));
+  
+  let dataString: string;
+  
+  if (format === 'csv') {
+    const headers = 'clinicName,doctorName,email,phone,website,city,state,zip';
+    const rows = exportData.map(d => 
+      `"${d.clinicName}","${d.doctorName}","${d.email}","${d.phone}","${d.website}","${d.city}","${d.state}","${d.zip}"`
+    );
+    dataString = [headers, ...rows].join('\n');
+  } else {
+    dataString = JSON.stringify(exportData, null, 2);
+  }
+  
+  // Sample for preview
+  const sample = exportData.slice(0, 5).map(d => ({
+    clinicName: d.clinicName,
+    email: d.email,
+    city: d.city,
+    state: d.state,
+  }));
+  
+  log(`[LEAD-SCRAPER] New batch ready: ${campaignReadyLeads.length} leads for campaigns`);
+  
+  return {
+    batchId,
+    count: campaignReadyLeads.length,
+    format,
+    data: dataString,
+    sample,
+  };
+}

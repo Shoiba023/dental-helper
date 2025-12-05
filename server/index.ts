@@ -3,7 +3,7 @@ import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
 import { startEmailScheduler } from "./email-campaign-service";
-import { startEmailExtractorScheduler } from "./email-extractor-service";
+import { startEmailExtractorScheduler, startLeadScraperScheduler } from "./email-extractor-service";
 
 const app = express();
 const httpServer = createServer(app);
@@ -103,6 +103,10 @@ app.use((req, res, next) => {
       // Start USA Lead Radar - enriches US dental clinic leads every 10 minutes
       log("Starting USA Lead Radar - collecting, enriching, and syncing US leads...", "usa-radar");
       startEmailExtractorScheduler();
+      
+      // Start Lead Scraper Agent - collects leads from Google Maps every 30 minutes
+      log("Starting Lead Scraper Agent - collecting dental leads from Google Maps...", "lead-scraper");
+      startLeadScraperScheduler();
     },
   );
 })();

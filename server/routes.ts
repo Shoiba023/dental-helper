@@ -40,6 +40,11 @@ import {
   isExtractorSchedulerRunning,
   runReExtractionCycle,
   getReExtractionStats,
+  runLeadCollection,
+  startLeadScraperScheduler,
+  stopLeadScraperScheduler,
+  getLeadScraperStatus,
+  exportLeadBatch,
 } from "./email-extractor-service";
 
 // Initialize configuration at startup
@@ -1563,6 +1568,130 @@ export async function registerRoutes(
     } catch (error: any) {
       console.error("Error getting USA radar status:", error);
       res.status(500).json({ error: error.message || "Failed to get USA radar status" });
+    }
+  });
+
+  // ============================================
+  // LEAD SCRAPER AGENT Endpoints
+  // ============================================
+
+  // Get Lead Scraper Agent status
+  app.get("/api/lead-scraper/status", async (_req, res) => {
+    try {
+      const status = await getLeadScraperStatus();
+      res.json({
+        timestamp: new Date().toISOString(),
+        agent: "Lead Scraper Agent",
+        role: "Collects dental clinic leads from Google Maps across USA/Canada cities",
+        ...status,
+      });
+    } catch (error: any) {
+      console.error("Error getting lead scraper status:", error);
+      res.status(500).json({ error: error.message || "Failed to get lead scraper status" });
+    }
+  });
+
+  // Run lead collection manually
+  app.post("/api/lead-scraper/run", async (req, res) => {
+    try {
+      const limit = req.body.limit || 10;
+      const result = await runLeadCollection(limit);
+      
+      res.json({
+        timestamp: new Date().toISOString(),
+        message: result.newLeads > 0 
+          ? `New batch ready: ${result.newLeads} leads for campaigns`
+          : `Collection complete: ${result.citiesProcessed} cities processed`,
+        ...result,
+      });
+    } catch (error: any) {
+      console.error("Error running lead collection:", error);
+      res.status(500).json({ error: error.message || "Failed to run lead collection" });
+    }
+  });
+
+  // Start Lead Scraper scheduler
+  app.post("/api/lead-scraper/scheduler/start", async (_req, res) => {
+    try {
+      startLeadScraperScheduler();
+      const status = await getLeadScraperStatus();
+      res.json({
+        timestamp: new Date().toISOString(),
+        success: true,
+        message: "Lead Scraper Agent started - collecting from 10 cities every 30 minutes",
+        ...status,
+      });
+    } catch (error: any) {
+      console.error("Error starting lead scraper scheduler:", error);
+      res.status(500).json({ error: error.message || "Failed to start lead scraper" });
+    }
+  });
+
+  // Stop Lead Scraper scheduler
+  app.post("/api/lead-scraper/scheduler/stop", async (_req, res) => {
+    try {
+      stopLeadScraperScheduler();
+      const status = await getLeadScraperStatus();
+      res.json({
+        timestamp: new Date().toISOString(),
+        success: true,
+        message: "Lead Scraper Agent stopped",
+        ...status,
+      });
+    } catch (error: any) {
+      console.error("Error stopping lead scraper scheduler:", error);
+      res.status(500).json({ error: error.message || "Failed to stop lead scraper" });
+    }
+  });
+
+  // Export leads batch for EMAIL SEQUENCE AGENT
+  app.get("/api/lead-scraper/export", async (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 500;
+      const format = (req.query.format as string) || 'json';
+      
+      if (format !== 'json' && format !== 'csv') {
+        return res.status(400).json({ error: "Format must be 'json' or 'csv'" });
+      }
+      
+      const batch = await exportLeadBatch(limit, format as 'json' | 'csv');
+      
+      res.json({
+        timestamp: new Date().toISOString(),
+        message: `New batch ready: ${batch.count} leads for campaigns`,
+        batchId: batch.batchId,
+        count: batch.count,
+        format: batch.format,
+        sample: batch.sample,
+        downloadReady: true,
+      });
+    } catch (error: any) {
+      console.error("Error exporting leads batch:", error);
+      res.status(500).json({ error: error.message || "Failed to export leads" });
+    }
+  });
+
+  // Download leads batch file
+  app.get("/api/lead-scraper/export/download", async (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 500;
+      const format = (req.query.format as string) || 'json';
+      
+      if (format !== 'json' && format !== 'csv') {
+        return res.status(400).json({ error: "Format must be 'json' or 'csv'" });
+      }
+      
+      const batch = await exportLeadBatch(limit, format as 'json' | 'csv');
+      
+      const filename = `dental_leads_${batch.batchId}.${format}`;
+      const contentType = format === 'csv' ? 'text/csv' : 'application/json';
+      
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+      res.send(batch.data);
+    } catch (error: any) {
+      console.error("Error downloading leads batch:", error);
+      res.status(500).json({ error: error.message || "Failed to download leads" });
     }
   });
 
