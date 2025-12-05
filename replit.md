@@ -150,6 +150,47 @@ The backend is an Express.js application written in TypeScript, providing a REST
 2.  **USA Lead Radar:** Runs every 10 minutes (email extraction + enrichment)
 3.  **Lead Scraper Agent:** Runs every 30 minutes (lead collection from Google Maps)
 
+### Phase-2 Ultra Optimization Mode (December 2024)
+
+**Two-Agent Autonomous System:**
+*   **HELPER Agent:** Collects 2000+ verified dental clinic emails daily from USA/Canada via Google Maps
+*   **GENIUS Agent:** Sends 1666 outbound sales emails daily using a 7-day sales sequence
+
+**Phase-2 Lead Scoring (`server/phase2-scoring.ts`):**
+*   **Multi-Factor Scoring:** Website quality (0-30), years in business (0-20), review metrics (0-25), wealth score (0-15), clinic type bonus (0-10)
+*   **Clinic Type Prioritization:** Multi-location groups (2.0x), implant centers (1.8x), orthodontics (1.7x), cosmetic dentistry (1.6x), pediatric (1.3x)
+*   **A/B/C Tier Classification:** A = 80+, B = 50-79, C = <50
+
+**Lead Temperature Detection (`server/lead-temperature.ts`):**
+*   **Temperature Levels:** Hot (replied/booked), Warm (clicked), Cold (opened), Dead (bounced/unsubscribed)
+*   **Engagement Signals:** Opens, clicks, replies, demo bookings, bounces, unsubscribes
+*   **Smart Priority:** GENIUS prioritizes hot/warm leads in email sequence
+
+**Smart Throttling (`server/smart-throttling.ts`):**
+*   **Reputation Score:** 0-100 scale, dynamically adjusts sending velocity
+*   **Dynamic Batch Sizing:** Starts at 116, max 150 based on reputation
+*   **Auto-Pause:** Triggers on bounce rate >10% or complaint rate >0.5%
+*   **Gradual Recovery:** Increases batch size by 5 per successful cycle
+
+**Daily Performance Reporting (`server/daily-performance.ts`):**
+*   **HELPER Metrics:** Leads collected, validated, duplicates removed, cities processed
+*   **GENIUS Metrics:** Emails sent, opens, clicks, replies, demo bookings, bounce/unsubscribe rates
+*   **7-Day Sequence Stats:** Per-day email breakdown
+*   **Conversion Funnel:** Collected → Validated → Emailed → Opened → Clicked → Replied → Booked
+
+**Phase-2 API Endpoints:**
+*   `GET /api/phase2/lead/:id/score` - Get Phase-2 score for lead
+*   `GET /api/phase2/lead/:id/temperature` - Get lead temperature
+*   `GET /api/phase2/temperature/summary` - Temperature breakdown across all leads
+*   `GET /api/phase2/throttle/status` - Throttle system status
+*   `POST /api/phase2/throttle/reset` - Reset throttle to defaults
+*   `GET /api/phase2/performance/daily` - Daily performance report
+*   `POST /api/tracking/open/:leadId` - Record email open
+*   `POST /api/tracking/click/:leadId` - Record link click
+*   `POST /api/tracking/reply/:leadId` - Record reply
+*   `POST /api/tracking/booking/:leadId` - Record demo booking
+*   `POST /api/tracking/unsubscribe/:leadId` - Record unsubscribe
+
 ### Frontend Pages
 *   `/` - Landing page with A/B headline testing
 *   `/app` - Main lead management application
