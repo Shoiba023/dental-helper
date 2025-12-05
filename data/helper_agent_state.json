@@ -1,15 +1,15 @@
 {
   "isRunning": false,
   "schedulerActive": true,
-  "currentCityIndex": 15,
+  "currentCityIndex": 20,
   "dailyStats": {
     "date": "2025-12-05",
-    "leadsCollected": 900,
-    "leadsValidated": 900,
-    "leadsImported": 0,
-    "duplicatesSkipped": 557,
+    "leadsCollected": 1200,
+    "leadsValidated": 1200,
+    "leadsImported": 73,
+    "duplicatesSkipped": 784,
     "invalidLeadsRemoved": 0,
-    "citiesProcessed": 15,
+    "citiesProcessed": 20,
     "errorsEncountered": 0,
     "topCities": [
       {
@@ -49,14 +49,14 @@
         "leads": 25
       },
       {
-        "city": "San Francisco, CA",
-        "leads": 22
+        "city": "New York, NY",
+        "leads": 25
       }
     ],
-    "geniusImportSuccess": 0,
+    "geniusImportSuccess": 73,
     "geniusImportFailed": 0,
     "startedAt": "2025-12-05T05:45:30.544Z",
-    "lastRunAt": "2025-12-05T05:59:44.165Z"
+    "lastRunAt": "2025-12-05T06:06:02.617Z"
   },
   "retryQueue": [],
   "lastDayReset": "2025-12-05"
