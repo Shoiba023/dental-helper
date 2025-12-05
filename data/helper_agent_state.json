@@ -1,15 +1,15 @@
 {
   "isRunning": false,
   "schedulerActive": true,
-  "currentCityIndex": 100,
+  "currentCityIndex": 110,
   "dailyStats": {
     "date": "2025-12-05",
-    "leadsCollected": 5984,
-    "leadsValidated": 5981,
-    "leadsImported": 1740,
-    "duplicatesSkipped": 3898,
+    "leadsCollected": 6570,
+    "leadsValidated": 6567,
+    "leadsImported": 2023,
+    "duplicatesSkipped": 4201,
     "invalidLeadsRemoved": 3,
-    "citiesProcessed": 100,
+    "citiesProcessed": 110,
     "errorsEncountered": 0,
     "topCities": [
       {
@@ -53,12 +53,12 @@
         "leads": 40
       }
     ],
-    "geniusImportSuccess": 1740,
+    "geniusImportSuccess": 2023,
     "geniusImportFailed": 0,
     "startedAt": "2025-12-05T05:45:30.544Z",
-    "lastRunAt": "2025-12-05T19:14:43.833Z",
-    "usaCitiesProcessed": 37,
-    "canadaCitiesProcessed": 21
+    "lastRunAt": "2025-12-05T19:35:04.423Z",
+    "usaCitiesProcessed": 44,
+    "canadaCitiesProcessed": 24
   },
   "retryQueue": [],
   "lastDayReset": "2025-12-05",

@@ -5,7 +5,7 @@
       "name": "Auto Campaign - 12/4/2025",
       "createdAt": "2025-12-04T07:03:19.295Z",
       "isActive": true,
-      "totalSent": 520,
+      "totalSent": 550,
       "totalFailed": 2
     }
   ],
@@ -5051,9 +5051,309 @@
       "templateType": "day1_proof",
       "sequenceNumber": 2,
       "status": "sent"
+    },
+    {
+      "leadId": 1030,
+      "clinicName": "Wicker Park Dental Group",
+      "email": "info@wickerparkdentalgroup.com",
+      "sentAt": "2025-12-05T19:31:06.057Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 1028,
+      "clinicName": "Bridgeport Family Dental Center",
+      "email": "info@bridgeportfamilydental.com",
+      "sentAt": "2025-12-05T19:31:07.531Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 862,
+      "clinicName": "Roots Dental & Dental Implant Center- Broadway",
+      "email": "info@rootsdental.com",
+      "sentAt": "2025-12-05T19:31:08.583Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 1033,
+      "clinicName": "Fresh Dental",
+      "email": "hellop@ient.tab32.com",
+      "sentAt": "2025-12-05T19:31:09.327Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 869,
+      "clinicName": "Dyer Dental Care",
+      "email": "hello@businessname.com",
+      "sentAt": "2025-12-05T19:31:10.003Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 865,
+      "clinicName": "Turning Leaf Dental",
+      "email": "frontdesk@turningleafdental.com",
+      "sentAt": "2025-12-05T19:31:10.657Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 863,
+      "clinicName": "Boston Dental - Seaport",
+      "email": "code.cre@ejs.com",
+      "sentAt": "2025-12-05T19:31:11.272Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 854,
+      "clinicName": "WOW Dental",
+      "email": "info@wowdentalmi.com",
+      "sentAt": "2025-12-05T19:31:11.948Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 871,
+      "clinicName": "El Paso Dentist",
+      "email": "hello@businessname.com",
+      "sentAt": "2025-12-05T19:31:12.608Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 860,
+      "clinicName": "Dr Azimi DDS",
+      "email": "info@drazimi.com",
+      "sentAt": "2025-12-05T19:31:13.244Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 852,
+      "clinicName": "Confident Smiles",
+      "email": "hieuvoquang87@gmail.com",
+      "sentAt": "2025-12-05T19:41:04.708Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 846,
+      "clinicName": "Listiyo Family Dental",
+      "email": "itemd@aobject.name",
+      "sentAt": "2025-12-05T19:41:05.421Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 835,
+      "clinicName": "California Dental Group of North Anaheim",
+      "email": "dentalmattar@gmail.com",
+      "sentAt": "2025-12-05T19:41:06.103Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 830,
+      "clinicName": "Signature Smiles Dental",
+      "email": "info.signaturesmiles102@gmail.com",
+      "sentAt": "2025-12-05T19:41:06.772Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 746,
+      "clinicName": "City Dental Centers - Santa Ana",
+      "email": "www.us@oday.com",
+      "sentAt": "2025-12-05T19:41:07.446Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 732,
+      "clinicName": "Dental Experts of Riverside",
+      "email": "st@ic1.squarespace.com",
+      "sentAt": "2025-12-05T19:41:08.105Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 729,
+      "clinicName": "University Dental Clinic",
+      "email": "support@masclientes.com",
+      "sentAt": "2025-12-05T19:41:08.787Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 726,
+      "clinicName": "Riverside Tooth Co.",
+      "email": "info@riversidetoothco.com",
+      "sentAt": "2025-12-05T19:41:09.515Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 843,
+      "clinicName": "Downtown Oakland Dental",
+      "email": "info@dtoakdental.com",
+      "sentAt": "2025-12-05T19:41:10.185Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 834,
+      "clinicName": "Beach Dental Care Anaheim",
+      "email": "st@counter.com",
+      "sentAt": "2025-12-05T19:41:10.925Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 832,
+      "clinicName": "Donna Peterson DDS",
+      "email": "webreporting@gargle.com",
+      "sentAt": "2025-12-05T19:41:11.625Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 716,
+      "clinicName": "Dental Care of Riverside",
+      "email": "info.drsheth@gmail.com",
+      "sentAt": "2025-12-05T19:41:12.297Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 715,
+      "clinicName": "Martin Dentistry",
+      "email": "ch@.gocloudgain.com",
+      "sentAt": "2025-12-05T19:41:12.967Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 847,
+      "clinicName": "My Family Dentist",
+      "email": "mallakdds@gmail.com",
+      "sentAt": "2025-12-05T19:41:13.679Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 725,
+      "clinicName": "Sierraview Dental Care",
+      "email": "info@dentalviews.com",
+      "sentAt": "2025-12-05T19:41:14.374Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 720,
+      "clinicName": "Riverside Dental Care",
+      "email": "info@fontanadentalcareca.com",
+      "sentAt": "2025-12-05T19:41:15.080Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 1034,
+      "clinicName": "Sheldon M. Chumir Health Centre",
+      "email": "feedback@myhealth.alberta.ca",
+      "sentAt": "2025-12-05T19:41:15.745Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 837,
+      "clinicName": "My Kids Happy Teeth",
+      "email": "office@mykidshappyteeth.com",
+      "sentAt": "2025-12-05T19:41:16.384Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 731,
+      "clinicName": "Dentist Near Me Riverside",
+      "email": "dentistnearme951@gmail.com",
+      "sentAt": "2025-12-05T19:41:17.056Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 727,
+      "clinicName": "Hashimi Dental",
+      "email": "support@schedulista.com",
+      "sentAt": "2025-12-05T19:41:17.739Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
     }
   ],
-  "lastRunAt": "2025-12-05T19:17:12.058Z",
-  "nextRunAt": "2025-12-05T19:27:35.014Z",
+  "lastRunAt": "2025-12-05T19:41:04.387Z",
+  "nextRunAt": "2025-12-05T19:51:18.396Z",
   "isRunning": false
 }
