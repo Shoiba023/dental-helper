@@ -1,15 +1,15 @@
 {
   "isRunning": false,
   "schedulerActive": true,
-  "currentCityIndex": 55,
+  "currentCityIndex": 60,
   "dailyStats": {
     "date": "2025-12-05",
-    "leadsCollected": 3300,
-    "leadsValidated": 3299,
-    "leadsImported": 767,
-    "duplicatesSkipped": 2189,
+    "leadsCollected": 3600,
+    "leadsValidated": 3599,
+    "leadsImported": 894,
+    "duplicatesSkipped": 2362,
     "invalidLeadsRemoved": 1,
-    "citiesProcessed": 55,
+    "citiesProcessed": 60,
     "errorsEncountered": 0,
     "topCities": [
       {
@@ -49,16 +49,16 @@
         "leads": 37
       },
       {
-        "city": "Des Moines, IA",
-        "leads": 35
+        "city": "Salt Lake City, UT",
+        "leads": 36
       }
     ],
-    "geniusImportSuccess": 767,
+    "geniusImportSuccess": 894,
     "geniusImportFailed": 0,
     "startedAt": "2025-12-05T05:45:30.544Z",
-    "lastRunAt": "2025-12-05T15:50:12.545Z",
-    "usaCitiesProcessed": 8,
-    "canadaCitiesProcessed": 5
+    "lastRunAt": "2025-12-05T15:56:04.810Z",
+    "usaCitiesProcessed": 11,
+    "canadaCitiesProcessed": 7
   },
   "retryQueue": [],
   "lastDayReset": "2025-12-05",
