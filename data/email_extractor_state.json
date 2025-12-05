@@ -1,11 +1,11 @@
 {
   "isRunning": true,
-  "lastRunAt": "2025-12-05T19:31:09.459Z",
-  "lastRunProcessed": 0,
-  "lastRunEmailsFound": 0,
-  "lastRunSynced": 0,
+  "lastRunAt": "2025-12-05T22:09:20.473Z",
+  "lastRunProcessed": 15,
+  "lastRunEmailsFound": 5,
+  "lastRunSynced": 5,
   "lastRunErrors": 0,
-  "totalEmailsExtracted": 250,
+  "totalEmailsExtracted": 269,
   "failedWebsites": {
     "http://www.myfamilydentistirving.com/": {
       "failedAt": "2025-12-04T16:14:42.071Z",
@@ -92,7 +92,59 @@
       "reason": "No email found"
     },
     "https://dentistoflubbock.com/": {
-      "failedAt": "2025-12-05T19:41:23.064Z",
+      "failedAt": "2025-12-05T22:05:32.635Z",
+      "reason": "No email found"
+    },
+    "https://www.dentistsofwesthenderson.com/?sc_cid=GBP%3AO%3AGP%3A63%3AOrganic_Search%3AGeneral%3Ana&_vsrefdom=organic_gbp&y_source=1_MzI0NTk4ODItNzE1LWxvY2F0aW9uLndlYnNpdGU%3D": {
+      "failedAt": "2025-12-05T22:05:58.322Z",
+      "reason": "No email found"
+    },
+    "http://creek75.com/": {
+      "failedAt": "2025-12-05T22:06:12.328Z",
+      "reason": "No email found"
+    },
+    "https://www.thedentalofficeofchandler.com/?sc_cid=GBP%3AO%3AGP%3A1167%3AOrganic_Search%3AGeneral%3Ana&_vsrefdom=organic_gbp&y_source=1_MTA1NjIwNDE0OC03MTUtbG9jYXRpb24ud2Vic2l0ZQ%3D%3D": {
+      "failedAt": "2025-12-05T22:06:31.778Z",
+      "reason": "No email found"
+    },
+    "https://toledodentcare.com/": {
+      "failedAt": "2025-12-05T22:06:42.143Z",
+      "reason": "No email found"
+    },
+    "http://dentaldepotdds.com/": {
+      "failedAt": "2025-12-05T22:06:56.039Z",
+      "reason": "No email found"
+    },
+    "https://www.grimesdentistry.com/": {
+      "failedAt": "2025-12-05T19:53:14.938Z",
+      "reason": "No email found"
+    },
+    "https://www.dentistsofhenderson.com/?sc_cid=GBP%3AO%3AGP%3A1092%3AOrganic_Search%3AGeneral%3Ana&_vsrefdom=organic_gbp&y_source=1_NjAxOTU2ODItNzE1LWxvY2F0aW9uLndlYnNpdGU%3D": {
+      "failedAt": "2025-12-05T19:53:42.048Z",
+      "reason": "No email found"
+    },
+    "http://sunstonedental.com/?utm_source=gbp&utm_medium=organic&utm_campaign=yext_listing": {
+      "failedAt": "2025-12-05T19:54:52.217Z",
+      "reason": "No email found"
+    },
+    "http://www.gvdentalcare.com/": {
+      "failedAt": "2025-12-05T22:07:20.001Z",
+      "reason": "No email found"
+    },
+    "https://chandler-cosmeticdentist.com/?utm_source=google&utm_medium=social&utm_campaign=Chandler+Dental+Home&utm_term=Chandler+Dentist": {
+      "failedAt": "2025-12-05T22:08:02.570Z",
+      "reason": "No email found"
+    },
+    "https://www.lexingtondental.com/?utm_source=gmb&utm_medium=organic": {
+      "failedAt": "2025-12-05T22:08:57.429Z",
+      "reason": "No email found"
+    },
+    "http://unbridleddentalcare.com/?utm_source=gbp&utm_medium=organic&utm_campaign=yext_listing": {
+      "failedAt": "2025-12-05T22:09:18.471Z",
+      "reason": "No email found"
+    },
+    "https://familydentalofspokanevalley.com/?utm_source=google&utm_medium=local&utm_campaign=gmb": {
+      "failedAt": "2025-12-05T23:05:55.925Z",
       "reason": "No email found"
     }
   }

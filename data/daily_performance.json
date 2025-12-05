@@ -12,22 +12,22 @@
         "targetProgress": 100
       },
       "genius": {
-        "emailsSent": 178,
+        "emailsSent": 228,
         "emailsOpened": 0,
         "emailsClicked": 0,
         "emailsReplied": 0,
         "demosBooked": 0,
         "bounced": 0,
         "unsubscribed": 0,
-        "targetProgress": 10.684273709483794,
+        "targetProgress": 13.685474189675869,
         "openRate": 0,
         "clickRate": 0,
         "replyRate": 0,
         "bookingRate": 0
       },
       "sequenceStats": {
-        "day0Sent": 1,
-        "day1Sent": 177,
+        "day0Sent": 6,
+        "day1Sent": 222,
         "day2Sent": 0,
         "day3Sent": 0,
         "day4Sent": 0,
@@ -43,14 +43,14 @@
       "funnel": {
         "collected": 6570,
         "validated": 2369,
-        "emailed": 178,
+        "emailed": 228,
         "opened": 0,
         "clicked": 0,
         "replied": 0,
         "booked": 0
       },
-      "updatedAt": "2025-12-05T19:41:18.396Z"
+      "updatedAt": "2025-12-05T23:05:37.913Z"
     }
   },
-  "lastUpdated": "2025-12-05T19:41:18.396Z"
+  "lastUpdated": "2025-12-05T23:05:37.913Z"
 }

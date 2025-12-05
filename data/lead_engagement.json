@@ -5549,6 +5549,306 @@
         "unsubscribed": false
       },
       "updatedAt": "2025-12-05T16:16:46.405Z"
+    },
+    "4708": {
+      "leadId": 4708,
+      "temperature": "cold",
+      "score": 0,
+      "lastActivity": null,
+      "signals": {
+        "opened": 0,
+        "clicked": 0,
+        "replied": false,
+        "booked": false,
+        "bounced": false,
+        "unsubscribed": false
+      },
+      "updatedAt": "2025-12-05T19:51:04.448Z"
+    },
+    "4710": {
+      "leadId": 4710,
+      "temperature": "cold",
+      "score": 0,
+      "lastActivity": null,
+      "signals": {
+        "opened": 0,
+        "clicked": 0,
+        "replied": false,
+        "booked": false,
+        "bounced": false,
+        "unsubscribed": false
+      },
+      "updatedAt": "2025-12-05T22:05:09.159Z"
+    },
+    "4712": {
+      "leadId": 4712,
+      "temperature": "cold",
+      "score": 0,
+      "lastActivity": null,
+      "signals": {
+        "opened": 0,
+        "clicked": 0,
+        "replied": false,
+        "booked": false,
+        "bounced": false,
+        "unsubscribed": false
+      },
+      "updatedAt": "2025-12-05T22:05:09.157Z"
+    },
+    "4715": {
+      "leadId": 4715,
+      "temperature": "cold",
+      "score": 0,
+      "lastActivity": null,
+      "signals": {
+        "opened": 0,
+        "clicked": 0,
+        "replied": false,
+        "booked": false,
+        "bounced": false,
+        "unsubscribed": false
+      },
+      "updatedAt": "2025-12-05T19:51:04.443Z"
+    },
+    "4717": {
+      "leadId": 4717,
+      "temperature": "cold",
+      "score": 0,
+      "lastActivity": null,
+      "signals": {
+        "opened": 0,
+        "clicked": 0,
+        "replied": false,
+        "booked": false,
+        "bounced": false,
+        "unsubscribed": false
+      },
+      "updatedAt": "2025-12-05T22:05:09.154Z"
+    },
+    "4720": {
+      "leadId": 4720,
+      "temperature": "cold",
+      "score": 0,
+      "lastActivity": null,
+      "signals": {
+        "opened": 0,
+        "clicked": 0,
+        "replied": false,
+        "booked": false,
+        "bounced": false,
+        "unsubscribed": false
+      },
+      "updatedAt": "2025-12-05T22:05:09.152Z"
+    },
+    "4721": {
+      "leadId": 4721,
+      "temperature": "cold",
+      "score": 0,
+      "lastActivity": null,
+      "signals": {
+        "opened": 0,
+        "clicked": 0,
+        "replied": false,
+        "booked": false,
+        "bounced": false,
+        "unsubscribed": false
+      },
+      "updatedAt": "2025-12-05T22:05:09.150Z"
+    },
+    "4722": {
+      "leadId": 4722,
+      "temperature": "cold",
+      "score": 0,
+      "lastActivity": null,
+      "signals": {
+        "opened": 0,
+        "clicked": 0,
+        "replied": false,
+        "booked": false,
+        "bounced": false,
+        "unsubscribed": false
+      },
+      "updatedAt": "2025-12-05T22:05:09.147Z"
+    },
+    "4726": {
+      "leadId": 4726,
+      "temperature": "cold",
+      "score": 0,
+      "lastActivity": null,
+      "signals": {
+        "opened": 0,
+        "clicked": 0,
+        "replied": false,
+        "booked": false,
+        "bounced": false,
+        "unsubscribed": false
+      },
+      "updatedAt": "2025-12-05T22:15:09.178Z"
+    },
+    "4728": {
+      "leadId": 4728,
+      "temperature": "cold",
+      "score": 0,
+      "lastActivity": null,
+      "signals": {
+        "opened": 0,
+        "clicked": 0,
+        "replied": false,
+        "booked": false,
+        "bounced": false,
+        "unsubscribed": false
+      },
+      "updatedAt": "2025-12-05T19:51:04.437Z"
+    },
+    "4731": {
+      "leadId": 4731,
+      "temperature": "cold",
+      "score": 0,
+      "lastActivity": null,
+      "signals": {
+        "opened": 0,
+        "clicked": 0,
+        "replied": false,
+        "booked": false,
+        "bounced": false,
+        "unsubscribed": false
+      },
+      "updatedAt": "2025-12-05T22:15:09.173Z"
+    },
+    "4736": {
+      "leadId": 4736,
+      "temperature": "cold",
+      "score": 0,
+      "lastActivity": null,
+      "signals": {
+        "opened": 0,
+        "clicked": 0,
+        "replied": false,
+        "booked": false,
+        "bounced": false,
+        "unsubscribed": false
+      },
+      "updatedAt": "2025-12-05T22:15:09.169Z"
+    },
+    "4740": {
+      "leadId": 4740,
+      "temperature": "cold",
+      "score": 0,
+      "lastActivity": null,
+      "signals": {
+        "opened": 0,
+        "clicked": 0,
+        "replied": false,
+        "booked": false,
+        "bounced": false,
+        "unsubscribed": false
+      },
+      "updatedAt": "2025-12-05T22:15:09.163Z"
+    },
+    "4741": {
+      "leadId": 4741,
+      "temperature": "cold",
+      "score": 0,
+      "lastActivity": null,
+      "signals": {
+        "opened": 0,
+        "clicked": 0,
+        "replied": false,
+        "booked": false,
+        "bounced": false,
+        "unsubscribed": false
+      },
+      "updatedAt": "2025-12-05T22:15:09.160Z"
+    },
+    "4748": {
+      "leadId": 4748,
+      "temperature": "cold",
+      "score": 0,
+      "lastActivity": null,
+      "signals": {
+        "opened": 0,
+        "clicked": 0,
+        "replied": false,
+        "booked": false,
+        "bounced": false,
+        "unsubscribed": false
+      },
+      "updatedAt": "2025-12-05T19:51:04.432Z"
+    },
+    "4760": {
+      "leadId": 4760,
+      "temperature": "cold",
+      "score": 0,
+      "lastActivity": null,
+      "signals": {
+        "opened": 0,
+        "clicked": 0,
+        "replied": false,
+        "booked": false,
+        "bounced": false,
+        "unsubscribed": false
+      },
+      "updatedAt": "2025-12-05T19:51:04.429Z"
+    },
+    "4773": {
+      "leadId": 4773,
+      "temperature": "cold",
+      "score": 0,
+      "lastActivity": null,
+      "signals": {
+        "opened": 0,
+        "clicked": 0,
+        "replied": false,
+        "booked": false,
+        "bounced": false,
+        "unsubscribed": false
+      },
+      "updatedAt": "2025-12-05T19:51:04.424Z"
+    },
+    "4777": {
+      "leadId": 4777,
+      "temperature": "cold",
+      "score": 0,
+      "lastActivity": null,
+      "signals": {
+        "opened": 0,
+        "clicked": 0,
+        "replied": false,
+        "booked": false,
+        "bounced": false,
+        "unsubscribed": false
+      },
+      "updatedAt": "2025-12-05T19:51:04.420Z"
+    },
+    "4796": {
+      "leadId": 4796,
+      "temperature": "cold",
+      "score": 0,
+      "lastActivity": null,
+      "signals": {
+        "opened": 0,
+        "clicked": 0,
+        "replied": false,
+        "booked": false,
+        "bounced": false,
+        "unsubscribed": false
+      },
+      "updatedAt": "2025-12-05T19:51:04.414Z"
+    },
+    "4817": {
+      "leadId": 4817,
+      "temperature": "cold",
+      "score": 0,
+      "lastActivity": null,
+      "signals": {
+        "opened": 0,
+        "clicked": 0,
+        "replied": false,
+        "booked": false,
+        "bounced": false,
+        "unsubscribed": false
+      },
+      "updatedAt": "2025-12-05T19:51:04.408Z"
     }
   },
   "lastUpdated": "2025-12-05T04:11:15.043Z"
