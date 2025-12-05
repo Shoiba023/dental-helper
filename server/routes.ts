@@ -1754,7 +1754,8 @@ export async function registerRoutes(
       
       for (const lead of leads) {
         try {
-          if (!lead.clinicName || !lead.email) {
+          if (!lead.clinicName) {
+            console.log(`[GENIUS-IMPORT] Skipping lead without clinicName`);
             errors++;
             continue;
           }
@@ -1762,7 +1763,7 @@ export async function registerRoutes(
           const existingLeads = await storage.getAllLeads();
           const isDuplicate = existingLeads.some(
             (existing) => 
-              existing.email?.toLowerCase() === lead.email.toLowerCase() ||
+              (lead.email && existing.email?.toLowerCase() === lead.email.toLowerCase()) ||
               (existing.clinicName?.toLowerCase() === lead.clinicName.toLowerCase() &&
                existing.city?.toLowerCase() === (lead.city || '').toLowerCase())
           );
@@ -1774,15 +1775,17 @@ export async function registerRoutes(
           
           const newLead = await storage.createLead({
             clinicName: lead.clinicName,
-            email: lead.email,
+            email: lead.email || null,
             phone: lead.phone || null,
             city: lead.city || null,
             state: lead.state || null,
             website: lead.website || null,
             country: lead.country || 'USA',
+            googleMapsUrl: lead.googleMapsUrl || `https://maps.google.com/?q=${encodeURIComponent(lead.clinicName + ' ' + (lead.city || ''))}`,
             source: source || 'helper-import',
-            syncStatus: 'pending',
-            emailStatus: 'ready',
+            status: 'new',
+            syncStatus: lead.email ? 'pending' : 'needs_email',
+            hasValidEmail: lead.email ? 'true' : 'false',
           });
           
           imported++;

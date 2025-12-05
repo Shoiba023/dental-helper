@@ -608,6 +608,7 @@ async function sendToGenius(leads: CollectedLead[]): Promise<{
         state: lead.state,
         website: lead.website,
         country: lead.country,
+        googleMapsUrl: `https://www.google.com/maps/place/?q=place_id:${lead.googlePlaceId}`,
       })),
     };
     
@@ -748,7 +749,7 @@ export async function runHelperCollectionCycle(): Promise<{
             continue;
           }
           
-          // Store in local database first
+          // Store in local database (GENIUS reads from same DB)
           await storage.createLead({
             clinicName: lead.clinicName,
             email: lead.email,
@@ -762,9 +763,14 @@ export async function runHelperCollectionCycle(): Promise<{
             googleMapsUrl: `https://www.google.com/maps/place/?q=place_id:${lead.googlePlaceId}`,
             source: "HELPER-Agent",
             status: "new",
-            syncStatus: "pending",
+            syncStatus: lead.email ? "pending" : "needs_email",
             hasValidEmail: lead.email ? "true" : "false",
           });
+          
+          // Count as imported since GENIUS reads from same DB
+          helperState.dailyStats.leadsImported++;
+          helperState.dailyStats.geniusImportSuccess++;
+          result.leadsImported++;
           
           allCollectedLeads.push(lead);
           cityNewLeads++;
@@ -787,19 +793,10 @@ export async function runHelperCollectionCycle(): Promise<{
       }
     }
     
-    // Send collected leads to GENIUS
+    // Note: Leads are stored directly in shared DB (GENIUS reads from same DB)
+    // No need to send to GENIUS import API since we're in the same app
     if (allCollectedLeads.length > 0) {
-      log(`Sending ${allCollectedLeads.length} leads to GENIUS...`);
-      
-      const geniusResult = await sendToGenius(allCollectedLeads);
-      
-      if (geniusResult.success) {
-        result.leadsImported = geniusResult.imported;
-        helperState.dailyStats.leadsImported += geniusResult.imported;
-        helperState.dailyStats.geniusImportSuccess += geniusResult.imported;
-      } else {
-        helperState.dailyStats.geniusImportFailed += geniusResult.failed;
-      }
+      log(`${allCollectedLeads.length} leads now available for GENIUS email campaigns`);
     }
     
     // Update top cities

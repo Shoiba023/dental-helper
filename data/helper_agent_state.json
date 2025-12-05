@@ -1,0 +1,63 @@
+{
+  "isRunning": false,
+  "schedulerActive": true,
+  "currentCityIndex": 15,
+  "dailyStats": {
+    "date": "2025-12-05",
+    "leadsCollected": 900,
+    "leadsValidated": 900,
+    "leadsImported": 0,
+    "duplicatesSkipped": 557,
+    "invalidLeadsRemoved": 0,
+    "citiesProcessed": 15,
+    "errorsEncountered": 0,
+    "topCities": [
+      {
+        "city": "Scottsdale, AZ",
+        "leads": 49
+      },
+      {
+        "city": "Atlanta, GA",
+        "leads": 45
+      },
+      {
+        "city": "Las Vegas, NV",
+        "leads": 33
+      },
+      {
+        "city": "Seattle, WA",
+        "leads": 32
+      },
+      {
+        "city": "San Jose, CA",
+        "leads": 30
+      },
+      {
+        "city": "San Diego, CA",
+        "leads": 29
+      },
+      {
+        "city": "Denver, CO",
+        "leads": 27
+      },
+      {
+        "city": "Austin, TX",
+        "leads": 27
+      },
+      {
+        "city": "Phoenix, AZ",
+        "leads": 25
+      },
+      {
+        "city": "San Francisco, CA",
+        "leads": 22
+      }
+    ],
+    "geniusImportSuccess": 0,
+    "geniusImportFailed": 0,
+    "startedAt": "2025-12-05T05:45:30.544Z",
+    "lastRunAt": "2025-12-05T05:59:44.165Z"
+  },
+  "retryQueue": [],
+  "lastDayReset": "2025-12-05"
+}
