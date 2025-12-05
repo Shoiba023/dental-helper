@@ -107188,7 +107188,7 @@
     "duplicateOf": null,
     "websiteConfidence": 0,
     "websiteDiscoveredUrl": null,
-    "emailRetryCount": 1,
+    "emailRetryCount": 2,
     "websiteRetryCount": 0,
     "syncRetryCount": 0,
     "lastEmailRetryAt": null,

@@ -1,11 +1,11 @@
 {
   "isRunning": true,
-  "lastRunAt": "2025-12-05T03:24:52.048Z",
-  "lastRunProcessed": 1,
-  "lastRunEmailsFound": 0,
-  "lastRunSynced": 0,
+  "lastRunAt": "2025-12-05T03:26:23.966Z",
+  "lastRunProcessed": 2,
+  "lastRunEmailsFound": 1,
+  "lastRunSynced": 1,
   "lastRunErrors": 0,
-  "totalEmailsExtracted": 249,
+  "totalEmailsExtracted": 250,
   "failedWebsites": {
     "http://www.myfamilydentistirving.com/": {
       "failedAt": "2025-12-04T16:14:42.071Z",
@@ -88,7 +88,7 @@
       "reason": "HTTP 403"
     },
     "http://www.angelscare-dental.com/": {
-      "failedAt": "2025-12-05T03:24:50.047Z",
+      "failedAt": "2025-12-05T03:26:21.947Z",
       "reason": "No email found"
     }
   }
