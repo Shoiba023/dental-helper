@@ -5,7 +5,7 @@
       "name": "Auto Campaign - 12/4/2025",
       "createdAt": "2025-12-04T07:03:19.295Z",
       "isActive": true,
-      "totalSent": 489,
+      "totalSent": 520,
       "totalFailed": 2
     }
   ],
@@ -4741,9 +4741,319 @@
       "templateType": "day1_proof",
       "sequenceNumber": 2,
       "status": "sent"
+    },
+    {
+      "leadId": 818,
+      "clinicName": "Perfect Smiles California",
+      "email": "perfectsmilescalifornia@gmail.com",
+      "sentAt": "2025-12-05T19:17:12.451Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 809,
+      "clinicName": "Fremont Family Smiles",
+      "email": "fremontfamilysmiles@gmail.com",
+      "sentAt": "2025-12-05T19:17:13.187Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 800,
+      "clinicName": "McAllister Orthodontics - Fremont",
+      "email": "mymail@mailservice.com",
+      "sentAt": "2025-12-05T19:17:13.935Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 787,
+      "clinicName": "Alta Dental Group - Chula Vista",
+      "email": "info@altadentalgroup.com",
+      "sentAt": "2025-12-05T19:17:14.577Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 760,
+      "clinicName": "Irvine Smiles Dental",
+      "email": "info@irvinesmilesdental.com",
+      "sentAt": "2025-12-05T19:17:15.230Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 757,
+      "clinicName": "Irvine Smile Dentistry",
+      "email": "info@irvinesmiledentistry.com",
+      "sentAt": "2025-12-05T19:17:15.900Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 755,
+      "clinicName": "Irvine Dental Center",
+      "email": "irvinedentalcenterinc@gmail.com",
+      "sentAt": "2025-12-05T19:17:16.533Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 753,
+      "clinicName": "Serene Dental Center",
+      "email": "office@serenedentalcenter.com",
+      "sentAt": "2025-12-05T19:17:17.174Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 762,
+      "clinicName": "Blue Brush Dental",
+      "email": "bluebrushdental@gmail.com",
+      "sentAt": "2025-12-05T19:17:17.863Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 785,
+      "clinicName": "Real Dental Care",
+      "email": "realdentalcare@hotmail.com",
+      "sentAt": "2025-12-05T19:17:18.518Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 764,
+      "clinicName": "Dr. Le Dental Office",
+      "email": "info@drledentaloffice.com",
+      "sentAt": "2025-12-05T19:17:19.220Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 763,
+      "clinicName": "Guru Dentistry -Irvine CA",
+      "email": "drvaniliadds@gmail.com",
+      "sentAt": "2025-12-05T19:17:19.867Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 758,
+      "clinicName": "Irvine Modern Dentistry",
+      "email": "st@ic1.squarespace.com",
+      "sentAt": "2025-12-05T19:17:20.576Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 756,
+      "clinicName": "Sand Canyon Dental",
+      "email": "sandcanyondental16100@gmail.com",
+      "sentAt": "2025-12-05T19:17:21.254Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 751,
+      "clinicName": "Aava Dental - Top Dentist in Santa Ana",
+      "email": "info@aavadental.com",
+      "sentAt": "2025-12-05T19:17:21.893Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 748,
+      "clinicName": "IVY DENTAL",
+      "email": "st@ic1.squarespace.com",
+      "sentAt": "2025-12-05T19:17:24.537Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 1092,
+      "clinicName": "Fontana Dental Care - Young Kwun Kim, DDS",
+      "email": "info@fontanadentalcareca.com",
+      "sentAt": "2025-12-05T19:17:25.146Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 1075,
+      "clinicName": "Moreno Valley Dental Care",
+      "email": "th@persists.please",
+      "sentAt": "2025-12-05T19:17:25.864Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 1066,
+      "clinicName": "Modesto Lux Dental",
+      "email": "smile@modestoluxdental.com",
+      "sentAt": "2025-12-05T19:17:26.502Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 822,
+      "clinicName": "Irvine Spectrum Dental",
+      "email": "irvinespectrumdental@gmail.com",
+      "sentAt": "2025-12-05T19:17:27.182Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 816,
+      "clinicName": "StarBrite Dental",
+      "email": "officemanager@eastbaydentist.com",
+      "sentAt": "2025-12-05T19:17:27.811Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 782,
+      "clinicName": "Chula Vista Dentistry",
+      "email": "info@chulavistapediatricdentistry.com",
+      "sentAt": "2025-12-05T19:17:28.521Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 1128,
+      "clinicName": "Comprehensive Community Health Centers - CCHC Glendale",
+      "email": "__g@racker.apply",
+      "sentAt": "2025-12-05T19:17:29.191Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 1065,
+      "clinicName": "Modesto Dental Studio",
+      "email": "info@dentalstudioca.com",
+      "sentAt": "2025-12-05T19:17:29.859Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 1133,
+      "clinicName": "Twenty First Century Dental - Yonkers Location",
+      "email": "fonts.gst@ic.com",
+      "sentAt": "2025-12-05T19:17:30.499Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 1119,
+      "clinicName": "Glendale Dental Arts",
+      "email": "glendaledentalarts@yahoo.com",
+      "sentAt": "2025-12-05T19:17:31.131Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 1105,
+      "clinicName": "Dental World",
+      "email": "dentalworld11@gmail.com",
+      "sentAt": "2025-12-05T19:17:31.807Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 1113,
+      "clinicName": "Dentists of Glendale",
+      "email": "adobed@alayer.push",
+      "sentAt": "2025-12-05T19:17:32.477Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 1102,
+      "clinicName": "Sierra Parkway Dental Care",
+      "email": "tep@waktu.ini",
+      "sentAt": "2025-12-05T19:17:33.115Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 1089,
+      "clinicName": "West Coast Dental of Moreno Valley",
+      "email": "icp@ronchat.init",
+      "sentAt": "2025-12-05T19:17:33.742Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
+    },
+    {
+      "leadId": 1126,
+      "clinicName": "Glendale Family Dentistry",
+      "email": "support@glendalefamilydentistry.com",
+      "sentAt": "2025-12-05T19:17:34.368Z",
+      "campaignId": "campaign_1764831799295_kipqzetql",
+      "templateType": "day1_proof",
+      "sequenceNumber": 2,
+      "status": "sent"
     }
   ],
-  "lastRunAt": "2025-12-05T19:05:46.354Z",
-  "nextRunAt": "2025-12-05T19:17:12.056Z",
+  "lastRunAt": "2025-12-05T19:17:12.058Z",
+  "nextRunAt": "2025-12-05T19:27:35.014Z",
   "isRunning": false
 }

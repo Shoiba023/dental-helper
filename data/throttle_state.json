@@ -6,7 +6,7 @@
   "pausedUntil": null,
   "dailyStats": {
     "date": "2025-12-05",
-    "sent": 117,
+    "sent": 148,
     "bounced": 0,
     "complaints": 0,
     "opens": 0,
@@ -19,5 +19,5 @@
     "avgBounceRate": 0,
     "avgComplaintRate": 0
   },
-  "lastUpdated": "2025-12-05T19:07:12.054Z"
+  "lastUpdated": "2025-12-05T19:17:35.013Z"
 }
