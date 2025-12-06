@@ -1,15 +1,15 @@
 {
   "isRunning": false,
   "schedulerActive": true,
-  "currentCityIndex": 25,
+  "currentCityIndex": 30,
   "dailyStats": {
     "date": "2025-12-06",
-    "leadsCollected": 1493,
-    "leadsValidated": 1488,
-    "leadsImported": 644,
-    "duplicatesSkipped": 844,
-    "invalidLeadsRemoved": 5,
-    "citiesProcessed": 25,
+    "leadsCollected": 1793,
+    "leadsValidated": 1787,
+    "leadsImported": 785,
+    "duplicatesSkipped": 1002,
+    "invalidLeadsRemoved": 6,
+    "citiesProcessed": 30,
     "errorsEncountered": 0,
     "topCities": [
       {
@@ -19,6 +19,10 @@
       {
         "city": "Huntsville, AL",
         "leads": 40
+      },
+      {
+        "city": "St. Petersburg, FL",
+        "leads": 38
       },
       {
         "city": "Jackson, MS",
@@ -33,33 +37,29 @@
         "leads": 31
       },
       {
+        "city": "Louisville, KY",
+        "leads": 31
+      },
+      {
+        "city": "Clarksville, TN",
+        "leads": 31
+      },
+      {
         "city": "Newmarket, ON",
         "leads": 30
       },
       {
-        "city": "Tulsa, OK",
-        "leads": 29
-      },
-      {
-        "city": "Niagara Falls, ON",
-        "leads": 29
-      },
-      {
-        "city": "Delta, BC",
-        "leads": 29
-      },
-      {
-        "city": "Henderson, NV",
-        "leads": 28
+        "city": "Oklahoma City, OK",
+        "leads": 30
       }
     ],
-    "geniusImportSuccess": 644,
+    "geniusImportSuccess": 785,
     "geniusImportFailed": 0,
     "startedAt": "2025-12-06T02:05:16.191Z",
-    "lastRunAt": "2025-12-06T05:28:53.796Z",
+    "lastRunAt": "2025-12-06T06:45:18.753Z",
     "newCitiesDiscovered": 0,
-    "usaCitiesProcessed": 15,
-    "canadaCitiesProcessed": 10
+    "usaCitiesProcessed": 19,
+    "canadaCitiesProcessed": 11
   },
   "retryQueue": [],
   "lastDayReset": "2025-12-06",

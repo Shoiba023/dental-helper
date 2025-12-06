@@ -1,5 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import fs from "fs";
+import path from "path";
 import { storage } from "./storage";
 import { insertLeadSchema, updateLeadSchema, insertMonitoredCitySchema } from "@shared/schema";
 import { z } from "zod";
@@ -223,6 +225,18 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
   
+  // One-time ZIP export download (temporary endpoint)
+  app.get("/download/dental-app-export.zip", async (_req, res) => {
+    const zipPath = path.join(process.cwd(), "dental-app-export.zip");
+    if (fs.existsSync(zipPath)) {
+      res.setHeader("Content-Type", "application/zip");
+      res.setHeader("Content-Disposition", "attachment; filename=dental-app-export.zip");
+      fs.createReadStream(zipPath).pipe(res);
+    } else {
+      res.status(404).json({ error: "ZIP file not found" });
+    }
+  });
+
   app.get("/api/config", async (_req, res) => {
     const syncStatus = getSyncStatus();
     res.json({

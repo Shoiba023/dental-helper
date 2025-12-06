@@ -1,11 +1,11 @@
 {
   "isRunning": true,
-  "lastRunAt": "2025-12-06T05:28:23.507Z",
+  "lastRunAt": "2025-12-06T06:44:58.976Z",
   "lastRunProcessed": 15,
-  "lastRunEmailsFound": 10,
-  "lastRunSynced": 10,
+  "lastRunEmailsFound": 9,
+  "lastRunSynced": 9,
   "lastRunErrors": 0,
-  "totalEmailsExtracted": 317,
+  "totalEmailsExtracted": 326,
   "failedWebsites": {
     "http://www.myfamilydentistirving.com/": {
       "failedAt": "2025-12-04T16:14:42.071Z",
@@ -333,6 +333,30 @@
     },
     "https://hsdentist.com/": {
       "failedAt": "2025-12-06T05:28:05.785Z",
+      "reason": "No email found"
+    },
+    "http://qualitydentalcare.org/": {
+      "failedAt": "2025-12-06T06:41:36.984Z",
+      "reason": "No email found"
+    },
+    "http://www.queenscrowndental.com/?utm_source=gmb&utm_medium=organic": {
+      "failedAt": "2025-12-06T06:42:26.466Z",
+      "reason": "No email found"
+    },
+    "https://adowntowndentalgroup.com/?utm_campaign=gmb": {
+      "failedAt": "2025-12-06T06:42:37.773Z",
+      "reason": "No email found"
+    },
+    "https://www.landmarkdentalhawaii.com/": {
+      "failedAt": "2025-12-06T06:43:26.827Z",
+      "reason": "No email found"
+    },
+    "https://www.sunsetdentalnm.com/?utm_source=GMB&utm_medium=organic&utm_campaign=DevOptimization&utm_content=Website": {
+      "failedAt": "2025-12-06T06:44:18.647Z",
+      "reason": "No email found"
+    },
+    "https://uptowndentalassociates.com/?utm_source=google.com&utm_medium=business+profile&utm_campaign=": {
+      "failedAt": "2025-12-06T06:44:56.975Z",
       "reason": "No email found"
     }
   }
