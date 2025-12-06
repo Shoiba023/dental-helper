@@ -1,11 +1,11 @@
 {
   "isRunning": true,
-  "lastRunAt": "2025-12-06T06:44:58.976Z",
+  "lastRunAt": "2025-12-06T06:52:15.740Z",
   "lastRunProcessed": 15,
-  "lastRunEmailsFound": 9,
-  "lastRunSynced": 9,
+  "lastRunEmailsFound": 12,
+  "lastRunSynced": 12,
   "lastRunErrors": 0,
-  "totalEmailsExtracted": 326,
+  "totalEmailsExtracted": 338,
   "failedWebsites": {
     "http://www.myfamilydentistirving.com/": {
       "failedAt": "2025-12-04T16:14:42.071Z",
@@ -357,6 +357,18 @@
     },
     "https://uptowndentalassociates.com/?utm_source=google.com&utm_medium=business+profile&utm_campaign=": {
       "failedAt": "2025-12-06T06:44:56.975Z",
+      "reason": "No email found"
+    },
+    "https://fielderparkdental.com/": {
+      "failedAt": "2025-12-06T06:49:48.554Z",
+      "reason": "No email found"
+    },
+    "http://arlingtonfamilydentistry.com/?utm_source=google&utm_medium=local&utm_campaign=gmb": {
+      "failedAt": "2025-12-06T06:50:04.282Z",
+      "reason": "No email found"
+    },
+    "https://justudental.com/": {
+      "failedAt": "2025-12-06T06:50:40.460Z",
       "reason": "No email found"
     }
   }

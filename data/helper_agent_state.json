@@ -1,15 +1,15 @@
 {
   "isRunning": false,
   "schedulerActive": true,
-  "currentCityIndex": 30,
+  "currentCityIndex": 35,
   "dailyStats": {
     "date": "2025-12-06",
-    "leadsCollected": 1793,
-    "leadsValidated": 1787,
-    "leadsImported": 785,
-    "duplicatesSkipped": 1002,
+    "leadsCollected": 2093,
+    "leadsValidated": 2087,
+    "leadsImported": 943,
+    "duplicatesSkipped": 1144,
     "invalidLeadsRemoved": 6,
-    "citiesProcessed": 30,
+    "citiesProcessed": 35,
     "errorsEncountered": 0,
     "topCities": [
       {
@@ -29,8 +29,20 @@
         "leads": 37
       },
       {
+        "city": "Glendale, AZ",
+        "leads": 37
+      },
+      {
         "city": "Grand Prairie, TX",
         "leads": 36
+      },
+      {
+        "city": "Hayward, CA",
+        "leads": 35
+      },
+      {
+        "city": "Tempe, AZ",
+        "leads": 34
       },
       {
         "city": "Salinas, CA",
@@ -39,27 +51,15 @@
       {
         "city": "Louisville, KY",
         "leads": 31
-      },
-      {
-        "city": "Clarksville, TN",
-        "leads": 31
-      },
-      {
-        "city": "Newmarket, ON",
-        "leads": 30
-      },
-      {
-        "city": "Oklahoma City, OK",
-        "leads": 30
       }
     ],
-    "geniusImportSuccess": 785,
+    "geniusImportSuccess": 943,
     "geniusImportFailed": 0,
     "startedAt": "2025-12-06T02:05:16.191Z",
-    "lastRunAt": "2025-12-06T06:45:18.753Z",
+    "lastRunAt": "2025-12-06T06:52:37.124Z",
     "newCitiesDiscovered": 0,
-    "usaCitiesProcessed": 19,
-    "canadaCitiesProcessed": 11
+    "usaCitiesProcessed": 22,
+    "canadaCitiesProcessed": 13
   },
   "retryQueue": [],
   "lastDayReset": "2025-12-06",
