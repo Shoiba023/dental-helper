@@ -1,66 +1,67 @@
 {
   "isRunning": false,
   "schedulerActive": true,
-  "currentCityIndex": 110,
+  "currentCityIndex": 10,
   "dailyStats": {
-    "date": "2025-12-05",
-    "leadsCollected": 6570,
-    "leadsValidated": 6567,
-    "leadsImported": 2023,
-    "duplicatesSkipped": 4201,
+    "date": "2025-12-06",
+    "leadsCollected": 593,
+    "leadsValidated": 590,
+    "leadsImported": 244,
+    "duplicatesSkipped": 346,
     "invalidLeadsRemoved": 3,
-    "citiesProcessed": 110,
+    "citiesProcessed": 10,
     "errorsEncountered": 0,
     "topCities": [
       {
-        "city": "St. Paul, MN",
-        "leads": 50
+        "city": "Vancouver, WA",
+        "leads": 42
       },
       {
-        "city": "Scottsdale, AZ",
-        "leads": 49
-      },
-      {
-        "city": "Fort Lauderdale, FL",
-        "leads": 47
-      },
-      {
-        "city": "Rochester, NY",
-        "leads": 46
-      },
-      {
-        "city": "Atlanta, GA",
-        "leads": 45
-      },
-      {
-        "city": "Plano, TX",
-        "leads": 45
-      },
-      {
-        "city": "Lincoln, NE",
-        "leads": 44
-      },
-      {
-        "city": "Chandler, AZ",
-        "leads": 41
-      },
-      {
-        "city": "Richmond, VA",
-        "leads": 41
-      },
-      {
-        "city": "Baton Rouge, LA",
+        "city": "Huntsville, AL",
         "leads": 40
+      },
+      {
+        "city": "Tulsa, OK",
+        "leads": 29
+      },
+      {
+        "city": "El Paso, TX",
+        "leads": 25
+      },
+      {
+        "city": "Boise, ID",
+        "leads": 24
+      },
+      {
+        "city": "Hollywood, FL",
+        "leads": 23
+      },
+      {
+        "city": "Drummondville, QC",
+        "leads": 22
+      },
+      {
+        "city": "Wood Buffalo, AB",
+        "leads": 21
+      },
+      {
+        "city": "Tucson, AZ",
+        "leads": 9
+      },
+      {
+        "city": "Kansas City, KS",
+        "leads": 9
       }
     ],
-    "geniusImportSuccess": 2023,
+    "geniusImportSuccess": 244,
     "geniusImportFailed": 0,
-    "startedAt": "2025-12-05T05:45:30.544Z",
-    "lastRunAt": "2025-12-05T19:35:04.423Z",
-    "usaCitiesProcessed": 44,
-    "canadaCitiesProcessed": 24
+    "startedAt": "2025-12-06T02:05:16.191Z",
+    "lastRunAt": "2025-12-06T02:41:32.058Z",
+    "newCitiesDiscovered": 0,
+    "usaCitiesProcessed": 8,
+    "canadaCitiesProcessed": 2
   },
   "retryQueue": [],
-  "lastDayReset": "2025-12-05",
+  "lastDayReset": "2025-12-06",
   "discoveredCities": []
 }

@@ -1,11 +1,11 @@
 {
   "isRunning": true,
-  "lastRunAt": "2025-12-05T23:17:39.782Z",
+  "lastRunAt": "2025-12-06T02:41:57.049Z",
   "lastRunProcessed": 15,
-  "lastRunEmailsFound": 8,
-  "lastRunSynced": 8,
+  "lastRunEmailsFound": 12,
+  "lastRunSynced": 0,
   "lastRunErrors": 0,
-  "totalEmailsExtracted": 287,
+  "totalEmailsExtracted": 292,
   "failedWebsites": {
     "http://www.myfamilydentistirving.com/": {
       "failedAt": "2025-12-04T16:14:42.071Z",
@@ -144,59 +144,115 @@
       "reason": "No email found"
     },
     "https://familydentalofspokanevalley.com/?utm_source=google&utm_medium=local&utm_campaign=gmb": {
-      "failedAt": "2025-12-05T23:16:51.330Z",
+      "failedAt": "2025-12-05T23:27:02.029Z",
       "reason": "No email found"
     },
     "https://www.boiseriverdental.com/?utm_source=GMB&utm_medium=organic&utm_campaign=boise": {
-      "failedAt": "2025-12-05T23:17:02.482Z",
+      "failedAt": "2025-12-05T23:27:13.339Z",
       "reason": "No email found"
     },
     "http://bestdentistalbany.com/": {
-      "failedAt": "2025-12-05T23:17:11.193Z",
+      "failedAt": "2025-12-05T23:27:22.530Z",
       "reason": "No email found"
     },
     "http://dentistsnearmeny.com/": {
-      "failedAt": "2025-12-05T23:17:20.367Z",
+      "failedAt": "2025-12-05T23:27:32.062Z",
       "reason": "No email found"
     },
     "http://affordable-denturesalbany.com/": {
-      "failedAt": "2025-12-05T23:17:29.867Z",
+      "failedAt": "2025-12-05T23:27:40.856Z",
       "reason": "No email found"
     },
     "https://buffalogeneraldentistry.com/": {
-      "failedAt": "2025-12-05T23:17:37.781Z",
+      "failedAt": "2025-12-05T23:27:48.754Z",
       "reason": "No email found"
     },
     "https://havendentalcare1.com/?utm_source=GMB&utm_medium=organic&utm_campaign=DevOptimization&utm_content=Website": {
-      "failedAt": "2025-12-05T23:08:49.327Z",
+      "failedAt": "2025-12-05T23:35:25.506Z",
       "reason": "No email found"
     },
     "http://www.nextdoordental.com/": {
-      "failedAt": "2025-12-05T23:10:37.062Z",
+      "failedAt": "2025-12-05T23:35:34.526Z",
       "reason": "No email found"
     },
     "http://www.raleighdentalcenter.com/": {
-      "failedAt": "2025-12-05T23:11:22.619Z",
+      "failedAt": "2025-12-05T23:35:51.435Z",
       "reason": "No email found"
     },
     "https://www.northhillsdds.com/?utm_campaign=gmb": {
-      "failedAt": "2025-12-05T23:11:34.791Z",
+      "failedAt": "2025-12-05T23:36:03.372Z",
       "reason": "No email found"
     },
     "https://emergencydentistsnow.com/omaha/": {
-      "failedAt": "2025-12-05T23:12:26.814Z",
+      "failedAt": "2025-12-05T23:36:16.071Z",
       "reason": "No email found"
     },
     "http://www.parkrowdental.com/": {
-      "failedAt": "2025-12-05T23:12:50.623Z",
+      "failedAt": "2025-12-05T23:36:24.574Z",
       "reason": "No email found"
     },
     "http://mapleparkdentistry.com/": {
-      "failedAt": "2025-12-05T23:13:01.356Z",
+      "failedAt": "2025-12-05T23:36:35.194Z",
       "reason": "No email found"
     },
     "https://www.ballasdental.com/?utm_source=gmb&utm_medium=organic": {
-      "failedAt": "2025-12-05T23:16:16.731Z",
+      "failedAt": "2025-12-05T23:36:46.744Z",
+      "reason": "No email found"
+    },
+    "https://identitylexington.com/": {
+      "failedAt": "2025-12-05T23:37:51.783Z",
+      "reason": "No email found"
+    },
+    "https://www.adctoledo.com/": {
+      "failedAt": "2025-12-05T23:38:04.372Z",
+      "reason": "No email found"
+    },
+    "https://www.towncenterfamilydental.com/?utm_source=google.com&utm_medium=business+profile&utm_campaign=": {
+      "failedAt": "2025-12-06T02:06:20.497Z",
+      "reason": "No email found"
+    },
+    "https://markknightdental.com/?utm_source=cumulus&utm_medium=onlinepresence&utm_campaign=gbp": {
+      "failedAt": "2025-12-06T02:06:30.145Z",
+      "reason": "No email found"
+    },
+    "http://www.geneseefamilydentistry.com/": {
+      "failedAt": "2025-12-06T02:10:02.438Z",
+      "reason": "No email found"
+    },
+    "http://www.eastparkdental.com/": {
+      "failedAt": "2025-12-06T02:12:00.575Z",
+      "reason": "No email found"
+    },
+    "http://www.firstchoicedental.com/": {
+      "failedAt": "2025-12-06T02:20:08.400Z",
+      "reason": "No email found"
+    },
+    "https://www.tcdmadison.com/?=GBP": {
+      "failedAt": "2025-12-06T02:21:07.403Z",
+      "reason": "No email found"
+    },
+    "http://firstchoicedental.com/": {
+      "failedAt": "2025-12-06T02:21:41.739Z",
+      "reason": "No email found"
+    },
+    "https://www.drcfamilydentistry.com/spokane-south-hill/": {
+      "failedAt": "2025-12-06T02:22:53.633Z",
+      "reason": "No email found"
+    },
+    "https://www.dentistinboiseid.com/": {
+      "failedAt": "2025-12-06T02:39:43.521Z",
+      "reason": "No email found"
+    },
+    "http://www.smilezonealbany.com/": {
+      "failedAt": "2025-12-06T02:41:13.229Z",
+      "reason": "No email found"
+    },
+    "http://www.albanydentalteam.com/": {
+      "failedAt": "2025-12-06T02:41:30.285Z",
+      "reason": "No email found"
+    },
+    "https://www.sitwelldental.com/albany-ny/": {
+      "failedAt": "2025-12-06T02:47:49.342Z",
       "reason": "No email found"
     }
   }
