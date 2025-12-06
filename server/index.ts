@@ -97,21 +97,29 @@ app.use((req, res, next) => {
     () => {
       log(`serving on port ${port}`);
       
-      // Start email campaign scheduler after server is ready
-      log("Starting email campaign scheduler...", "email");
-      startEmailScheduler();
+      // ============================================================
+      // ALL AUTOMATION PERMANENTLY DISABLED
+      // System shut down per user request on 2025-12-06
+      // Do not re-enable until user explicitly requests it
+      // ============================================================
       
-      // Start USA Lead Radar - enriches US dental clinic leads every 10 minutes
-      log("Starting USA Lead Radar - collecting, enriching, and syncing US leads...", "usa-radar");
-      startEmailExtractorScheduler();
+      log("SYSTEM SHUTDOWN: All automation disabled per user request", "system");
       
-      // Start Lead Scraper Agent - collects leads from Google Maps every 30 minutes
-      log("Starting Lead Scraper Agent - collecting dental leads from Google Maps...", "lead-scraper");
-      startLeadScraperScheduler();
+      // DISABLED: Email campaign scheduler
+      // log("Starting email campaign scheduler...", "email");
+      // startEmailScheduler();
       
-      // Start HELPER Agent - autonomous USA lead collection every 10 minutes
-      log("Starting HELPER Agent - collecting 2000 USA dental leads/day...", "helper-agent");
-      startHelperScheduler();
+      // DISABLED: USA Lead Radar
+      // log("Starting USA Lead Radar - collecting, enriching, and syncing US leads...", "usa-radar");
+      // startEmailExtractorScheduler();
+      
+      // DISABLED: Lead Scraper Agent
+      // log("Starting Lead Scraper Agent - collecting dental leads from Google Maps...", "lead-scraper");
+      // startLeadScraperScheduler();
+      
+      // DISABLED: HELPER Agent
+      // log("Starting HELPER Agent - collecting 2000 USA dental leads/day...", "helper-agent");
+      // startHelperScheduler();
     },
   );
 })();
