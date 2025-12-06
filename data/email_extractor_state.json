@@ -1,11 +1,11 @@
 {
   "isRunning": true,
-  "lastRunAt": "2025-12-06T02:41:57.049Z",
+  "lastRunAt": "2025-12-06T05:28:23.507Z",
   "lastRunProcessed": 15,
-  "lastRunEmailsFound": 12,
-  "lastRunSynced": 0,
+  "lastRunEmailsFound": 10,
+  "lastRunSynced": 10,
   "lastRunErrors": 0,
-  "totalEmailsExtracted": 292,
+  "totalEmailsExtracted": 317,
   "failedWebsites": {
     "http://www.myfamilydentistirving.com/": {
       "failedAt": "2025-12-04T16:14:42.071Z",
@@ -253,6 +253,86 @@
     },
     "https://www.sitwelldental.com/albany-ny/": {
       "failedAt": "2025-12-06T02:47:49.342Z",
+      "reason": "No email found"
+    },
+    "http://whitesprucedental.com/": {
+      "failedAt": "2025-12-06T05:05:53.394Z",
+      "reason": "No email found"
+    },
+    "https://www.edgeviewdental.com/": {
+      "failedAt": "2025-12-06T05:06:07.565Z",
+      "reason": "No email found"
+    },
+    "https://www.thebuffalodentalgroup.com/": {
+      "failedAt": "2025-12-06T05:06:42.713Z",
+      "reason": "No email found"
+    },
+    "http://www.smartdentalct.com/": {
+      "failedAt": "2025-12-06T05:07:09.584Z",
+      "reason": "No email found"
+    },
+    "https://www.yourrichmonddentist.com/": {
+      "failedAt": "2025-12-06T05:08:00.618Z",
+      "reason": "No email found"
+    },
+    "https://farmingtonavedentalcare.com/": {
+      "failedAt": "2025-12-06T05:08:22.924Z",
+      "reason": "No email found"
+    },
+    "http://norfolkdentalcare.com/?utm_source=gbp&utm_medium=organic&utm_campaign=yext_listing": {
+      "failedAt": "2025-12-06T05:15:22.753Z",
+      "reason": "No email found"
+    },
+    "https://www.dentalspecialtyvirginia.com/dentist-office/virginia-beach-va-23456": {
+      "failedAt": "2025-12-06T05:15:58.547Z",
+      "reason": "No email found"
+    },
+    "https://www.lakeshoredentalva.com/?utm_source=Google&utm_medium=Google&utm_campaign=GoogleOrganic": {
+      "failedAt": "2025-12-06T05:16:07.925Z",
+      "reason": "No email found"
+    },
+    "http://www.kempsvilledental.com/": {
+      "failedAt": "2025-12-06T05:16:22.013Z",
+      "reason": "No email found"
+    },
+    "https://crcid.com/virginia-beach/": {
+      "failedAt": "2025-12-06T05:16:52.379Z",
+      "reason": "No email found"
+    },
+    "http://www.dunhamdental.com/": {
+      "failedAt": "2025-12-06T05:17:00.361Z",
+      "reason": "No email found"
+    },
+    "https://konikoffdental.com/dentist-office/virginia-beach-va-23456-general-booth-blvd?utm_source=Google&utm_medium=KnowledgePanel&utm_campaign=Website": {
+      "failedAt": "2025-12-06T05:17:20.683Z",
+      "reason": "No email found"
+    },
+    "https://www.greensborodentalassociates.com/?utm_campaign=gmb": {
+      "failedAt": "2025-12-06T05:17:33.697Z",
+      "reason": "No email found"
+    },
+    "https://dentistryrevolution.com/?utm_campaign=gmb&utm_medium=organic&utm_source=gmb": {
+      "failedAt": "2025-12-06T05:18:39.142Z",
+      "reason": "No email found"
+    },
+    "https://www.vividdental.com/?utm_source=google&utm_medium=organic&utm_campaign=gmb": {
+      "failedAt": "2025-12-06T05:25:15.231Z",
+      "reason": "No email found"
+    },
+    "http://www.bullcitysmiles.com/": {
+      "failedAt": "2025-12-06T05:26:02.530Z",
+      "reason": "No email found"
+    },
+    "https://renaissancedentalcenter.com/?utm_source=GMB_listing&utm_medium=organic": {
+      "failedAt": "2025-12-06T05:27:19.685Z",
+      "reason": "No email found"
+    },
+    "https://www.fallspointedentistry.com/?utm_source=google.com&utm_medium=business+profile": {
+      "failedAt": "2025-12-06T05:27:46.777Z",
+      "reason": "No email found"
+    },
+    "https://hsdentist.com/": {
+      "failedAt": "2025-12-06T05:28:05.785Z",
       "reason": "No email found"
     }
   }

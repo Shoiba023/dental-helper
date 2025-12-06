@@ -1,15 +1,15 @@
 {
   "isRunning": false,
   "schedulerActive": true,
-  "currentCityIndex": 10,
+  "currentCityIndex": 25,
   "dailyStats": {
     "date": "2025-12-06",
-    "leadsCollected": 593,
-    "leadsValidated": 590,
-    "leadsImported": 244,
-    "duplicatesSkipped": 346,
-    "invalidLeadsRemoved": 3,
-    "citiesProcessed": 10,
+    "leadsCollected": 1493,
+    "leadsValidated": 1488,
+    "leadsImported": 644,
+    "duplicatesSkipped": 844,
+    "invalidLeadsRemoved": 5,
+    "citiesProcessed": 25,
     "errorsEncountered": 0,
     "topCities": [
       {
@@ -21,45 +21,45 @@
         "leads": 40
       },
       {
+        "city": "Jackson, MS",
+        "leads": 37
+      },
+      {
+        "city": "Grand Prairie, TX",
+        "leads": 36
+      },
+      {
+        "city": "Salinas, CA",
+        "leads": 31
+      },
+      {
+        "city": "Newmarket, ON",
+        "leads": 30
+      },
+      {
         "city": "Tulsa, OK",
         "leads": 29
       },
       {
-        "city": "El Paso, TX",
-        "leads": 25
+        "city": "Niagara Falls, ON",
+        "leads": 29
       },
       {
-        "city": "Boise, ID",
-        "leads": 24
+        "city": "Delta, BC",
+        "leads": 29
       },
       {
-        "city": "Hollywood, FL",
-        "leads": 23
-      },
-      {
-        "city": "Drummondville, QC",
-        "leads": 22
-      },
-      {
-        "city": "Wood Buffalo, AB",
-        "leads": 21
-      },
-      {
-        "city": "Tucson, AZ",
-        "leads": 9
-      },
-      {
-        "city": "Kansas City, KS",
-        "leads": 9
+        "city": "Henderson, NV",
+        "leads": 28
       }
     ],
-    "geniusImportSuccess": 244,
+    "geniusImportSuccess": 644,
     "geniusImportFailed": 0,
     "startedAt": "2025-12-06T02:05:16.191Z",
-    "lastRunAt": "2025-12-06T02:41:32.058Z",
+    "lastRunAt": "2025-12-06T05:28:53.796Z",
     "newCitiesDiscovered": 0,
-    "usaCitiesProcessed": 8,
-    "canadaCitiesProcessed": 2
+    "usaCitiesProcessed": 15,
+    "canadaCitiesProcessed": 10
   },
   "retryQueue": [],
   "lastDayReset": "2025-12-06",
