@@ -253,7 +253,6 @@ export async function registerRoutes(
   app.get("/api/health", async (_req, res) => {
     const health = getHealthStatus();
     res.json({
-      ok: true,
       service: "helper",
       version: "1.0.0",
       timestamp: new Date().toISOString(),
@@ -1801,7 +1800,7 @@ export async function registerRoutes(
             googleMapsUrl: lead.googleMapsUrl || `https://maps.google.com/?q=${encodeURIComponent(lead.clinicName + ' ' + (lead.city || ''))}`,
             source: source || 'helper-import',
             status: 'new',
-            syncStatus: lead.email ? 'pending' : 'needs_email',
+            syncStatus: 'pending',
             hasValidEmail: lead.email ? 'true' : 'false',
           });
           
@@ -1844,8 +1843,8 @@ export async function registerRoutes(
   app.get("/api/genius/status", async (_req, res) => {
     try {
       const leads = await storage.getAllLeads();
-      const readyForEmail = leads.filter(l => l.emailStatus === 'ready' && l.email).length;
-      const inSequence = leads.filter(l => l.emailStatus === 'in_sequence').length;
+      const readyForEmail = leads.filter(l => l.email && l.syncStatus === 'pending').length;
+      const inSequence = leads.filter(l => l.syncStatus === 'synced').length;
       
       res.json({
         status: "online",

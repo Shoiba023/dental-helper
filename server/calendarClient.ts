@@ -77,6 +77,24 @@ export function isCalendarEnabled(): boolean {
 
 // Get fresh Google Calendar client (never cached)
 export async function getUncachableGoogleCalendarClient() {
+  // Handle service account flow separately
+  if (process.env.GOOGLE_SERVICE_ACCOUNT_KEY) {
+    try {
+      const keyData = JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_KEY);
+      const auth = new google.auth.JWT({
+        email: keyData.client_email,
+        key: keyData.private_key,
+        scopes: ['https://www.googleapis.com/auth/calendar'],
+      });
+      log('info', 'Calendar client created using service account');
+      return google.calendar({ version: 'v3', auth });
+    } catch (e) {
+      log('error', `Failed to parse GOOGLE_SERVICE_ACCOUNT_KEY: ${e}`);
+      throw new Error('Invalid GOOGLE_SERVICE_ACCOUNT_KEY format - must be valid JSON');
+    }
+  }
+
+  // OAuth access token flow
   const accessToken = await getAccessToken();
 
   const oauth2Client = new google.auth.OAuth2();
