@@ -1,42 +1,78 @@
 // Google Calendar Client for DentalLeadGenius AI Demo Booking Agent
-// Integration: Google Calendar via Replit Connector
+// Supports both Replit Connector (when available) and standard OAuth credentials (for Render)
 
 import { google } from 'googleapis';
 
 let connectionSettings: any;
+let calendarEnabled = true;
+
+function log(level: 'info' | 'warn' | 'error', message: string) {
+  const timestamp = new Date().toISOString();
+  console.log(`[${timestamp}] [CALENDAR] [${level.toUpperCase()}] ${message}`);
+}
+
+// Check if running on Replit with connector support
+function isReplitEnvironment(): boolean {
+  return !!(process.env.REPLIT_CONNECTORS_HOSTNAME && (process.env.REPL_IDENTITY || process.env.WEB_REPL_RENEWAL));
+}
 
 async function getAccessToken() {
-  if (connectionSettings && connectionSettings.settings.expires_at && new Date(connectionSettings.settings.expires_at).getTime() > Date.now()) {
-    return connectionSettings.settings.access_token;
-  }
-  
-  const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
-  const xReplitToken = process.env.REPL_IDENTITY 
-    ? 'repl ' + process.env.REPL_IDENTITY 
-    : process.env.WEB_REPL_RENEWAL 
-    ? 'depl ' + process.env.WEB_REPL_RENEWAL 
-    : null;
-
-  if (!xReplitToken) {
-    throw new Error('X_REPLIT_TOKEN not found for repl/depl');
+  // PRIORITY 1: Standard OAuth credentials from env vars (for Render)
+  if (process.env.GOOGLE_CALENDAR_ACCESS_TOKEN) {
+    log('info', 'Using GOOGLE_CALENDAR_ACCESS_TOKEN from environment');
+    return process.env.GOOGLE_CALENDAR_ACCESS_TOKEN;
   }
 
-  connectionSettings = await fetch(
-    'https://' + hostname + '/api/v2/connection?include_secrets=true&connector_names=google-calendar',
-    {
-      headers: {
-        'Accept': 'application/json',
-        'X_REPLIT_TOKEN': xReplitToken
-      }
+  // PRIORITY 2: Service account credentials (JSON file path or inline JSON)
+  if (process.env.GOOGLE_SERVICE_ACCOUNT_KEY) {
+    log('info', 'Using Google service account credentials');
+    // Service account flow - handled differently in getUncachableGoogleCalendarClient
+    return null;
+  }
+
+  // PRIORITY 3: Replit Connector
+  if (isReplitEnvironment()) {
+    if (connectionSettings && connectionSettings.settings.expires_at && new Date(connectionSettings.settings.expires_at).getTime() > Date.now()) {
+      return connectionSettings.settings.access_token;
     }
-  ).then(res => res.json()).then(data => data.items?.[0]);
+    
+    const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
+    const xReplitToken = process.env.REPL_IDENTITY 
+      ? 'repl ' + process.env.REPL_IDENTITY 
+      : process.env.WEB_REPL_RENEWAL 
+      ? 'depl ' + process.env.WEB_REPL_RENEWAL 
+      : null;
 
-  const accessToken = connectionSettings?.settings?.access_token || connectionSettings.settings?.oauth?.credentials?.access_token;
+    if (!xReplitToken) {
+      calendarEnabled = false;
+      throw new Error('Google Calendar not configured: Set GOOGLE_CALENDAR_ACCESS_TOKEN or configure in Replit');
+    }
 
-  if (!connectionSettings || !accessToken) {
-    throw new Error('Google Calendar not connected');
+    connectionSettings = await fetch(
+      'https://' + hostname + '/api/v2/connection?include_secrets=true&connector_names=google-calendar',
+      {
+        headers: {
+          'Accept': 'application/json',
+          'X_REPLIT_TOKEN': xReplitToken
+        }
+      }
+    ).then(res => res.json()).then(data => data.items?.[0]);
+
+    const accessToken = connectionSettings?.settings?.access_token || connectionSettings.settings?.oauth?.credentials?.access_token;
+
+    if (!connectionSettings || !accessToken) {
+      calendarEnabled = false;
+      throw new Error('Google Calendar not connected via Replit');
+    }
+    return accessToken;
   }
-  return accessToken;
+
+  calendarEnabled = false;
+  throw new Error('Google Calendar not configured: Set GOOGLE_CALENDAR_ACCESS_TOKEN environment variable');
+}
+
+export function isCalendarEnabled(): boolean {
+  return calendarEnabled;
 }
 
 // Get fresh Google Calendar client (never cached)

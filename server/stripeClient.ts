@@ -1,6 +1,5 @@
 // Stripe Client for DentalLeadGenius AI Revenue Engine
-// Integration: Stripe via Replit Connector (auto-fetches TEST/LIVE keys)
-// Reference: connection:conn_stripe_01KBQKQ1X8EGWCR5G216FDARPB
+// Supports both Replit Connector (when available) and standard env vars (for Render/production)
 
 import Stripe from 'stripe';
 
@@ -12,54 +11,90 @@ function log(level: 'info' | 'warn' | 'error', message: string) {
   console.log(`[${timestamp}] [STRIPE] [${level.toUpperCase()}] ${message}`);
 }
 
+// Check if running on Replit with connector support
+function isReplitEnvironment(): boolean {
+  return !!(process.env.REPLIT_CONNECTORS_HOSTNAME && (process.env.REPL_IDENTITY || process.env.WEB_REPL_RENEWAL));
+}
+
+// Get the base URL for redirects (supports Render, Replit, and custom domains)
+function getAppBaseUrl(): string {
+  // Priority 1: Explicit APP_URL for Render/production
+  if (process.env.APP_URL) {
+    return process.env.APP_URL.replace(/\/$/, ''); // Remove trailing slash
+  }
+  // Priority 2: Replit domain
+  if (process.env.REPLIT_DOMAINS) {
+    return `https://${process.env.REPLIT_DOMAINS.split(',')[0]}`;
+  }
+  // Priority 3: Default to localhost for development
+  return `http://localhost:${process.env.PORT || 5000}`;
+}
+
 async function getCredentials() {
   if (credentialsCache) {
     return credentialsCache;
   }
 
-  const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
-  const xReplitToken = process.env.REPL_IDENTITY
-    ? 'repl ' + process.env.REPL_IDENTITY
-    : process.env.WEB_REPL_RENEWAL
-      ? 'depl ' + process.env.WEB_REPL_RENEWAL
-      : null;
-
-  if (!xReplitToken) {
-    throw new Error('X_REPLIT_TOKEN not found for repl/depl');
+  // PRIORITY 1: Standard environment variables (for Render/production)
+  if (process.env.STRIPE_SECRET_KEY) {
+    const keyType = process.env.STRIPE_SECRET_KEY.startsWith('sk_test_') ? 'TEST' : 'LIVE';
+    log('info', `Using STRIPE_SECRET_KEY from environment (${keyType} mode)`);
+    
+    credentialsCache = {
+      publishableKey: process.env.STRIPE_PUBLISHABLE_KEY || '',
+      secretKey: process.env.STRIPE_SECRET_KEY,
+    };
+    return credentialsCache;
   }
 
-  const connectorName = 'stripe';
-  const isProduction = process.env.REPLIT_DEPLOYMENT === '1';
-  const targetEnvironment = isProduction ? 'production' : 'development';
+  // PRIORITY 2: Replit Connector (when available)
+  if (isReplitEnvironment()) {
+    const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
+    const xReplitToken = process.env.REPL_IDENTITY
+      ? 'repl ' + process.env.REPL_IDENTITY
+      : process.env.WEB_REPL_RENEWAL
+        ? 'depl ' + process.env.WEB_REPL_RENEWAL
+        : null;
 
-  const url = new URL(`https://${hostname}/api/v2/connection`);
-  url.searchParams.set('include_secrets', 'true');
-  url.searchParams.set('connector_names', connectorName);
-  url.searchParams.set('environment', targetEnvironment);
-
-  const response = await fetch(url.toString(), {
-    headers: {
-      'Accept': 'application/json',
-      'X_REPLIT_TOKEN': xReplitToken
+    if (!xReplitToken) {
+      throw new Error('Stripe not configured: Set STRIPE_SECRET_KEY environment variable');
     }
-  });
 
-  const data = await response.json();
-  connectionSettings = data.items?.[0];
+    const connectorName = 'stripe';
+    const isProduction = process.env.REPLIT_DEPLOYMENT === '1' || process.env.NODE_ENV === 'production';
+    const targetEnvironment = isProduction ? 'production' : 'development';
 
-  if (!connectionSettings || (!connectionSettings.settings.publishable || !connectionSettings.settings.secret)) {
-    throw new Error(`Stripe ${targetEnvironment} connection not found. Please configure Stripe in the Integrations panel.`);
+    const url = new URL(`https://${hostname}/api/v2/connection`);
+    url.searchParams.set('include_secrets', 'true');
+    url.searchParams.set('connector_names', connectorName);
+    url.searchParams.set('environment', targetEnvironment);
+
+    const response = await fetch(url.toString(), {
+      headers: {
+        'Accept': 'application/json',
+        'X_REPLIT_TOKEN': xReplitToken
+      }
+    });
+
+    const data = await response.json();
+    connectionSettings = data.items?.[0];
+
+    if (!connectionSettings || (!connectionSettings.settings.publishable || !connectionSettings.settings.secret)) {
+      throw new Error(`Stripe ${targetEnvironment} connection not found. Set STRIPE_SECRET_KEY or configure Stripe in Replit.`);
+    }
+
+    const keyType = connectionSettings.settings.secret.startsWith('sk_test_') ? 'TEST' : 'LIVE';
+    log('info', `Stripe ${keyType} mode credentials loaded via Replit connector for ${targetEnvironment}`);
+
+    credentialsCache = {
+      publishableKey: connectionSettings.settings.publishable,
+      secretKey: connectionSettings.settings.secret,
+    };
+
+    return credentialsCache;
   }
 
-  const keyType = connectionSettings.settings.secret.startsWith('sk_test_') ? 'TEST' : 'LIVE';
-  log('info', `Stripe ${keyType} mode credentials loaded for ${targetEnvironment} environment`);
-
-  credentialsCache = {
-    publishableKey: connectionSettings.settings.publishable,
-    secretKey: connectionSettings.settings.secret,
-  };
-
-  return credentialsCache;
+  throw new Error('Stripe not configured: Set STRIPE_SECRET_KEY environment variable');
 }
 
 export async function getUncachableStripeClient() {
@@ -335,7 +370,7 @@ export async function createPaymentLink(
     after_completion: {
       type: 'redirect',
       redirect: {
-        url: `https://${process.env.REPLIT_DOMAINS?.split(',')[0]}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
+        url: `${getAppBaseUrl()}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
       },
     },
   });
@@ -367,7 +402,7 @@ export async function createCheckoutSession(
     throw new Error(`Price not initialized for ${planKey} ${billingType}. Run initializeStripeProducts() first.`);
   }
 
-  const baseUrl = `https://${process.env.REPLIT_DOMAINS?.split(',')[0]}`;
+  const baseUrl = getAppBaseUrl();
   
   const session = await stripe.checkout.sessions.create({
     line_items: [{ price: priceId, quantity: 1 }],

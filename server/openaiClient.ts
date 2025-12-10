@@ -1,13 +1,30 @@
 // OpenAI Client for DentalLeadGenius AI Agents
-// Integration: OpenAI via Replit AI Integrations (no API key needed, charges to credits)
+// Supports both Replit AI Integrations and standard OpenAI API key (for Render)
 
 import OpenAI from 'openai';
 
-// OpenAI client using Replit AI Integrations
+function log(level: 'info' | 'warn' | 'error', message: string) {
+  const timestamp = new Date().toISOString();
+  console.log(`[${timestamp}] [OPENAI] [${level.toUpperCase()}] ${message}`);
+}
+
+// OpenAI client - Priority: standard OPENAI_API_KEY > Replit AI Integrations
 const openai = new OpenAI({
-  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
-  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+  // Use standard OPENAI_API_KEY if available, otherwise fall back to Replit AI Integrations
+  baseURL: process.env.OPENAI_API_KEY 
+    ? 'https://api.openai.com/v1' 
+    : process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+  apiKey: process.env.OPENAI_API_KEY || process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
 });
+
+// Log which API is being used at startup
+if (process.env.OPENAI_API_KEY) {
+  log('info', 'Using OPENAI_API_KEY from environment');
+} else if (process.env.AI_INTEGRATIONS_OPENAI_API_KEY) {
+  log('info', 'Using Replit AI Integrations for OpenAI');
+} else {
+  log('warn', 'No OpenAI API key configured - AI features will not work');
+}
 
 export { openai };
 

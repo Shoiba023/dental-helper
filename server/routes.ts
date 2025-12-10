@@ -249,10 +249,13 @@ export async function registerRoutes(
   // Health Check Endpoints
   // ============================================
   
-  // System health check
+  // System health check (Render-compatible)
   app.get("/api/health", async (_req, res) => {
     const health = getHealthStatus();
     res.json({
+      ok: true,
+      service: "helper",
+      version: "1.0.0",
       timestamp: new Date().toISOString(),
       ...health,
     });
