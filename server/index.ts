@@ -106,8 +106,8 @@ app.use((req, res, next) => {
       log("SYSTEM SHUTDOWN: All automation disabled per user request", "system");
       
       // DISABLED: Email campaign scheduler
-      // log("Starting email campaign scheduler...", "email");
-      // startEmailScheduler();
+      log("Starting email campaign scheduler...", "email");
+      startEmailScheduler();
       
       // DISABLED: USA Lead Radar
       // log("Starting USA Lead Radar - collecting, enriching, and syncing US leads...", "usa-radar");
